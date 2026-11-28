@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -32,6 +33,7 @@ import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.animal.Rabbit;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.item.BoneMealItem;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -104,6 +106,17 @@ public final class WildernessTests {
                                 && Arrays.stream(ingredient.getItems()).allMatch(Cuts::cut)))
                 .map(recipe -> recipe.id().toString()).sorted().toList();
         check(helper, wrong.isEmpty(), "recipes that make or need a cut item: " + String.join(", ", wrong));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void noCreativeTabShowsACutItem(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), true, level.registryAccess());
+        List<String> shown = CreativeModeTabs.allTabs().stream()
+                .flatMap(tab -> Stream.concat(tab.getDisplayItems().stream(), tab.getSearchTabDisplayItems().stream()))
+                .filter(Cuts::cut).map(stack -> name(stack.getItem())).distinct().sorted().toList();
+        check(helper, shown.isEmpty(), "creative tabs that show cut items: " + String.join(", ", shown));
         helper.succeed();
     }
 

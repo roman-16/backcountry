@@ -240,7 +240,7 @@ The mod owns the survivor's whole body, so every number is in kcal, °C, kg and 
 
 ### S12 What the island leaves out
 
-The pack is the experience of a survivalist alone in Alaska: a mechanic, item or place a survivalist would not meet or do is cut, from vanilla and from every mod, and so is what does nothing for a survivor's year, decoration with no use. A cut item never drops, no recipe makes it or needs it and JEI does not list it (`cuts.toml`); a cut block or place never generates.
+The pack is the experience of a survivalist alone in Alaska: a mechanic, item or place a survivalist would not meet or do is cut, from vanilla and from every mod, and so is what does nothing for a survivor's year, decoration with no use. A cut item never drops, no recipe makes it or needs it and neither JEI nor the creative menu lists it (`cuts.toml`); a cut block or place never generates.
 
 | System | Verdict | Instead |
 |---|---|---|
@@ -268,7 +268,7 @@ The pack is the experience of a survivalist alone in Alaska: a mechanic, item or
 | Decorative stone: the polished, chiseled, cut and cracked forms of every rock, smooth sandstone and the smooth stone slab, the bricks and tiles of stone, tuff and deepslate, clay bricks, and the slabs, stairs and walls of every rock but stone and cobblestone | Cut | Stone and cobblestone with their slabs, stairs and walls; the island's other rocks as they lie; smooth stone, for River Fishing's whetstone |
 | Paintings, armour stands, decorated and flower pots, chains, hanging signs, River Fishing's trophy stand | Cut: decoration does nothing for a survivor's year | Signs and the item frame |
 | Blocks of nine (iron, raw iron, bone, dried kelp), lava and powder snow in a bucket | Cut: a slot holds only what its bulk allows (S1), and lava lies only deep in the rock | |
-| Spawn eggs, operator blocks, drops of creatures that never come (rotten flesh, gunpowder, slime, ink, eggs, milk, mutton and pork, vanilla fish, River Fishing's maggots and bloodworms) | Hidden from JEI | |
+| Spawn eggs, operator blocks, drops of creatures that never come (rotten flesh, gunpowder, slime, ink, eggs, milk, mutton and pork, vanilla fish, River Fishing's maggots and bloodworms) | Hidden from JEI and the creative menu | |
 | Advancements | Hidden: L is unbound and the pause menu has no Advancements button (`interface.md` I8) | The Messenger's Tasks (S11) |
 | Peaceful, Easy and Hard | The difficulty is locked at Normal; `/difficulty` is refused ("The difficulty is Normal"), since Peaceful heals and feeds outside the body (S1) | |
 | Coordinates on F3 | Hidden in every world (reduced debug info) | The sun, the land, the Birch-Bark Map |
