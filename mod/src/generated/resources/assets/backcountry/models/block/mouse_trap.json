@@ -2,15 +2,19 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "wood": "minecraft:block/stripped_spruce_log",
-    "wire": "minecraft:block/iron_bars",
-    "fur": "minecraft:block/brown_wool",
-    "stone": "minecraft:block/cobblestone",
-    "plank": "minecraft:block/oak_planks",
-    "net": "minecraft:block/cobweb",
-    "scales": "minecraft:block/light_gray_wool",
-    "flag": "minecraft:block/red_wool",
-    "particle": "minecraft:block/stripped_spruce_log"
+    "end": "minecraft:block/stripped_spruce_log_top",
+    "flag": "backcountry:block/tip_up",
+    "fur": "backcountry:block/carcass",
+    "large_snare": "backcountry:block/large_snare",
+    "mouse_trap": "backcountry:block/mouse_trap",
+    "mouse_trap_sprung": "backcountry:block/mouse_trap_sprung",
+    "net": "backcountry:block/gill_net",
+    "net_caught": "backcountry:block/gill_net_caught",
+    "particle": "minecraft:block/stripped_spruce_log",
+    "small_snare": "backcountry:block/small_snare",
+    "sprung_snare": "backcountry:block/sprung_snare",
+    "stone": "minecraft:block/stone",
+    "wood": "minecraft:block/stripped_spruce_log"
   },
   "elements": [
     {
@@ -26,54 +30,59 @@
       ],
       "faces": {
         "down": {
-          "texture": "#plank"
+          "uv": [
+            5,
+            3,
+            11,
+            13
+          ],
+          "texture": "#mouse_trap",
+          "cullface": "down"
         },
         "east": {
-          "texture": "#plank"
+          "uv": [
+            3,
+            15,
+            13,
+            16
+          ],
+          "texture": "#mouse_trap"
         },
         "north": {
-          "texture": "#plank"
+          "uv": [
+            5,
+            15,
+            11,
+            16
+          ],
+          "texture": "#mouse_trap"
         },
         "south": {
-          "texture": "#plank"
+          "uv": [
+            5,
+            15,
+            11,
+            16
+          ],
+          "texture": "#mouse_trap"
         },
         "up": {
-          "texture": "#plank"
+          "uv": [
+            5,
+            3,
+            11,
+            13
+          ],
+          "texture": "#mouse_trap"
         },
         "west": {
-          "texture": "#plank"
-        }
-      }
-    },
-    {
-      "from": [
-        5,
-        1,
-        5
-      ],
-      "to": [
-        11,
-        2,
-        6
-      ],
-      "faces": {
-        "down": {
-          "texture": "#wire"
-        },
-        "east": {
-          "texture": "#wire"
-        },
-        "north": {
-          "texture": "#wire"
-        },
-        "south": {
-          "texture": "#wire"
-        },
-        "up": {
-          "texture": "#wire"
-        },
-        "west": {
-          "texture": "#wire"
+          "uv": [
+            3,
+            15,
+            13,
+            16
+          ],
+          "texture": "#mouse_trap"
         }
       }
     }

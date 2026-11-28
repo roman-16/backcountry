@@ -2,9 +2,10 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "minecraft:block/spruce_planks",
-    "wheel": "backcountry:block/fish_wheel",
-    "axle": "minecraft:block/stripped_spruce_log"
+    "axle": "minecraft:block/stripped_spruce_log",
+    "end": "minecraft:block/stripped_spruce_log_top",
+    "particle": "backcountry:block/fish_wheel",
+    "wheel": "backcountry:block/fish_wheel"
   },
   "elements": [
     {
@@ -43,30 +44,31 @@
       "from": [
         7,
         7,
-        6
+        5
       ],
       "to": [
         9,
         9,
-        10
+        11
       ],
       "faces": {
         "down": {
           "uv": [
             7,
-            6,
+            5,
             9,
-            10
+            11
           ],
           "texture": "#axle"
         },
         "east": {
           "uv": [
-            6,
             7,
-            10,
-            9
+            5,
+            9,
+            11
           ],
+          "rotation": 90,
           "texture": "#axle"
         },
         "north": {
@@ -76,7 +78,7 @@
             9,
             9
           ],
-          "texture": "#axle"
+          "texture": "#end"
         },
         "south": {
           "uv": [
@@ -85,24 +87,25 @@
             9,
             9
           ],
-          "texture": "#axle"
+          "texture": "#end"
         },
         "up": {
           "uv": [
             7,
-            6,
+            5,
             9,
-            10
+            11
           ],
           "texture": "#axle"
         },
         "west": {
           "uv": [
-            6,
             7,
-            10,
-            9
+            5,
+            9,
+            11
           ],
+          "rotation": 90,
           "texture": "#axle"
         }
       }

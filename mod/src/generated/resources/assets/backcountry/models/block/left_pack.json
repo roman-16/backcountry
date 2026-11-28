@@ -1,9 +1,11 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "hide": "minecraft:block/brown_wool",
-    "particle": "minecraft:block/brown_wool",
-    "strap": "minecraft:block/stripped_spruce_log"
+    "back": "backcountry:block/left_pack_back",
+    "front": "backcountry:block/left_pack_front",
+    "particle": "backcountry:block/left_pack_front",
+    "side": "backcountry:block/left_pack_side",
+    "top": "backcountry:block/left_pack_top"
   },
   "elements": [
     {
@@ -19,54 +21,59 @@
       ],
       "faces": {
         "down": {
-          "texture": "#hide"
+          "uv": [
+            3,
+            4,
+            13,
+            12
+          ],
+          "texture": "#top",
+          "cullface": "down"
         },
         "east": {
-          "texture": "#hide"
+          "uv": [
+            4,
+            6,
+            12,
+            16
+          ],
+          "texture": "#side"
         },
         "north": {
-          "texture": "#hide"
+          "uv": [
+            3,
+            6,
+            13,
+            16
+          ],
+          "texture": "#front"
         },
         "south": {
-          "texture": "#hide"
+          "uv": [
+            3,
+            6,
+            13,
+            16
+          ],
+          "texture": "#back"
         },
         "up": {
-          "texture": "#hide"
+          "uv": [
+            3,
+            4,
+            13,
+            12
+          ],
+          "texture": "#top"
         },
         "west": {
-          "texture": "#hide"
-        }
-      }
-    },
-    {
-      "from": [
-        4,
-        6,
-        3
-      ],
-      "to": [
-        12,
-        9,
-        4
-      ],
-      "faces": {
-        "down": {
-          "texture": "#strap"
-        },
-        "east": {
-          "texture": "#strap"
-        },
-        "north": {
-          "texture": "#strap"
-        },
-        "south": {
-          "texture": "#strap"
-        },
-        "up": {
-          "texture": "#strap"
-        },
-        "west": {
-          "texture": "#strap"
+          "uv": [
+            4,
+            6,
+            12,
+            16
+          ],
+          "texture": "#side"
         }
       }
     }

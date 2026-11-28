@@ -53,7 +53,28 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
+modId = "alexsmobs"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "animalgarden_porcupine"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
 modId = "cnc"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "fowlplay"
 type = "optional"
 versionRange = "*"
 ordering = "AFTER"
@@ -75,6 +96,20 @@ side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "sleeping_bags"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "streamsreflowing"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "wildernature"
 type = "optional"
 versionRange = "*"
 ordering = "AFTER"

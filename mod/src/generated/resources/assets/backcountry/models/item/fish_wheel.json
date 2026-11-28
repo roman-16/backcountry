@@ -1,3 +1,6 @@
 {
-  "parent": "backcountry:block/fish_wheel"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "backcountry:block/fish_wheel"
+  }
 }

@@ -2,248 +2,281 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "lit_log": "minecraft:block/cobblestone",
-    "log": "minecraft:block/cobblestone",
-    "particle": "minecraft:block/cobblestone"
+    "fire": "minecraft:block/campfire_fire",
+    "lit_log": "minecraft:block/campfire_log_lit",
+    "log": "minecraft:block/campfire_log",
+    "particle": "minecraft:block/cobblestone",
+    "stone": "minecraft:block/cobblestone"
   },
   "elements": [
     {
       "from": [
-        1,
+        0,
         0,
         0
       ],
       "to": [
-        5,
+        16,
+        4,
+        2
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#stone",
+          "cullface": "down"
+        },
+        "east": {
+          "uv": [
+            0,
+            12,
+            2,
+            16
+          ],
+          "texture": "#stone",
+          "cullface": "east"
+        },
+        "north": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#stone",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            0,
+            12,
+            2,
+            16
+          ],
+          "texture": "#stone",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        16,
         4,
         16
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            4,
-            4,
-            8
-          ],
-          "texture": "#log",
-          "cullface": "north"
-        },
-        "east": {
-          "uv": [
-            0,
-            1,
-            16,
-            5
-          ],
-          "texture": "#lit_log"
-        },
-        "south": {
-          "uv": [
-            0,
-            4,
-            4,
-            8
-          ],
-          "texture": "#log",
-          "cullface": "south"
-        },
-        "west": {
-          "uv": [
-            16,
-            0,
-            0,
-            4
-          ],
-          "texture": "#log"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            4
-          ],
-          "rotation": 90,
-          "texture": "#log"
-        },
         "down": {
           "uv": [
             0,
-            0,
+            14,
             16,
-            4
+            16
           ],
-          "rotation": 90,
-          "texture": "#log",
+          "texture": "#stone",
           "cullface": "down"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        3,
-        11
-      ],
-      "to": [
-        16,
-        7,
-        15
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            16,
-            0,
-            0,
-            4
-          ],
-          "texture": "#lit_log"
         },
         "east": {
           "uv": [
-            0,
-            4,
-            4,
-            8
+            14,
+            12,
+            16,
+            16
           ],
-          "texture": "#log",
+          "texture": "#stone",
           "cullface": "east"
         },
+        "north": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
         "south": {
           "uv": [
             0,
-            0,
+            12,
             16,
-            4
+            16
           ],
-          "texture": "#lit_log"
-        },
-        "west": {
-          "uv": [
-            0,
-            4,
-            4,
-            8
-          ],
-          "texture": "#log",
-          "cullface": "west"
+          "texture": "#stone",
+          "cullface": "south"
         },
         "up": {
           "uv": [
             0,
-            0,
+            14,
             16,
-            4
+            16
           ],
-          "rotation": 180,
-          "texture": "#log"
+          "texture": "#stone"
         },
-        "down": {
+        "west": {
           "uv": [
-            0,
-            4,
+            14,
+            12,
             16,
-            8
+            16
           ],
-          "texture": "#lit_log"
+          "texture": "#stone",
+          "cullface": "west"
         }
       }
     },
     {
       "from": [
-        11,
         0,
-        0
+        0,
+        2
       ],
       "to": [
-        15,
+        2,
         4,
-        16
+        14
       ],
       "faces": {
-        "north": {
+        "down": {
           "uv": [
             0,
-            4,
-            4,
-            8
+            2,
+            2,
+            14
           ],
-          "texture": "#log",
-          "cullface": "north"
+          "texture": "#stone",
+          "cullface": "down"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            4
+            2,
+            12,
+            14,
+            16
           ],
-          "texture": "#log"
-        },
-        "south": {
-          "uv": [
-            0,
-            4,
-            4,
-            8
-          ],
-          "texture": "#log",
-          "cullface": "south"
-        },
-        "west": {
-          "uv": [
-            16,
-            1,
-            0,
-            5
-          ],
-          "texture": "#lit_log"
+          "texture": "#stone"
         },
         "up": {
           "uv": [
             0,
-            0,
-            16,
-            4
+            2,
+            2,
+            14
           ],
-          "rotation": 90,
-          "texture": "#log"
+          "texture": "#stone"
         },
-        "down": {
+        "west": {
           "uv": [
-            0,
-            0,
-            16,
-            4
+            2,
+            12,
+            14,
+            16
           ],
-          "rotation": 90,
-          "texture": "#log",
-          "cullface": "down"
+          "texture": "#stone",
+          "cullface": "west"
         }
       }
     },
     {
       "from": [
+        14,
         0,
-        3,
-        1
+        2
       ],
       "to": [
         16,
-        7,
-        5
+        4,
+        14
       ],
       "faces": {
-        "north": {
+        "down": {
           "uv": [
-            0,
-            0,
+            14,
+            2,
             16,
+            14
+          ],
+          "texture": "#stone",
+          "cullface": "down"
+        },
+        "east": {
+          "uv": [
+            2,
+            12,
+            14,
+            16
+          ],
+          "texture": "#stone",
+          "cullface": "east"
+        },
+        "up": {
+          "uv": [
+            14,
+            2,
+            16,
+            14
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            2,
+            12,
+            14,
+            16
+          ],
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        2
+      ],
+      "to": [
+        14,
+        7,
+        6
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            2,
+            0,
+            14,
             4
           ],
-          "texture": "#lit_log"
+          "texture": "#log"
         },
         "east": {
           "uv": [
@@ -252,17 +285,34 @@
             4,
             8
           ],
-          "texture": "#log",
-          "cullface": "east"
+          "texture": "#log"
+        },
+        "north": {
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ],
+          "texture": "#log"
         },
         "south": {
           "uv": [
-            16,
+            2,
             0,
-            0,
+            14,
             4
           ],
-          "texture": "#lit_log"
+          "texture": "#log"
+        },
+        "up": {
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ],
+          "texture": "#log"
         },
         "west": {
           "uv": [
@@ -271,27 +321,75 @@
             4,
             8
           ],
-          "texture": "#log",
-          "cullface": "west"
-        },
-        "up": {
+          "texture": "#log"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        10
+      ],
+      "to": [
+        14,
+        7,
+        14
+      ],
+      "faces": {
+        "down": {
           "uv": [
+            2,
             0,
-            0,
-            16,
+            14,
             4
           ],
-          "rotation": 180,
           "texture": "#log"
         },
-        "down": {
+        "east": {
           "uv": [
             0,
             4,
-            16,
+            4,
             8
           ],
-          "texture": "#lit_log"
+          "texture": "#log"
+        },
+        "north": {
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ],
+          "texture": "#log"
+        },
+        "south": {
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ],
+          "texture": "#log"
+        },
+        "up": {
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ],
+          "texture": "#log"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ],
+          "texture": "#log"
         }
       }
     },
@@ -299,54 +397,23 @@
       "from": [
         5,
         0,
-        0
+        2
       ],
       "to": [
         11,
         1,
-        16
+        14
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            15,
-            6,
-            16
-          ],
-          "texture": "#log",
-          "cullface": "north"
-        },
-        "south": {
-          "uv": [
-            10,
-            15,
-            16,
-            16
-          ],
-          "texture": "#log",
-          "cullface": "south"
-        },
         "up": {
           "uv": [
-            0,
+            2,
             8,
-            16,
+            14,
             14
           ],
           "rotation": 90,
-          "texture": "#lit_log"
-        },
-        "down": {
-          "uv": [
-            0,
-            8,
-            16,
-            14
-          ],
-          "rotation": 90,
-          "texture": "#log",
-          "cullface": "down"
+          "texture": "#log"
         }
       }
     }

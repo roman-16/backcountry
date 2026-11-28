@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "wythers:terrain/local/thermal_taiga_disk_terracotta_orange",
+    "wythers:terrain/local/thermal_taiga_disk_terracotta_white",
+    "wythers:terrain/local/thermal_taiga_disk_terracotta_yellow"
+  ]
+}

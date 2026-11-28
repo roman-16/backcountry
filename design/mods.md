@@ -7,7 +7,7 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | Mod | Role |
 |---|---|
 | Tectonic (his) | Terrain shape; the island is cut from its continents (`world.md` W1) |
-| William Wythers' Overhauled Overworld (his) | The biomes' look: aspens, branched spruces, orange terracotta |
+| William Wythers' Overhauled Overworld (his) | The biomes' look: aspens, branched spruces |
 | Streams Reflowing | Streams that step down the land, spray at falls, lakes at every height |
 | Biome Replacer (his) | Maps every warm or temperate biome onto a cold one (`pack/config/biome_replacer.properties`) |
 | Lithostitched (his) | Tectonic's library |

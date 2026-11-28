@@ -78,17 +78,20 @@ def link(source, target):
         shutil.copyfile(source, target)
 
 
-def files(target, side, folders, left_out=frozenset()):
+def downloaded(side, folders, left_out=frozenset()):
     index = tomllib.loads((PACK / "index.toml").read_text())
     for entry in index["files"]:
         folder = entry["file"].split("/")[0]
         if not entry.get("metafile") or folder not in folders or entry["file"] in left_out:
             continue
         meta = tomllib.loads((PACK / entry["file"]).read_text())
-        if meta["side"] not in SIDES[side]:
-            continue
-        spec = meta["download"]
-        cached = download(source(meta), spec["hash-format"], spec["hash"], meta["name"])
+        if meta["side"] in SIDES[side]:
+            spec = meta["download"]
+            yield folder, meta, download(source(meta), spec["hash-format"], spec["hash"], meta["name"])
+
+
+def files(target, side, folders, left_out=frozenset()):
+    for folder, meta, cached in downloaded(side, folders, left_out):
         (target / folder).mkdir(parents=True, exist_ok=True)
         link(cached, target / folder / meta["filename"])
 

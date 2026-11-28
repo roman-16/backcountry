@@ -1,3 +1,6 @@
 {
-  "parent": "backcountry:block/small_snare"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "backcountry:item/small_snare"
+  }
 }

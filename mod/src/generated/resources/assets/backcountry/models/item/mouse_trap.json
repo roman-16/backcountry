@@ -1,3 +1,6 @@
 {
-  "parent": "backcountry:block/mouse_trap"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "backcountry:item/mouse_trap"
+  }
 }

@@ -1,0 +1,22 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "wythers:farm/harvest_fields_1",
+    "wythers:farm/harvest_fields_2",
+    "wythers:farm/harvest_fields_3",
+    "wythers:farm/harvest_fields_hay",
+    "wythers:farm/harvest_fields_hay_2",
+    "wythers:farm/harvest_fields_pumpkin",
+    "wythers:farm/harvest_fields_scarecrow",
+    "wythers:farm/harvest_fields_stumps",
+    "wythers:farm/harvest_fields_wheat",
+    "wythers:farm/harvest_fields_wheat_2",
+    "wythers:road/harvest_fields_1",
+    "wythers:road/harvest_fields_1b",
+    "wythers:road/harvest_fields_2",
+    "wythers:road/harvest_fields_2b",
+    "wythers:road/harvest_fields_3",
+    "wythers:road/harvest_fields_4"
+  ]
+}

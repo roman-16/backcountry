@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:meadow",
+  "features": "backcountry:patch_wildflowers_meadow",
+  "step": "vegetal_decoration"
+}

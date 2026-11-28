@@ -1,8 +1,8 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "minecraft:block/orientable",
   "textures": {
-    "bottom": "minecraft:block/spruce_planks",
-    "side": "minecraft:block/spruce_planks",
-    "top": "minecraft:block/barrel_top"
+    "front": "backcountry:block/food_cache_front",
+    "side": "backcountry:block/food_cache_side",
+    "top": "backcountry:block/food_cache_top"
   }
 }

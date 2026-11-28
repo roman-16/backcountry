@@ -4,7 +4,7 @@
       "model": "backcountry:block/stone_fireplace"
     },
     "coals=true,lit=false,facing=north": {
-      "model": "backcountry:block/stone_fireplace_off"
+      "model": "backcountry:block/stone_fireplace_coals"
     },
     "coals=false,lit=false,facing=north": {
       "model": "backcountry:block/stone_fireplace_off"
@@ -14,7 +14,7 @@
       "y": 90
     },
     "coals=true,lit=false,facing=east": {
-      "model": "backcountry:block/stone_fireplace_off",
+      "model": "backcountry:block/stone_fireplace_coals",
       "y": 90
     },
     "coals=false,lit=false,facing=east": {
@@ -26,7 +26,7 @@
       "y": 180
     },
     "coals=true,lit=false,facing=south": {
-      "model": "backcountry:block/stone_fireplace_off",
+      "model": "backcountry:block/stone_fireplace_coals",
       "y": 180
     },
     "coals=false,lit=false,facing=south": {
@@ -38,7 +38,7 @@
       "y": 270
     },
     "coals=true,lit=false,facing=west": {
-      "model": "backcountry:block/stone_fireplace_off",
+      "model": "backcountry:block/stone_fireplace_coals",
       "y": 270
     },
     "coals=false,lit=false,facing=west": {

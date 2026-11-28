@@ -6,6 +6,43 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-11-28
+
+### Highlights
+
+- **Everything in vanilla's look** - River Fishing's fish and tackle, the ground cover, the pack's own items and blocks, and every animal and bird are redrawn in vanilla's style, and River Fishing's screens use vanilla's grey panels.
+- **Only what a survivor's year needs** - 293 items are gone: dyes and dyed blocks, decorative stone, decoration, and the lures and lines the island's rods can't take.
+
+### Added
+
+- Dandelions, poppies and alliums grow in the taiga, the birch forests and the meadows.
+
+### Changed
+
+- River Fishing's 22 fish, raw and cooked, their fillets and fish strip, and the Fishing Journal's pictures are drawn at vanilla's 16 pixels.
+- River Fishing's rods, rigs, hooks, lines, bait, nets, keepnets, ice auger and ice hole are redrawn; the ice hole is see-through, and the tackle box and bait trap have new models.
+- The pack's tools, weapons, clothing, gear and materials are redrawn; the hide clothing and the Hide Pack share one buckskin colour, and the knives and the bow saw are held like vanilla's tools.
+- The pack's food, organs, fat, shellfish, berries, pelts and hides, the mods' meats and the pemmican are redrawn.
+- The pots, the fireplace, the woodpile, the traps, the birch tap and the carcass are simpler models, and the berry bushes, the smoker and the cache are redrawn.
+- Project: Vibrant Journeys' rocks, twigs, pinecones, bones, bark mushrooms, cattails and iron-flecked gravel are redrawn with simpler models.
+- Every animal and bird is redrawn; the grouse, loon and ptarmigan are no longer tinted chickens.
+- River Fishing's journal, keepnet, tackle box, rod and rig screens, fish cards, cast bar and jigging bar use vanilla's grey panels, slots, labels and tooltip frame.
+
+### Removed
+
+- Dyes and everything dyed: wool other than white, carpets, beds, banners and the loom, stained glass and panes, terracotta and glazed terracotta.
+- Decorative stone: polished, chiseled, cut and cracked stone, bricks and tiles, clay bricks, smooth sandstone, and the slabs, stairs and walls of every rock but stone and cobblestone.
+- Paintings, armour stands, decorated and flower pots, chains, hanging signs and River Fishing's trophy stand.
+- Iron, raw iron, bone and dried kelp blocks, the lava and powder snow buckets, obsidian, bone meal, farmland, fish meal and fish oil, and the recipe for black dye from charcoal.
+- River Fishing's artificial lures, tied lures and mormyshka, braided and fluorocarbon lines, the two largest hooks and the rod pods, which the stick and winter rods can't use.
+- Foreign flowers, huge mushroom blocks, sea oats, seashells and sandy sprouts, and Wythers' farm fields and terracotta pools no longer generate.
+
+### Fixed
+
+- White and mixed wildflowers have green stems instead of grey.
+- River Fishing's jigging bar shows its target zones and the moving marker in full.
+- River Fishing's tackle box no longer shows "[Air]" above its screen, the keepnet's rotate hint fits its panel, and the journal's search box shows its cursor.
+
 ## [3.1.0] - 2026-11-27
 
 ### Highlights

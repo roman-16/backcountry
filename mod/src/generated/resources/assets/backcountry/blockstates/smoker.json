@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,lit=false": {
       "model": "backcountry:block/smoker"
     },
-    "facing=east": {
+    "facing=north,lit=true": {
+      "model": "backcountry:block/smoker_lit"
+    },
+    "facing=east,lit=false": {
       "model": "backcountry:block/smoker",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,lit=true": {
+      "model": "backcountry:block/smoker_lit",
+      "y": 90
+    },
+    "facing=south,lit=false": {
       "model": "backcountry:block/smoker",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,lit=true": {
+      "model": "backcountry:block/smoker_lit",
+      "y": 180
+    },
+    "facing=west,lit=false": {
       "model": "backcountry:block/smoker",
+      "y": 270
+    },
+    "facing=west,lit=true": {
+      "model": "backcountry:block/smoker_lit",
       "y": 270
     }
   }

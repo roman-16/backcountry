@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
+    "mossy": "minecraft:block/mossy_cobblestone",
     "particle": "minecraft:block/cobblestone",
-    "stone": "minecraft:block/cobblestone",
-    "mossy": "minecraft:block/mossy_cobblestone"
+    "stone": "minecraft:block/cobblestone"
   },
   "elements": [
     {
@@ -25,7 +25,8 @@
             14,
             14
           ],
-          "texture": "#mossy"
+          "texture": "#mossy",
+          "cullface": "down"
         },
         "east": {
           "uv": [
@@ -197,7 +198,8 @@
             12,
             12
           ],
-          "texture": "#stone"
+          "texture": "#stone",
+          "cullface": "up"
         },
         "west": {
           "uv": [

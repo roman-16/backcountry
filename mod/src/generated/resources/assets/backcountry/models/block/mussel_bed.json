@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "backcountry:block/mussel_bed",
-    "bed": "backcountry:block/mussel_bed"
+    "bed": "backcountry:block/mussel_bed",
+    "particle": "backcountry:block/mussel_bed"
   },
   "elements": [
     {
@@ -34,7 +34,8 @@
             16,
             16
           ],
-          "texture": "#bed"
+          "texture": "#bed",
+          "cullface": "east"
         },
         "north": {
           "uv": [
@@ -43,7 +44,8 @@
             16,
             16
           ],
-          "texture": "#bed"
+          "texture": "#bed",
+          "cullface": "north"
         },
         "south": {
           "uv": [
@@ -52,7 +54,8 @@
             16,
             16
           ],
-          "texture": "#bed"
+          "texture": "#bed",
+          "cullface": "south"
         },
         "up": {
           "uv": [
@@ -70,7 +73,8 @@
             16,
             16
           ],
-          "texture": "#bed"
+          "texture": "#bed",
+          "cullface": "west"
         }
       }
     }

@@ -6,15 +6,18 @@ import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.fire.Lights;
 import io.github.roman16.backcountry.hunt.Hunting;
+import java.util.List;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ChickenRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GrassColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -33,6 +36,9 @@ public final class ClientSetup {
     private static final int BAR_X = 2;
     private static final int BAR_Y = 13;
     private static final String INVMOVE = "invmove";
+    private static final List<ResourceLocation> WILDFLOWERS_VIBRANT_JOURNEYS_LEAVES_UNTINTED = List.of(
+            ResourceLocation.fromNamespaceAndPath("projectvibrantjourneys", "mixed_wildflowers"),
+            ResourceLocation.fromNamespaceAndPath("projectvibrantjourneys", "white_wildflowers"));
 
     private ClientSetup() {}
 
@@ -49,6 +55,10 @@ public final class ClientSetup {
     @SubscribeEvent
     static void colours(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, tint) -> level == null || pos == null ? Look.WATER : BiomeColors.getAverageWaterColor(level, pos), Things.CAMP_POT_BLOCK.get());
+        for (ResourceLocation wildflowers : WILDFLOWERS_VIBRANT_JOURNEYS_LEAVES_UNTINTED) {
+            BuiltInRegistries.BLOCK.getOptional(wildflowers).ifPresent(block -> event.register(
+                    (state, level, pos, tint) -> level == null || pos == null ? GrassColor.getDefaultColor() : BiomeColors.getAverageGrassColor(level, pos), block));
+        }
     }
 
     @SubscribeEvent

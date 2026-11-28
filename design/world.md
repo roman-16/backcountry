@@ -13,16 +13,16 @@
 
 ### W2 Cold land
 
-- Tectonic's climate is pushed cold and wet (`temperature_multiplier` 0.5, `temperature_offset` -0.3, `vegetation_multiplier` 0.5, `vegetation_offset` 0.25): taiga, old-growth taiga, snowy taiga, grove and the peaks. Biome Replacer maps what warm or temperate biome is left onto taiga. WWOO dresses the vanilla biomes: aspens, spruces with branches, orange terracotta in water and cliffs. Dead spruces, bare grey poles, stand scattered in the taiga (`systems.md` S6).
+- Tectonic's climate is pushed cold and wet (`temperature_multiplier` 0.5, `temperature_offset` -0.3, `vegetation_multiplier` 0.5, `vegetation_offset` 0.25): taiga, old-growth taiga, snowy taiga, grove and the peaks. Biome Replacer maps what warm or temperate biome is left onto taiga. WWOO dresses the vanilla biomes: aspens and spruces with branches. Dead spruces, bare grey poles, stand scattered in the taiga (`systems.md` S6).
 - Measured on seeds 1 and 6: taiga 32 to 43%, snowy taiga 12 to 13%, old-growth spruce taiga 9 to 12%, grove 3 to 10%, old-growth pine taiga up to 9%, meadow 4 to 6%, birch forest up to 5%, and the peaks up to 15%.
 
 ### W3 Wilderness only
 
-- No structures: villages, ruins, outposts, portals and every mod's structures are cut. No monsters spawn (the spawn director, `systems.md` S8), and no dungeon with its spawner and chest generates. The Nether stays unreachable: an obsidian frame lit with flint and steel burns and opens no portal. The End has no portal frame to reach, since its strongholds are cut.
+- No structures: villages, ruins, outposts, portals, WWOO's farm fields and every mod's structures are cut. No monsters spawn (the spawn director, `systems.md` S8), and no dungeon with its spawner and chest generates. The Nether stays unreachable: an obsidian frame lit with flint and steel burns and opens no portal. The End has no portal frame to reach, since its strongholds are cut.
 - **No caves.** A survivalist in Alaska does not go underground: the rock under the island is solid, with no cave openings, ravines, lush or dripstone caves or underground rivers.
 - **No ore anywhere.** Coal, iron, copper, gold, redstone, lapis, diamond, emerald, amethyst geodes and infested stone never generate, in the rock or on the surface. **Iron is dug, not mined:** iron-flecked gravel lies in the birch forests' gravel pits (Project: Vibrant Journeys) and in patches on the beds of streams and lakes, and a shovel in it turns up Raw Iron one dig in 4, which the furnace smelts; the gold-flecked gravel never generates (`systems.md` S12). Solid rock breaks at 0.05× speed with every tool, wherever it sits (stone about 12 s with a stone pickaxe), so loose rocks are the way to cobblestone.
-- **Nothing that Alaska lacks:** no wild pumpkins, no lava lakes or lava falls on the surface (lava lies only deep in the rock), no hazelnut bushes by the rivers (Wilder Nature's), no honeybees: the nests in the birches stand empty.
-- **Edge cases:** land a world generated before keeps its caves, ores and dungeons; new land comes without.
+- **Nothing that Alaska lacks:** no wild pumpkins, no lava lakes or lava falls on the surface (lava lies only deep in the rock), no hazelnut bushes by the rivers (Wilder Nature's), no honeybees: the nests in the birches stand empty. No tulips, cornflowers, azure bluets, lilies of the valley or oxeye daisies: the taiga, the birch forests and the meadows flower with dandelions, poppies and alliums, the meadows with Project: Vibrant Journeys' wildflowers too, and no sea oats or seashells lie on the beaches.
+- **Edge cases:** land a world generated before keeps its caves, ores, dungeons, farm fields and foreign flowers; new land comes without.
 
 ### W4 The drop-off
 

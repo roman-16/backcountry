@@ -85,7 +85,6 @@ uses = 16
 wet_cooling = 2
 
 [bulk]
-"*:*_carpet" = 32
 "*:*_door" = 4
 "*:*_fence" = 8
 "*:*_fence_gate" = 4
