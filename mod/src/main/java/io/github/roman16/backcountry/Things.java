@@ -37,6 +37,7 @@ import io.github.roman16.backcountry.food.SmokerBlock;
 import io.github.roman16.backcountry.food.SmokerEntity;
 import io.github.roman16.backcountry.food.SmokerMenu;
 import io.github.roman16.backcountry.food.StewRecipe;
+import io.github.roman16.backcountry.food.WholeFishRecipe;
 import io.github.roman16.backcountry.gear.BarkMapItem;
 import io.github.roman16.backcountry.gear.BearSprayItem;
 import io.github.roman16.backcountry.gear.BinocularsItem;
@@ -511,6 +512,7 @@ public final class Things {
     public static final Supplier<RecipeSerializer<SaltRecipe>> SALTING = RECIPE_SERIALIZERS.register("salt", SaltRecipe.Serializer::new);
     public static final Supplier<RecipeSerializer<SharpenRecipe>> SHARPEN = RECIPE_SERIALIZERS.register("sharpen", SharpenRecipe.Serializer::new);
     public static final Supplier<RecipeSerializer<ToolRecipe>> TOOL_RECIPE = RECIPE_SERIALIZERS.register("tool", ToolRecipe.Serializer::new);
+    public static final Supplier<RecipeSerializer<WholeFishRecipe>> WHOLE_FISH = RECIPE_SERIALIZERS.register("whole_fish", WholeFishRecipe.Serializer::new);
 
     public static final Supplier<MapCodec<ClamModifier>> CLAM_MODIFIER = LOOT_MODIFIERS.register("clams", () -> ClamModifier.CODEC);
     public static final Supplier<MapCodec<Cuts.Loot>> CUT_MODIFIER = LOOT_MODIFIERS.register("cut", () -> Cuts.Loot.CODEC);

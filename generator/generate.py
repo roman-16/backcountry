@@ -163,13 +163,6 @@ def recolour(jar, location, entry, scratch):
     return mcmeta
 
 
-def place(jar, location, entry, scratch):
-    command, mcmeta = from_base(jar, location, entry, scratch)
-    width, height = entry["canvas"]
-    magick([*command, "-background", "none", "-gravity", "center", "-extent", f"{width}x{height}"], location)
-    return mcmeta
-
-
 def magick(command, location):
     target = texture(location)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -197,8 +190,6 @@ def textures(source, jar, scratch):
         finish(location, entry, tint(jar, location, entry, scratch))
     for location, entry in source.get("recoloured", {}).items():
         finish(location, entry, recolour(jar, location, entry, scratch))
-    for location, entry in source.get("placed", {}).items():
-        finish(location, entry, place(jar, location, entry, scratch))
     for location, model in source.get("models", {}).items():
         write_json(asset(location, "models", ".json"), model)
 

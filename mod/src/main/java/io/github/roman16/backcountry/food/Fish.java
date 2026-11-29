@@ -24,6 +24,7 @@ import net.minecraft.world.item.component.CustomData;
 public final class Fish {
     public static final String CAUGHT = "fish";
     public static final String MOD = "riverfishing";
+    private static final String COOKED = "Cooked";
     private static final String KIND = "FishItem";
     private static final double GRAMS_A_KG = 1000;
 
@@ -57,6 +58,24 @@ public final class Fish {
         }
     }
 
+    public static double bait(ResourceLocation species, String bait) {
+        return Balance.get().fish().baits().getOrDefault(species.getPath() + "/" + bait, 0.0);
+    }
+
+    public static boolean cooked(ItemStack stack) {
+        return data(stack).getBoolean(COOKED);
+    }
+
+    public static ItemStack cook(ItemStack raw) {
+        ItemStack cooked = raw.copyWithCount(1);
+        CompoundTag data = data(cooked);
+        data.putBoolean(COOKED, true);
+        cooked.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+        cooked.remove(Things.AGE.get());
+        cooked.remove(Things.FROZEN.get());
+        return cooked;
+    }
+
     public static Optional<Nutrition> nutrition(ItemStack stack) {
         CompoundTag data = data(stack);
         if (!data.contains("WeightG")) {
@@ -64,7 +83,7 @@ public final class Fish {
         }
         Balance.Fish fish = Balance.get().fish();
         double kg = data.getInt("WeightG") / GRAMS_A_KG;
-        boolean raw = !data.getBoolean("Cooked");
+        boolean raw = !data.getBoolean(COOKED);
         double poisoning = stack.has(Things.SPAWNED_OUT.get()) ? 1 : 0;
         return Optional.of(new Nutrition(kg * fish.kcalPerKg(), kg * fish.fatGPerKg(), kg * fish.proteinGPerKg(), 0, raw ? kg * fish.vitaminCMgPerKg() : 0,
                 raw && !frozenThrough(stack), poisoning, Optional.of(raw ? fish.rawDays() : fish.cookedDays()), kg * (raw ? fish.rawWaterLPerKg() : fish.cookedWaterLPerKg())));

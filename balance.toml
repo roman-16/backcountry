@@ -355,6 +355,11 @@ run_months = [7, 9]
 spawned_out_months = [9, 10]
 vitamin_c_mg_per_kg = 20
 
+[fish.baits]
+"chum_salmon/fish_strip" = 1.0
+"lake_trout/chicken_liver" = 0.75
+"northern_pike/chicken_liver" = 0.75
+
 [fish_wheel]
 most = 4
 others_per_day = 1

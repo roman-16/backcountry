@@ -9,6 +9,7 @@ import io.github.roman16.backcountry.food.Age;
 import io.github.roman16.backcountry.food.CacheEntity;
 import io.github.roman16.backcountry.food.CookingPotEntity;
 import io.github.roman16.backcountry.food.DryingRackEntity;
+import io.github.roman16.backcountry.food.Fish;
 import io.github.roman16.backcountry.food.Pantry;
 import io.github.roman16.backcountry.food.Rations;
 import io.github.roman16.backcountry.food.Seasons;
@@ -204,6 +205,18 @@ public final class FoodTests {
                     .map(recipe -> recipe.value().assemble(input, helper.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
             check(helper, Nutrition.of(cooked).map(food -> !food.raw()).orElse(false), raw + " cooked into " + cooked);
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aWholeFishCooksOnTheFire(GameTestHelper helper) {
+        ItemStack raw = Fish.GRAYLING.stack(helper.getLevel().getRandom());
+        SingleRecipeInput input = new SingleRecipeInput(raw);
+        ItemStack cooked = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, input, helper.getLevel())
+                .map(recipe -> recipe.value().assemble(input, helper.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
+        check(helper, Nutrition.of(cooked).map(food -> !food.raw()).orElse(false), "a whole grayling cooked into " + cooked);
+        check(helper, helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SingleRecipeInput(cooked), helper.getLevel()).isEmpty(),
+                "a cooked grayling cooks again");
         helper.succeed();
     }
 

@@ -67,10 +67,10 @@ key_key.mute_microphone:key.keyboard.unknown
 key_key.pingwheel.open_settings:key.keyboard.unknown
 key_key.pingwheel.ping_location:key.mouse.5
 key_key.push_to_talk:key.keyboard.unknown
-key_key.riverfishing.lift:key.keyboard.up
-key_key.riverfishing.pull_left:key.keyboard.left
-key_key.riverfishing.pull_right:key.keyboard.right
-key_key.riverfishing.push:key.keyboard.down
+key_key.riverfishing.lift:key.keyboard.unknown
+key_key.riverfishing.pull_left:key.keyboard.unknown
+key_key.riverfishing.pull_right:key.keyboard.unknown
+key_key.riverfishing.push:key.keyboard.unknown
 key_key.saveToolbarActivator:key.keyboard.unknown
 key_key.shouldersurfing.adjust_camera_down:key.keyboard.unknown
 key_key.shouldersurfing.adjust_camera_in:key.keyboard.unknown

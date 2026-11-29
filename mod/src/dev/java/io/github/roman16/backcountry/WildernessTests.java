@@ -1,6 +1,16 @@
 package io.github.roman16.backcountry;
 
+import com.riverfishing.component.RigType;
+import com.riverfishing.component.RodType;
+import com.riverfishing.engine.BiteContext;
+import com.riverfishing.engine.BiteEngine;
+import com.riverfishing.engine.Season;
+import com.riverfishing.engine.TimeOfDay;
+import com.riverfishing.fish.FishProfile;
+import com.riverfishing.fish.FishProfileManager;
+import com.riverfishing.water.WaterType;
 import io.github.roman16.backcountry.fire.Lights;
+import io.github.roman16.backcountry.food.Fish;
 import io.github.roman16.backcountry.gear.WaterVesselItem;
 import io.github.roman16.backcountry.guide.Task;
 import java.lang.reflect.Method;
@@ -67,6 +77,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(Backcountry.MODID)
 @PrefixGameTestTemplate(false)
 public final class WildernessTests {
+    private static final double HALF = 0.5;
     private static final double HALF_AN_HOUR = 0.5;
     private static final double TWO_HOURS = 2;
     private static final int FRAME_WIDTH = 4;
@@ -334,6 +345,53 @@ public final class WildernessTests {
         check(helper, (double) score.invoke(null, profile, context.getConstructor().newInstance()) == 0, "a bluegill finds water to live in");
         check(helper, Cuts.cut(BuiltInRegistries.ITEM.get(CUT_FISH)), "a bluegill still shows in JEI");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void everyIslandFishTakesABaitTheIslandMakes(GameTestHelper helper) {
+        List<String> baits = List.of("chicken_liver", "fish_strip", "livebait", "worm");
+        List<String> unbaited = Cuts.fish().stream().map(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()))
+                .filter(species -> baits.stream().mapToDouble(bait -> profile(species).baitScore(bait)).max().orElse(0) < HALF).map(ResourceLocation::getPath).toList();
+        check(helper, unbaited.isEmpty(), "island fish no kept bait catches: " + String.join(", ", unbaited));
+        for (String species : List.of("burbot", "lake_trout", "northern_pike")) {
+            check(helper, profile(ResourceLocation.fromNamespaceAndPath(Fish.MOD, species)).baitScore("chicken_liver") > 0, species + " takes no Game Guts");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void anIslandFishBitesAnywhereFromTheFirstDay(GameTestHelper helper) {
+        FishProfile laker = profile(ResourceLocation.fromNamespaceAndPath(Fish.MOD, "lake_trout"));
+        BiteContext novice = lake("afrotropical", 0);
+        double first = BiteEngine.speciesWeight(laker, novice);
+        check(helper, first > 0, "a lake trout never bites in a lake River Fishing places off its continent");
+        check(helper, first == BiteEngine.speciesWeight(laker, lake("afrotropical", 64)), "a lake trout bites more readily for a seasoned angler");
+        FishProfile pike = profile(ResourceLocation.fromNamespaceAndPath(Fish.MOD, "northern_pike"));
+        BiteContext leader = lake("nearctic", 0);
+        leader.hasLeader = true;
+        leader.leaderStealth = HALF;
+        check(helper, BiteEngine.speciesWeight(pike, lake("nearctic", 0)) == BiteEngine.speciesWeight(pike, leader), "a pike shuns a line without a wire leader");
+        helper.succeed();
+    }
+
+    private static FishProfile profile(ResourceLocation species) {
+        return FishProfileManager.get().byId(species);
+    }
+
+    private static BiteContext lake(String province, int anglerLevel) {
+        BiteContext context = new BiteContext();
+        context.anglerLevel = anglerLevel;
+        context.baits.add("livebait");
+        context.biomeGroups.add("cold");
+        context.hookSizes.add(6);
+        context.province = province;
+        context.rig = RigType.PRIMITIVE;
+        context.rod = RodType.STICK;
+        context.season = Season.AUTUMN;
+        context.time = TimeOfDay.DAWN;
+        context.water = WaterType.LAKE;
+        context.waterDepth = 8;
+        return context;
     }
 
     @GameTest(template = "empty")

@@ -1122,6 +1122,7 @@ paper = [
   "minecraft:paper",
   "minecraft:sugar",
   "minecraft:sugar_cane",
+  "riverfishing:fishing_journal",
 ]
 pumpkins = [
   "minecraft:carved_pumpkin",

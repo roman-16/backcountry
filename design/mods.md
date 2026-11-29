@@ -56,7 +56,7 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | Fowl Play | Raven, chickadee, Canada goose, gulls, mallard, hawk, robin, sparrow, crow; its bird feeder, registered with no recipe, name or look, is cut |
 | Animal Garden - Porcupine | The porcupine, whose quills punish a bare hand (`systems.md` S8); never tamed |
 | Curios API | The worn slots, back, neck and hands, in its own panel on G, drawn on the survivor; their drop rule keeps them on the survivor (`ALWAYS_KEEP`), since the left pack takes them at death or extraction (`systems.md` S1, S10) |
-| River Fishing | Fishing with Alaska's species and the tackle the island makes (`systems.md` S9); Game Guts are its meat bait, so the mod compiles against it |
+| River Fishing | Fishing with Alaska's species and the tackle the island makes, one short strike and pull to land a fish, without its journal, angler levels or update check (`systems.md` S9); Game Guts are its meat bait, so the mod compiles against it |
 | Sleeping Bags (his) | The Sleeping Bag, sewn from hides; its other colours are cut (`systems.md` S1, S10) |
 
 Libraries they bring: Architectury, Cloth Config, CoroUtil, CreativeCore, Fzzy Config, GeckoLib, Kotlin for Forge, [Let's Do] Foundation, MezzConfig, MRU, Puzzles Lib, SmartBrainLib, YetAnotherConfigLib.

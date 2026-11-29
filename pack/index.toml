@@ -22,7 +22,7 @@ hash = "2c235c6311331bc9ff838e15382023c3ea139fd53c03635a6760fe0c04538970"
 
 [[files]]
 file = "config/defaultoptions/keybindings.txt"
-hash = "d419ad333798feefc4859229cadd38d4af6a7ffa6c8c04f468d35165ad957be5"
+hash = "7b8f90dc88200716ab02a00b3054dc6cb7cfe6818f787102f15a694720ad5c92"
 
 [[files]]
 file = "config/defaultoptions/options.txt"
@@ -74,7 +74,7 @@ hash = "2c6438522d00c6cd3322213aa263372f3c31fff81b45c73d8ce42d14675cece8"
 
 [[files]]
 file = "config/riverfishing.json"
-hash = "3ab0ec3ed9c72434fe319721530b4e7d0f6d6b0584cfede2e4cf1b9aecfe3e4a"
+hash = "fb55dcf435fd66bc298cd0e6795357601bf7805118f769a5c30aa3104a98dcab"
 
 [[files]]
 file = "config/seedgen.json"

@@ -1,3 +1,8 @@
 {
-  "keepnet.riverfishing.rotate": "R: turn"
+  "card.riverfishing.day": "Day %s",
+  "fish.riverfishing.nelma": "Sheefish",
+  "item.riverfishing.nelma": "Sheefish",
+  "keepnet.riverfishing.rotate": "R: turn",
+  "message.riverfishing.ice_fishing": "Ice fishing: hold right-click to jig",
+  "message.riverfishing.qte_start": ""
 }

@@ -1,4 +1,7 @@
 {
   "bycatch_junk": 0.0,
-  "bycatch_treasure": 0.0
+  "bycatch_treasure": 0.0,
+  "leader_biteoff": 0.25,
+  "preset": "custom",
+  "update_check": false
 }

@@ -1,35 +1,40 @@
 package io.github.roman16.backcountry.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.riverfishing.engine.BiteContext;
+import com.riverfishing.engine.BiteEngine;
+import com.riverfishing.fish.FishProfile;
 import io.github.roman16.backcountry.Cuts;
-import java.lang.reflect.Field;
-import net.minecraft.resources.ResourceLocation;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Pseudo
-@Mixin(targets = "com.riverfishing.engine.BiteEngine")
+@Mixin(BiteEngine.class)
 abstract class BiteEngineMixin {
-    private static Field species;
-
-    @Inject(method = "environmentScore", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void backcountry$onlyAlaskasFish(@Coerce Object profile, @Coerce Object context, CallbackInfoReturnable<Double> result) {
-        if (!Cuts.livesOnTheIsland(species(profile))) {
+    @Inject(method = "environmentScore", at = @At("HEAD"), cancellable = true)
+    private static void backcountry$onlyAlaskasFish(FishProfile profile, BiteContext context, CallbackInfoReturnable<Double> result) {
+        if (!Cuts.livesOnTheIsland(profile.id)) {
             result.setReturnValue(0.0);
         }
     }
 
-    private static ResourceLocation species(Object profile) {
-        try {
-            if (species == null) {
-                species = profile.getClass().getField("id");
-            }
-            return (ResourceLocation) species.get(profile);
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("River Fishing's fish profile has no id", exception);
-        }
+    @ModifyExpressionValue(method = "naturalScore", at = @At(value = "FIELD", target = "Lcom/riverfishing/engine/BiteContext;province:Ljava/lang/String;", opcode = Opcodes.GETFIELD),
+            require = 1)
+    private static String backcountry$alaskaEverywhere(String province) {
+        return "";
+    }
+
+    @ModifyExpressionValue(method = "speciesWeight", at = @At(value = "FIELD", target = "Lcom/riverfishing/fish/FishProfile;minAnglerLevel:I", opcode = Opcodes.GETFIELD),
+            require = 1)
+    private static int backcountry$noAnglerLevels(int level) {
+        return 0;
+    }
+
+    @ModifyExpressionValue(method = "speciesWeight", at = @At(value = "FIELD", target = "Lcom/riverfishing/fish/FishProfile;requiresLeader:Z", opcode = Opcodes.GETFIELD),
+            require = 1)
+    private static boolean backcountry$pikeBiteLikeAnyFish(boolean requiresLeader) {
+        return false;
     }
 }

@@ -171,6 +171,7 @@ public class MessengerScreen extends Screen {
         FAT,
         SPIRITS,
         HUNTING,
+        FISHING,
         ROOMS,
         ICE,
         WAYFINDING,

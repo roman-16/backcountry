@@ -5,14 +5,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.riverfishing.client.ClientHud;
 import com.riverfishing.client.FishCardClientTooltip;
 import com.riverfishing.client.GuiStyle;
-import com.riverfishing.client.JigClient;
-import com.riverfishing.client.JournalScreen;
 import com.riverfishing.client.KeepnetScreen;
 import com.riverfishing.client.RigScreen;
 import com.riverfishing.client.RodAssemblyScreen;
 import com.riverfishing.client.TackleBoxScreen;
 import io.github.roman16.backcountry.client.RiverFishingLook;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -22,8 +19,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-@Mixin(value = {ClientHud.class, FishCardClientTooltip.class, GuiStyle.class, JigClient.class, JournalScreen.class, KeepnetScreen.class, RigScreen.class,
-        RodAssemblyScreen.class, TackleBoxScreen.class}, targets = "com.riverfishing.client.RodAssemblyScreen$DepthSlider")
+@Mixin(value = {ClientHud.class, FishCardClientTooltip.class, GuiStyle.class, KeepnetScreen.class, RigScreen.class, RodAssemblyScreen.class, TackleBoxScreen.class}, targets = "com.riverfishing.client.RodAssemblyScreen$DepthSlider")
 abstract class RiverFishingLookMixin {
     @WrapOperation(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"))
     private static void backcountry$fill(GuiGraphics graphics, int x1, int y1, int x2, int y2, int colour, Operation<Void> original) {
@@ -78,24 +74,8 @@ abstract class RiverFishingLookMixin {
         return RiverFishingLook.ink(colour, true).colour();
     }
 
-    @WrapOperation(method = "*", at = @At(value = "INVOKE", target = "Lcom/riverfishing/client/JigClient;lerpRgb(IIF)I"))
-    private static int backcountry$jigGradient(int from, int to, float at, Operation<Integer> original) {
-        return original.call(RiverFishingLook.gradient(from), RiverFishingLook.gradient(to), at);
-    }
-
-    @WrapOperation(method = "*", at = @At(value = "INVOKE", target = "Lcom/riverfishing/client/JournalScreen;lerpColour(IIF)I"))
-    private static int backcountry$journalGradient(int from, int to, float at, Operation<Integer> original) {
-        return original.call(RiverFishingLook.gradient(from), RiverFishingLook.gradient(to), at);
-    }
-
     @WrapOperation(method = "*", at = @At(value = "FIELD", target = "Lcom/riverfishing/client/FishCardClientTooltip;FRAME:I", opcode = Opcodes.PUTSTATIC))
     private static void backcountry$vanillaTooltipFrame(int frame, Operation<Void> original) {}
-
-    @ModifyArg(method = "renderSkills",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/MutableComponent;withStyle(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;"))
-    private static ChatFormatting backcountry$skillOnPanel(ChatFormatting colour) {
-        return RiverFishingLook.chatOnPanel(colour);
-    }
 
     @ModifyArg(method = "<init>(Lcom/riverfishing/menu/TackleBoxMenu;Lnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/network/chat/Component;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;<init>(Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/network/chat/Component;)V"),

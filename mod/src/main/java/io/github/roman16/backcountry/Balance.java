@@ -78,7 +78,7 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
 
     public record Firewood(double catches, double dryPerDay, double freshHardwood, double freshSoftwood, double frozenDrying, int pilePieces) {}
 
-    public record Fish(double cookedDays, double cookedWaterLPerKg, double fatGPerKg, double frozenC, double frozenDays, double kcalPerKg, double proteinGPerKg, double rawDays,
+    public record Fish(Map<String, Double> baits, double cookedDays, double cookedWaterLPerKg, double fatGPerKg, double frozenC, double frozenDays, double kcalPerKg, double proteinGPerKg, double rawDays,
             double rawWaterLPerKg, List<Double> runMonths, List<Double> spawnedOutMonths, double vitaminCMgPerKg) {}
 
     public record FishWheel(int most, double othersPerDay, double runPerDay) {}

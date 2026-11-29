@@ -1,17 +1,17 @@
 package io.github.roman16.backcountry.mixin;
 
+import com.riverfishing.fishing.OrderBoard;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Pseudo
-@Mixin(targets = "com.riverfishing.event.ModEvents")
-abstract class DailyOrderMixin {
-    @Inject(method = "announceDailyOrder", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void backcountry$quiet(ServerPlayer player, CallbackInfo info) {
+@Mixin(OrderBoard.class)
+abstract class OrderBoardMixin {
+    @Inject(method = "credit", at = @At("HEAD"), cancellable = true)
+    private static void backcountry$noOrders(ServerPlayer player, ResourceLocation species, CallbackInfo info) {
         info.cancel();
     }
 }

@@ -6,6 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-11-29
+
+### Highlights
+
+- **Simpler fishing** - what bites depends on the water, season, hour and bait, not an angler level, and every catch, through the ice too, is one strike and one click on the pull bar.
+
+### Added
+
+- The Messenger's Guide has a Fishing topic: which fish live where, which bait and hook take them, and when they bite.
+- A whole fish cooks on the campfire, not only its strips.
+
+### Changed
+
+- Ice fishing: hold right-click to jig, click on "Bite! Strike!", then click on the pull bar; the jig bar, its combos and the long fight with the arrow keys are gone, and River Fishing's arrow keys are unbound.
+- The island's fish live in every water that suits them, wherever it lies on the island.
+- Chum salmon take fish strip, lake trout and pike take Game Guts, and pike bite as readily as other fish, biting through the line one time in 4.
+- The fish card shows the island's date the fish was landed.
+- Nelma are called Sheefish.
+
+### Removed
+
+- River Fishing's angler XP, levels and perks.
+- The Fishing Journal; journals already made still open.
+- River Fishing's update check, daily fish orders, the "Poaching!" message on nets, and its own worm drop when digging.
+
 ## [3.3.0] - 2026-11-29
 
 ### Highlights
