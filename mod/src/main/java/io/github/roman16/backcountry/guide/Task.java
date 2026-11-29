@@ -127,7 +127,7 @@ public enum Task {
     DRAW_MAP(Chapter.HOMESTEAD, Thing.of(Things.BARK_MAP),
             Step.of("map", new Held(Thing.of(Things.BARK_MAP), 1), need(Thing.of(Things.BIRCH_BARK), 4), need(Thing.of(Things.CORDAGE), 1)),
             Step.of("surveyed", new Check.Surveys(4), need(Thing.of("minecraft:charcoal"), 4))),
-    FIELD_NOTES(Chapter.HOMESTEAD, Thing.of("minecraft:writable_book"),
+    FIELD_NOTES(Chapter.HOMESTEAD, Thing.of(Things.BINOCULARS),
             Step.of("noted", new Check.Noted(16))),
     BUILD_CANOE(Chapter.HOMESTEAD, Thing.of(Things.CANOE),
             Step.of("roots", new Held(Thing.of(Things.SPRUCE_ROOTS), 1)),
@@ -153,7 +153,7 @@ public enum Task {
             Step.of("catch", new Did(Deed.TIP_UP_CATCH))),
     REACH_APRIL(Chapter.WINTER, Thing.of("minecraft:snowball"), true,
             Step.of("reached", new Reach(4))),
-    REACH_MAY(Chapter.YEAR, Thing.of("minecraft:sunflower"), true,
+    REACH_MAY(Chapter.YEAR, Thing.of("minecraft:dandelion"), true,
             Step.of("reached", new Check.YearsEnd()));
 
     public enum Pace {

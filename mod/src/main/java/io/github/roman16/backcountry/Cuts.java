@@ -35,6 +35,9 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -55,7 +58,14 @@ public final class Cuts {
 
     private Cuts() {}
 
-    private record Spec(Set<ResourceLocation> creatures, Set<String> fish, Set<ResourceLocation> found, Map<String, List<ResourceLocation>> items, Map<String, Set<String>> mods) {}
+    private record Spec(Set<ResourceLocation> creatures, Set<String> fish, Set<ResourceLocation> found, Map<String, List<ResourceLocation>> items, Map<String, Set<String>> mods,
+            Map<ResourceLocation, ResourceLocation> standIns) {}
+
+    private static final class StandIns {
+        private static final Map<Block, Block> BLOCKS = SPEC.standIns().entrySet().stream()
+                .filter(entry -> BuiltInRegistries.BLOCK.containsKey(entry.getKey()) && BuiltInRegistries.BLOCK.containsKey(entry.getValue()))
+                .collect(Collectors.toUnmodifiableMap(entry -> BuiltInRegistries.BLOCK.get(entry.getKey()), entry -> BuiltInRegistries.BLOCK.get(entry.getValue())));
+    }
 
     public static boolean cut(Item item) {
         return items().contains(item);
@@ -93,6 +103,26 @@ public final class Cuts {
         return items;
     }
 
+    public static Map<Block, Block> standIns() {
+        return StandIns.BLOCKS;
+    }
+
+    public static BlockState standIn(BlockState state) {
+        Block standIn = StandIns.BLOCKS.get(state.getBlock());
+        if (standIn == null) {
+            return state;
+        }
+        BlockState carried = standIn.defaultBlockState();
+        for (Property<?> property : state.getProperties()) {
+            carried = carry(state, carried, property);
+        }
+        return carried;
+    }
+
+    private static <T extends Comparable<T>> BlockState carry(BlockState from, BlockState to, Property<T> property) {
+        return to.hasProperty(property) ? to.setValue(property, from.getValue(property)) : to;
+    }
+
     public static List<String> unknown() {
         List<String> missing = new ArrayList<>();
         SPEC.items().values().forEach(ids -> ids.stream().filter(id -> !BuiltInRegistries.ITEM.containsKey(id)).forEach(id -> missing.add(id.toString())));
@@ -102,6 +132,7 @@ public final class Cuts {
                 .forEach(id -> missing.add(id.toString()));
         SPEC.mods().forEach((mod, kept) -> kept.stream().map(path -> ResourceLocation.fromNamespaceAndPath(mod, path)).filter(id -> !BuiltInRegistries.ITEM.containsKey(id))
                 .forEach(id -> missing.add(id.toString())));
+        SPEC.standIns().forEach((cut, standIn) -> Stream.of(cut, standIn).filter(id -> !BuiltInRegistries.BLOCK.containsKey(id)).forEach(id -> missing.add(id.toString())));
         return missing;
     }
 
@@ -172,8 +203,10 @@ public final class Cuts {
             table.<Config>get("items").entrySet().forEach(entry -> groups.put(entry.getKey(), ids(entry.getValue())));
             Map<String, Set<String>> mods = new TreeMap<>();
             table.<Config>get("mods").entrySet().forEach(entry -> mods.put(entry.getKey(), entry.<List<?>>getValue().stream().map(String::valueOf).collect(Collectors.toUnmodifiableSet())));
+            Map<ResourceLocation, ResourceLocation> standIns = table.<Config>get("stand_ins").entrySet().stream()
+                    .collect(Collectors.toUnmodifiableMap(entry -> ResourceLocation.parse(entry.getKey()), entry -> ResourceLocation.parse(entry.<String>getValue())));
             return new Spec(Set.copyOf(ids(table.get("creatures"))), table.<List<?>>get("fish").stream().map(String::valueOf).collect(Collectors.toUnmodifiableSet()),
-                    Set.copyOf(ids(table.get("found"))), Map.copyOf(groups), Map.copyOf(mods));
+                    Set.copyOf(ids(table.get("found"))), Map.copyOf(groups), Map.copyOf(mods), standIns);
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }

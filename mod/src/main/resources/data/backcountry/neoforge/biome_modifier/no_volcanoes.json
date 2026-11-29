@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "wythers:ores/ore_lava_volcanic",
+    "wythers:terrain/extended/volcanic_fallout",
+    "wythers:terrain/extended/volcanic_fallout_ore",
+    "wythers:terrain/extended/volcanic_flows",
+    "wythers:terrain/extended/volcanic_flows_ore",
+    "wythers:terrain/feature/windswept_basalt_columns",
+    "wythers:terrain/local/cave_disk_basalt",
+    "wythers:terrain/local/cave_disk_blackstone",
+    "wythers:terrain/local/volcanic_basalt_cliffs",
+    "wythers:terrain/local/volcanic_pools",
+    "wythers:terrain/local/volcanic_resurfacing"
+  ]
+}

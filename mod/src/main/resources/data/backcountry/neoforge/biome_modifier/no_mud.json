@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "wythers:terrain/local/disk_mud_in_muddy_roots",
+    "wythers:terrain/local/disk_muddy_roots_in_podzol"
+  ]
+}

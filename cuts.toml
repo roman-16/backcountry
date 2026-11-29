@@ -478,6 +478,11 @@ gold = [
   "minecraft:raw_gold_block",
   "projectvibrantjourneys:gilded_gravel",
 ]
+ironwork = [
+  "minecraft:iron_bars",
+  "minecraft:iron_door",
+  "minecraft:iron_trapdoor",
+]
 leather = [
   "minecraft:leather",
   "minecraft:leather_boots",
@@ -1362,3 +1367,24 @@ cnc = [
 eclipticseasons = []
 sleeping_bags = ["brown_sleeping_bag"]
 wildernature = []
+
+[stand_ins]
+"minecraft:acacia_leaves" = "minecraft:birch_leaves"
+"minecraft:amethyst_cluster" = "minecraft:air"
+"minecraft:azalea" = "minecraft:air"
+"minecraft:azalea_leaves" = "minecraft:birch_leaves"
+"minecraft:dark_oak_leaves" = "minecraft:spruce_leaves"
+"minecraft:dark_oak_log" = "minecraft:spruce_log"
+"minecraft:dead_bush" = "minecraft:air"
+"minecraft:flowering_azalea" = "minecraft:air"
+"minecraft:flowering_azalea_leaves" = "minecraft:birch_leaves"
+"minecraft:glow_lichen" = "minecraft:air"
+"minecraft:hanging_roots" = "minecraft:air"
+"minecraft:large_amethyst_bud" = "minecraft:air"
+"minecraft:mangrove_roots" = "minecraft:air"
+"minecraft:medium_amethyst_bud" = "minecraft:air"
+"minecraft:moss_carpet" = "minecraft:air"
+"minecraft:mud" = "minecraft:dirt"
+"minecraft:rooted_dirt" = "minecraft:dirt"
+"minecraft:small_amethyst_bud" = "minecraft:air"
+"projectvibrantjourneys:gilded_gravel" = "minecraft:gravel"

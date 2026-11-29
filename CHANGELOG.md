@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-11-29
+
+### Highlights
+
+- **New land grows only what the island keeps** - no volcanic rock, dripstone, moss beds, mud, lily pads or deep ore veins, and the forests' azalea, acacia and dark oak grow as birch and spruce.
+
+### Changed
+
+- The Bamboo Raft with Chest is the Raft with Chest, built of logs and drawn like the Raft.
+- In new land, trees and bushes grow birch leaves where they had azalea and acacia leaves, spruce where they had dark oak, and dirt where they had rooted dirt.
+
+### Removed
+
+- Iron doors, iron trapdoors and iron bars; ones already placed stay.
+- River Fishing's journal quests with their rewards, and the junk and treasure its bycatch hooked.
+- From new land: volcanic basalt, blackstone and lava pools, dripstone, moss beds and carpets, mud, dead bushes, lily pads, Wilder Nature's hollow caches, and the iron and copper ore veins deep in the rock.
+
+### Fixed
+
+- The gravel pits no longer hold gold-flecked gravel, and the hot springs no longer grow amethyst.
+- Two Messenger tasks no longer show a cut item: Field Notes shows the Binoculars, and the year's end a dandelion.
+
 ## [3.2.1] - 2026-11-28
 
 ### Fixed

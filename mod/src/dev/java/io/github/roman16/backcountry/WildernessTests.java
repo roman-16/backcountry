@@ -2,6 +2,7 @@ package io.github.roman16.backcountry;
 
 import io.github.roman16.backcountry.fire.Lights;
 import io.github.roman16.backcountry.gear.WaterVesselItem;
+import io.github.roman16.backcountry.guide.Task;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -51,6 +52,8 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -98,6 +101,26 @@ public final class WildernessTests {
     }
 
     @GameTest(template = "empty")
+    public static void standInsReplaceCutBlocksWithKeptOnes(GameTestHelper helper) {
+        List<String> wrong = new ArrayList<>();
+        Cuts.standIns().forEach((cut, standIn) -> {
+            String pair = BuiltInRegistries.BLOCK.getKey(cut) + " = " + BuiltInRegistries.BLOCK.getKey(standIn);
+            if (!Cuts.cut(cut.asItem()) || Cuts.cut(standIn.asItem())) {
+                wrong.add(pair);
+            }
+            for (Property<?> property : cut.defaultBlockState().getProperties()) {
+                BlockState turned = cut.defaultBlockState().cycle(property);
+                BlockState placed = Cuts.standIn(turned);
+                if (placed.hasProperty(property) && !placed.getValue(property).equals(turned.getValue(property))) {
+                    wrong.add(pair + " loses " + property.getName());
+                }
+            }
+        });
+        check(helper, wrong.isEmpty(), "stand-ins that keep a cut block, stand in with one or lose its state: " + String.join(", ", wrong));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void noRecipeMakesOrNeedsACutItem(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         List<String> wrong = recipes(helper).stream()
@@ -117,6 +140,14 @@ public final class WildernessTests {
                 .flatMap(tab -> Stream.concat(tab.getDisplayItems().stream(), tab.getSearchTabDisplayItems().stream()))
                 .filter(Cuts::cut).map(stack -> name(stack.getItem())).distinct().sorted().toList();
         check(helper, shown.isEmpty(), "creative tabs that show cut items: " + String.join(", ", shown));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void noTaskShowsACutItem(GameTestHelper helper) {
+        List<String> shown = Arrays.stream(Task.values()).filter(task -> Cuts.cut(task.icon())).map(task -> task.id() + " shows " + name(task.icon().getItem()))
+                .toList();
+        check(helper, shown.isEmpty(), "tasks whose icon is cut: " + String.join(", ", shown));
         helper.succeed();
     }
 

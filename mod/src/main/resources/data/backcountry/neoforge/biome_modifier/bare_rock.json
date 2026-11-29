@@ -3,6 +3,12 @@
   "biomes": "#minecraft:is_overworld",
   "features": [
     "minecraft:amethyst_geode",
+    "minecraft:cave_vines",
+    "minecraft:dripstone_cluster",
+    "minecraft:large_dripstone",
+    "minecraft:lush_caves_ceiling_vegetation",
+    "minecraft:lush_caves_clay",
+    "minecraft:lush_caves_vegetation",
     "minecraft:monster_room",
     "minecraft:monster_room_deep",
     "minecraft:ore_coal_lower",
@@ -25,10 +31,16 @@
     "minecraft:ore_lapis_buried",
     "minecraft:ore_redstone",
     "minecraft:ore_redstone_lower",
+    "minecraft:pointed_dripstone",
+    "minecraft:sculk_patch_deep_dark",
+    "minecraft:sculk_vein",
+    "minecraft:spore_blossom",
     "wythers:ores/ore_coal_windswept",
     "wythers:ores/ore_diamond_volcanic",
     "wythers:ores/ore_gold_volcanic",
     "wythers:ores/ore_iron_windswept",
-    "wythers:ores/ore_redstone_windswept"
+    "wythers:ores/ore_redstone_windswept",
+    "wythers:terrain/feature/dripstone_cluster",
+    "wythers:terrain/feature/pointed_dripstone"
   ]
 }

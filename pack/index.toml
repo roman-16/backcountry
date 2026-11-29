@@ -73,6 +73,10 @@ file = "config/pickupnotifier/pickupnotifier-client.toml"
 hash = "2c6438522d00c6cd3322213aa263372f3c31fff81b45c73d8ce42d14675cece8"
 
 [[files]]
+file = "config/riverfishing.json"
+hash = "3ab0ec3ed9c72434fe319721530b4e7d0f6d6b0584cfede2e4cf1b9aecfe3e4a"
+
+[[files]]
 file = "config/seedgen.json"
 hash = "660d6385a99cbf07d1049a12e6d52df9d25b76d94cfc37baec376d3d9a750489"
 

@@ -4704,6 +4704,14 @@ colour = "2a1a0a,a07848"
 base = "item/bamboo_raft"
 colour = "2a1a0a,a07848"
 
+[recoloured."minecraft:entity/chest_boat/bamboo"]
+base = "entity/chest_boat/bamboo"
+colours = { "454e22" = "442f18", "4e5827" = "473119", "5c662b" = "4c351c", "657030" = "4f371d", "796b36" = "523a1f", "907e3a" = "593f23", "998741" = "5c4225", b7ab49 = "654929", bba84c = "674a2a", c2b54e = "694c2b", c8b14d = "6a4d2c", d3bb50 = "6d502d", d9c25e = "725330", e3cc6a = "775732", efd97e = "7e5d36" }
+
+[recoloured."minecraft:item/bamboo_chest_raft"]
+base = "item/bamboo_chest_raft"
+colours = { "342a19" = "3c2813", "3e471d" = "412c16", "473a24" = "432e17", "59482d" = "49331a", "5c662b" = "4c351c", "756534" = "51391f", "92803b" = "594023", c2ab48 = "684b2a", d9c25e = "725330", e3cc6a = "775732", efd97e = "7e5d36" }
+
 [recoloured."backcountry:entity/canoe"]
 base = "entity/boat/birch"
 colours = { "9e8b61" = "3a342c", a59467 = "a8a498", ae9f76 = "cfcbbd", b8a875 = "dedacd", c8b77a = "e8e5da", d7c185 = "f2f0e8", d7cb8d = "fafaf4" }

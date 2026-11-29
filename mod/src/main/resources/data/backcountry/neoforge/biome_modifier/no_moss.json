@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "wythers:terrain/local/beach_mossy_stone",
+    "wythers:terrain/local/disk_moss_in_mossy_cobblestone",
+    "wythers:terrain/local/replace_coarse_dirt_to_moss"
+  ]
+}

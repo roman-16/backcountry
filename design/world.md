@@ -22,7 +22,8 @@
 - **No caves.** A survivalist in Alaska does not go underground: the rock under the island is solid, with no cave openings, ravines, lush or dripstone caves or underground rivers.
 - **No ore anywhere.** Coal, iron, copper, gold, redstone, lapis, diamond, emerald, amethyst geodes and infested stone never generate, in the rock or on the surface. **Iron is dug, not mined:** iron-flecked gravel lies in the birch forests' gravel pits (Project: Vibrant Journeys) and in patches on the beds of streams and lakes, and a shovel in it turns up Raw Iron one dig in 4, which the furnace smelts; the gold-flecked gravel never generates (`systems.md` S12). Solid rock breaks at 0.05× speed with every tool, wherever it sits (stone about 12 s with a stone pickaxe), so loose rocks are the way to cobblestone.
 - **Nothing that Alaska lacks:** no wild pumpkins, no lava lakes or lava falls on the surface (lava lies only deep in the rock), no hazelnut bushes by the rivers (Wilder Nature's), no honeybees: the nests in the birches stand empty. No tulips, cornflowers, azure bluets, lilies of the valley or oxeye daisies: the taiga, the birch forests and the meadows flower with dandelions, poppies and alliums, the meadows with Project: Vibrant Journeys' wildflowers too, and no sea oats or seashells lie on the beaches.
-- **Edge cases:** land a world generated before keeps its caves, ores, dungeons, farm fields and foreign flowers; new land comes without.
+- **Nothing cut grows:** no volcanic basalt, blackstone or lava pools, no moss beds, mud, dead bushes or lily pads, no hollow caches; the trees and bushes grow birch and spruce where WWOO would set azalea, acacia or dark oak, and rooted dirt under a spruce is dirt (`systems.md` S12).
+- **Edge cases:** land a world generated before keeps its caves, ores, dungeons, farm fields, foreign flowers and cut blocks; new land comes without.
 
 ### W4 The drop-off
 
