@@ -1,6 +1,7 @@
 {
   "client": [
     "CascadesCounterMixin",
+    "FogRendererMixin",
     "GuiAccessor"
   ],
   "compatibilityLevel": "JAVA_21",

@@ -15,6 +15,8 @@ import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 import org.jetbrains.annotations.Nullable;
@@ -27,7 +29,6 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public double arrivedKg;
     public long awakeTicks;
     public int blackoutTicks;
-    public boolean spent;
     public final double[] burned = new double[Burn.values().length];
     public double carbsToday;
     public final EnumMap<Condition, Affliction> conditions = new EnumMap<>(Condition.class);
@@ -38,6 +39,8 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public double fatToday;
     public double frostHours;
     public int gameModeBeforeEnd;
+    @Nullable
+    public Component gutFrom;
     public double gutOnsetDays;
     public double healHours;
     public double kcalBurnedToday;
@@ -99,12 +102,15 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public static final class Affliction {
         public boolean bandaged;
         public double days;
+        @Nullable
+        public final Component from;
         public boolean told;
 
-        public Affliction(double days, boolean bandaged, boolean told) {
+        public Affliction(double days, boolean bandaged, boolean told, @Nullable Component from) {
             this.days = days;
             this.bandaged = bandaged;
             this.told = told;
+            this.from = from;
         }
     }
 
@@ -130,6 +136,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
         energy = 1;
         ended = null;
         frostHours = 0;
+        gutFrom = null;
         gutOnsetDays = 0;
         healHours = 0;
         kcalEaten = 0;
@@ -178,7 +185,11 @@ public final class Body implements INBTSerializable<CompoundTag> {
     }
 
     public void afflict(Condition condition) {
-        conditions.putIfAbsent(condition, new Affliction(0, false, false));
+        afflict(condition, null);
+    }
+
+    public void afflict(Condition condition, @Nullable Component from) {
+        conditions.putIfAbsent(condition, new Affliction(0, false, false, from));
     }
 
     public double stomachShare() {
@@ -213,6 +224,9 @@ public final class Body implements INBTSerializable<CompoundTag> {
             entry.putDouble("days", affliction.days);
             entry.putBoolean("bandaged", affliction.bandaged);
             entry.putBoolean("told", affliction.told);
+            if (affliction.from != null) {
+                ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), affliction.from).ifSuccess(from -> entry.put("from", from));
+            }
             afflictions.put(condition.id(), entry);
         });
         tag.put("conditions", afflictions);
@@ -224,6 +238,9 @@ public final class Body implements INBTSerializable<CompoundTag> {
         tag.putDouble("fat_today", fatToday);
         tag.putDouble("frost_hours", frostHours);
         tag.putInt("game_mode_before_end", gameModeBeforeEnd);
+        if (gutFrom != null) {
+            ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), gutFrom).ifSuccess(from -> tag.put("gut_from", from));
+        }
         tag.putDouble("gut_onset_days", gutOnsetDays);
         tag.putDouble("heal_hours", healHours);
         tag.putDouble("kcal_burned_today", kcalBurnedToday);
@@ -298,7 +315,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
         for (Condition condition : Condition.values()) {
             if (afflictions.contains(condition.id())) {
                 CompoundTag entry = afflictions.getCompound(condition.id());
-                conditions.put(condition, new Affliction(entry.getDouble("days"), entry.getBoolean("bandaged"), entry.getBoolean("told")));
+                conditions.put(condition, new Affliction(entry.getDouble("days"), entry.getBoolean("bandaged"), entry.getBoolean("told"), component(provider, entry.get("from"))));
             }
         }
         coreC = tag.getDouble("core_c");
@@ -308,6 +325,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
         fatToday = tag.getDouble("fat_today");
         frostHours = tag.getDouble("frost_hours");
         gameModeBeforeEnd = tag.getInt("game_mode_before_end");
+        gutFrom = component(provider, tag.get("gut_from"));
         gutOnsetDays = tag.getDouble("gut_onset_days");
         healHours = tag.getDouble("heal_hours");
         kcalBurnedToday = tag.getDouble("kcal_burned_today");
@@ -355,5 +373,10 @@ public final class Body implements INBTSerializable<CompoundTag> {
         wetBlocks = tag.getDouble("wet_blocks");
         wetness = tag.getDouble("wetness");
         yearSeen = tag.getInt("year_seen");
+    }
+
+    @Nullable
+    private static Component component(HolderLookup.Provider provider, @Nullable Tag tag) {
+        return tag == null ? null : ComponentSerialization.CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), tag).result().orElse(null);
     }
 }

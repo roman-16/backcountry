@@ -5,6 +5,7 @@ import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.body.Climate;
+import io.github.roman16.backcountry.food.CookingPotEntity;
 import io.github.roman16.backcountry.gear.CampPotEntity;
 import io.github.roman16.backcountry.mixin.CampfireCookingAccessor;
 import io.github.roman16.backcountry.weather.Day;
@@ -253,6 +254,9 @@ public final class Fire implements INBTSerializable<CompoundTag> {
         fire.clock = now;
         double hours = elapsed / TICKS_AN_HOUR;
         double burned = fire.advance(hours, rainedOn(level, pos));
+        if (burned > 0 && level.getBlockEntity(pos.above()) instanceof CookingPotEntity pot) {
+            pot.cook(burned);
+        }
         long slept = Math.min(elapsed - STEP_TICKS, Math.round(burned * TICKS_AN_HOUR));
         if (slept > 0) {
             slept(level, pos, campfire, fire, (int) slept);

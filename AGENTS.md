@@ -39,10 +39,11 @@ After every push, watch the GitHub Actions runs it starts to their end (`gh run 
 - Textures, item and block models, blockstates and the game tests' room are written by `just generate` from `generator/textures.toml` into `mod/src/generated/`, and `pack/config/iris.properties` and the shader's options in `pack/shaderpacks/` from `generator/shader.toml` and `balance.toml` `[sky]`; change the source, never the output.
 - Ecliptic Seasons and Curios are on the dev classpath, fetched from Modrinth at the versions `pack/mods/ecliptic-seasons.pw.toml` and `pack/mods/curios.pw.toml` name, so `scripts/instance.py` leaves their jars out of the dev client's, dev server's and game tests' mods; the server pack and the shipped pack carry them as usual.
 - A mod's config in `pack/config` holds only the keys the pack changes; the mod fills in the rest itself.
+- The title's panoramas in `mod/src/main/resources/assets/minecraft/textures/gui/title/background/<set>/` are photographs of the world written by `python3 scripts/client.py panorama`, never drawn; a change to the land, the trees, the textures or the shader leaves them stale until it runs again.
 
 ## Seeing the game
 
-Never wait by guessing: every driver step returns the moment its effect is done (the server's reply to a command, a freshly drawn frame, the world opened), and a step that does not finish within 60 s fails the batch and says where it stuck (`far` and each face of `panorama` count the 60 s from their last progress). `wait <ticks>` is only for watching something that has no end, such as a fade. Code that knows something failed says so in one line, `<what> failed: <why>`, and the drivers stop on it.
+Never wait by guessing: every driver step returns the moment its effect is done (the server's reply to a command, a freshly drawn frame, the world opened), and a step that does not finish within 60 s fails the batch and says where it stuck (`far`, `redraw` and each face of `panorama` count the 60 s from their last progress). `wait <ticks>` is only for watching something that has no end, such as a fade. Code that knows something failed says so in one line, `<what> failed: <why>`, and the drivers stop on it.
 
 ```console
 $ python3 scripts/client.py start --fresh        # a fresh world in survival; --seed <n>, --world <save>, nothing for the title; --visible to use the user's screen
@@ -50,11 +51,11 @@ $ python3 scripts/client.py run seen '/backcountry body weight 55' 'shot extract
 $ python3 scripts/client.py swap                 # compile and swap changed code into the running client
 $ python3 scripts/client.py checkpoint <name>       # save the open world and keep a copy; restore <name> opens it again
 $ python3 scripts/client.py stop
-$ python3 scripts/client.py panorama             # photographs the title's panoramas at the drop-off of seed 1, shader at Ultra, into the title's textures
+$ python3 scripts/client.py panorama             # grows seed 6 anew and photographs the title's panoramas from its lake shore, shader at Ultra, into the title's textures
 $ python3 scripts/server.py start --fresh        # the dev server, which prints its port; run '<command>' answers through RCON
 ```
 
-Each π session drives games of its own in `build/clients/<n>/` and `build/devservers/<n>/`, with its own ports; a shell outside π, `just play` and `just devserver` use `build/client` and `build/devserver`. The client runs muted on a hidden screen (gamescope from the system) unless `--visible`.
+Each π session drives games of its own in `build/clients/<n>/` and `build/devservers/<n>/`, with its own ports; a shell outside π, `just play` and `just devserver` use `build/client` and `build/devserver`. The client runs muted and fullscreen on a hidden 1920 by 1080 screen (gamescope from the system) unless `--visible`.
 
 | Step | Does |
 |---|---|
@@ -69,13 +70,15 @@ Each π session drives games of its own in `build/clients/<n>/` and `build/devse
 | `use`, `slot <n>`, `face <yaw> <pitch>`, `close` | A right-click, a hotbar slot, a facing, back to the world |
 | `join <address>` | Leaves the world and joins a server |
 | `kit [picks]` | Arrives from the ten items' screen with the picks named (`axe bow_saw ...`, `survivor/Kit`), or the driver's usual ten; the driver arrives with those on its own wherever a step finds the screen open |
-| `pos`, `log`, `gui on\|off`, `wait <ticks>`, `quit` | Where the player stands, warnings and errors since the last `log`, the HUD, a watch, quitting |
+| `pos`, `log`, `gui on\|off`, `particles all\|decreased\|minimal`, `wait <ticks>`, `quit` | Where the player stands, warnings and errors since the last `log`, the HUD, the particles, a watch, quitting |
 | `scale <n>` | Sets the interface scale (2, 3 or 4) for the steps after it, the window staying as it is |
 | `walk <x> <z>` | Walks to the column, jumping when blocked, and returns on arrival |
 | `bench <seconds>` | Turns the camera once around and returns the average and lowest frames a second |
 | `graphics <step> shaders on\|off` | Picks a step of the Backcountry page's Preset (`low`, `medium`, `high`, `ultra`) and the shader, as a player does in Video Settings |
 | `far` | Waits until Distant Horizons has generated and drawn the far land around the player (`--mode shipped`) |
-| `panorama <name>` | Photographs the six faces of a panorama where the player stands into `screenshots/panorama/<name>/` |
+| `redraw` | Has Distant Horizons draw the far land again from its data, as a jump in the season or the snow needs while time is frozen, and returns once it is drawn |
+| `sprint <ticks>` | Runs the world's own server ahead by the ticks and returns once it has caught up |
+| `panorama <name>` | Photographs the six faces of a panorama where the player stands into `screenshots/panorama/<name>/`, each at a field of view of 90 degrees once its terrain is drawn and the client's sky matches the server's, the square middle of the frame at 2,048 pixels |
 
 Dev runs have `/backcountry body <field> <value>` (core, energy, stomach, water, weight, wetness), `/backcountry condition <condition>`, `/backcountry day <day>` (moves Ecliptic's calendar), `/backcountry weather clear|rain|snow|thunderstorm|blizzard` (today's weather from now to 06:00, warm or cold enough where the command runs), `/backcountry pretend join|leave <name>`, `/backcountry arrive` (the ten items' screen again, as a new survivor), `/backcountry registries <folder>` (`just registries`) and `/backcountry playthrough <name> <first_day> <days> <kcal_a_day> <work_kcal_a_day>`, which lives a survivor through game days where it runs (the `playthrough` skill).
 
@@ -83,12 +86,14 @@ Dev runs have `/backcountry body <field> <value>` (core, energy, stomach, water,
 
 - packwiz marks a mod for both sides unless Modrinth says otherwise; set `side = "client"` in its `.pw.toml` when the server never needs it, so the server pack stays lean.
 - SeedGen 0.9.1 counts a worldgen namespace with no mod of its own (Tectonic's `lithosphere`, WWOO's `wythers`) as a mod the player lacks and refuses to share the seed, so `SeedGenVersionMixin` reads a missing version as an empty one on both sides.
-- PandaLib is pinned at 0.6.0: Panda's Falling Trees 0.14.0 crashes at load with PandaLib 0.6.2. A dedicated server never receives the players' Falling Trees options under it and falls back to the defaults the pack keeps, so `PandaLibSyncMixin` drops the warning it logs at every chop.
+- PandaLib is pinned at 0.6.0: Panda's Falling Trees 0.14.0 crashes at load with PandaLib 0.6.2. A dedicated server never receives the players' Falling Trees options under it and falls back to the defaults the pack keeps, so `PandaLibSyncMixin` drops the warning it logs at every chop. Falling Trees' search for a tree's logs never looks below the log hit and leaves a stump, so `FallingTreesTrunkMixin` starts it at the trunk's lowest log.
+- The Roads More Travelled erodes no sand (`pack/config/trmt.json`): eroded sand dips under every step, which makes a beach a stumble.
 - Lithium's campfire sleeping stays off (`pack/config/lithium.properties`): it stops ticking a campfire with nothing cooking, and the pack's fire burns, settles to coals and catches queued wood in that tick.
 - A mixin into another mod's class that names client classes is a client mixin: as a common one it makes the dedicated server load those classes and crash. The headless boot (`scripts/boot.py`) fails on one.
 - NeoForge (`pack/pack.toml`, `mod/gradle.properties`) stays at the newest version Prism's metadata lists (`https://meta.prismlauncher.org/v1/net.neoforged/index.json`), even when a newer one is out: a Prism instance cannot launch on a NeoForge that list lacks.
 - A mod's starting item, chat greeting or pop-up is switched off, in its config where it has one, else by a mixin (`RiverEventsMixin`, `ToastComponentMixin`): the arrival kit is the design's alone (`design/systems.md` S10) and the screen tells only what the pack tells. Advancements are not announced in chat (`announceAdvancements` off in every new world).
 - A mod that reads vanilla's state where the pack has its own is hooked to the pack's or switched off: Subtle Effects' breath follows the mod's air and its growl the body's stomach, and its fireflies and Particular's stay off, since Alaska has none.
+- Complementary draws the northern lights where the pack's air is cold enough to snow (`AURORA_CONDITION` 2 in `generator/shader.toml`, the biome's rain or snow read through Ecliptic), and spirits lift on the same nights; neither has a months rule, since the shader cannot know the month.
 - LambDynamicLights lights what is held and worn with the shader on too, and the shader's own held light is off (`generator/shader.toml`), since the Headlamp is worn and the shader lights only the hand.
 - Dynamic FPS is off in every dev instance (`scripts/instance.py`), since the drivers wait on drawn frames.
 - The exaroton deploy puts `scripts/exaroton/` over the server pack, so Simple Voice Chat shares the game's port there (`port=-1`): exaroton opens one port per server, while other hosts keep the mod's own.

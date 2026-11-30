@@ -455,6 +455,74 @@
         }
       }
     },
+    "pngquant@latest": {
+      "last_modified": "2026-11-28T20:25:06Z",
+      "resolved": "github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888#pngquant",
+      "source": "devbox-search",
+      "version": "3.0.3",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/82300sgair8azpqix7q71lrjpqx4rwz9-pngquant-3.0.3",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/6cxf9ab0pz7cqryh9pi4r39ifqcy4ylp-pngquant-3.0.3-man",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/82300sgair8azpqix7q71lrjpqx4rwz9-pngquant-3.0.3"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/kq4pigsw7gv5g77a95mz8d1nxk83zi89-pngquant-3.0.3",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/gfwcggw7ac7jfrdd908sw6q2pi7zmrwa-pngquant-3.0.3-man",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/kq4pigsw7gv5g77a95mz8d1nxk83zi89-pngquant-3.0.3"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/70n726z722i3hc83svrb8i5h96l9q9wm-pngquant-3.0.3",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/x7iz02g6wh6y9fch80h339v0rr1xzwsj-pngquant-3.0.3-man",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/70n726z722i3hc83svrb8i5h96l9q9wm-pngquant-3.0.3"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/4nz2vfrgxrf81w181b5pfbb19ysn1dva-pngquant-3.0.3",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/zxcl88k6sjg1yp7w7nr78q62fdnnls4r-pngquant-3.0.3-man",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/4nz2vfrgxrf81w181b5pfbb19ysn1dva-pngquant-3.0.3"
+        }
+      }
+    },
     "python@3.15": {
       "last_modified": "2026-11-22T18:15:35Z",
       "plugin_version": "0.0.5",

@@ -25,20 +25,31 @@ SNAPSHOT = DRIVER / "classes"
 LAUNCH_LOG = CLIENT / "launch.log"
 CRASHES = CLIENT / "crash-reports"
 LOCK = ROOT / "build/launch.lock"
-SCREEN_SIZE = ("1920", "1080")
+SCREEN_SIZE = (1920, 1080)
 SCREEN_SECONDS = 20
 START_SECONDS = 600
 RUN_SECONDS = 300
 STOP_SECONDS = 120
 FRESH = "play"
 PANORAMA = ROOT / "mod/src/main/resources/assets/minecraft/textures/gui/title/background"
+PANORAMA_CAMERA = (440.5, 71, -2046.5, 90)
 PANORAMA_FACES = 6
-PANORAMA_SEED = "1"
-PANORAMA_TIMES = {"dawn": 23400, "dusk": 12600, "night": 18000, "noon": 6000}
-PANORAMA_SECONDS = 1800
+PANORAMA_QUALITY = "85-98"
+PANORAMA_SEED = "6"
+PANORAMA_SECONDS = 5400
+PANORAMA_SETS = {
+    "may_dawn": (1, 21800, 0),
+    "autumn_dawn": (20, 23800, 0),
+    "autumn_noon": (20, 6000, 0),
+    "winter_noon": (35, 6000, 2),
+    "winter_night": (35, 18000, 2),
+}
+PANORAMA_SIZE = (2048, 2048)
+PANORAMA_SNOW_FROM = 1000
+PANORAMA_SNOW_TICKS = 20000
 
 
-def screen(visible):
+def screen(visible, size):
     environment = dict(os.environ)
     if visible:
         return environment
@@ -47,7 +58,7 @@ def screen(visible):
             "the hidden screen needs gamescope from the system (programs.gamescope.enable); run with --visible"
         )
     SCREEN_DISPLAY.unlink(missing_ok=True)
-    width, height = SCREEN_SIZE
+    width, height = (str(side) for side in size)
     announce = (
         f'printf %s "$DISPLAY" > {SCREEN_DISPLAY}.tmp && mv {SCREEN_DISPLAY}.tmp {SCREEN_DISPLAY}; exec sleep infinity'
     )
@@ -86,7 +97,14 @@ def release_screen():
 
 def wanted(arguments):
     world = FRESH if arguments.fresh or arguments.seed else arguments.world or ""
-    return {"mode": arguments.mode, "seed": arguments.seed or "", "visible": arguments.visible, "world": world}
+    size = None if arguments.visible else list(arguments.size)
+    return {
+        "mode": arguments.mode,
+        "seed": arguments.seed or "",
+        "size": size,
+        "visible": arguments.visible,
+        "world": world,
+    }
 
 
 def start(arguments):
@@ -107,11 +125,11 @@ def start(arguments):
     with drive.locked(LOCK):
         subprocess.run(
             ["python3", "scripts/instance.py", "client", str(CLIENT), "--mode", arguments.mode]
-            + ([] if arguments.visible else ["--silent"]),
+            + ([] if arguments.visible else ["--hidden"]),
             cwd=ROOT,
             check=True,
         )
-        environment = screen(arguments.visible) | {
+        environment = screen(arguments.visible, arguments.size) | {
             "BACKCOUNTRY_GAME_DIRECTORY": str(CLIENT),
             "BACKCOUNTRY_SEED": wish["seed"],
             "BACKCOUNTRY_SWAP_PORT": str(hotswap.port("client_swap_port") + SEAT.offset()),
@@ -219,46 +237,51 @@ def restore(arguments):
 
 
 def panorama(arguments):
-    arguments.fresh = False
+    arguments.fresh = True
     arguments.mode = "shipped"
     arguments.seed = PANORAMA_SEED
+    arguments.size = PANORAMA_SIZE
     arguments.world = None
     start(arguments)
-    steps = ["graphics ultra shaders on", "gui off", "/gamemode spectator", "/backcountry weather clear", "far"]
-    for name, daytime in sorted(PANORAMA_TIMES.items()):
+    x, y, z, yaw = PANORAMA_CAMERA
+    camera = f"/tp @s {x} {y} {z} {yaw} 0"
+    steps = ["graphics ultra shaders on", "gui off", "particles minimal", "/gamemode spectator", camera, "far"]
+    for name, (day, daytime, snowfalls) in PANORAMA_SETS.items():
+        steps.append("/tick unfreeze")
+        for _ in range(snowfalls):
+            steps += [
+                f"/time set {PANORAMA_SNOW_FROM}",
+                f"/backcountry day {day}",
+                "/backcountry weather snow",
+                f"sprint {PANORAMA_SNOW_TICKS}",
+            ]
         steps += [
-            "/tick unfreeze",
             f"/time set {daytime}",
+            f"/backcountry day {day}",
             "/backcountry weather clear",
+            camera,
+            "redraw",
             "/tick freeze",
             f"panorama {name}",
         ]
-    steps += ["/tick unfreeze", "/gamemode survival", "gui on"]
+    steps += ["/tick unfreeze", "/gamemode survival", "particles all", "gui on"]
     arguments.steps = steps
     arguments.timeout = PANORAMA_SECONDS
     run(arguments)
     shutil.rmtree(PANORAMA, ignore_errors=True)
-    for name in sorted(PANORAMA_TIMES):
+    for name in PANORAMA_SETS:
         (PANORAMA / name).mkdir(parents=True)
         for face in range(PANORAMA_FACES):
             shot = CLIENT / "screenshots" / "panorama" / name / f"panorama_{face}.png"
-            subprocess.run(
-                [
-                    "magick",
-                    str(shot),
-                    "-dither",
-                    "FloydSteinberg",
-                    "-colors",
-                    "256",
-                    f"PNG8:{PANORAMA / name / f'panorama_{face}.png'}",
-                ],
-                check=True,
-            )
-    print(f"the title's panoramas ({', '.join(sorted(PANORAMA_TIMES))}) are in {PANORAMA.relative_to(ROOT)}")
+            kept = PANORAMA / name / f"panorama_{face}.png"
+            quantize = ["pngquant", "--quality", PANORAMA_QUALITY, "--speed", "1", "--force", "--output", str(kept)]
+            subprocess.run([*quantize, str(shot)], check=True)
+    print(f"the title's panoramas ({', '.join(PANORAMA_SETS)}) are in {PANORAMA.relative_to(ROOT)}")
 
 
 def main():
     parser = argparse.ArgumentParser(description="Drive the dev client: start it, run steps in it, stop it")
+    parser.set_defaults(size=SCREEN_SIZE)
     commands = parser.add_subparsers(dest="command", required=True)
     start_parser = commands.add_parser("start", help="open the client in a world; returns once the world is open")
     start_parser.add_argument("--fresh", action="store_true", help="a fresh natural world, played in survival")
@@ -282,8 +305,8 @@ def main():
     )
     panorama_parser = commands.add_parser(
         "panorama",
-        help="grow the panorama's world from its seed and photograph the title's panoramas at the drop-off at each time of day, "
-        "with the shader at Ultra and the far view drawn",
+        help="grow the panorama's world from its seed and photograph the title's panoramas from its camera, one set for each "
+        "day of the year and time of day, with the shader at Ultra and the far view drawn",
     )
     panorama_parser.add_argument(
         "--visible", action="store_true", help="draw on the user's screen instead of a hidden one"

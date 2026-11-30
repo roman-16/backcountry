@@ -37,6 +37,7 @@ public final class CookingPotEntity extends BlockEntity implements Container, In
     private static final int STEP_TICKS = 20;
     private static final double TICKS_AN_HOUR = 1000;
     private static final int MINUTES_AN_HOUR = 60;
+    private static final double HOURS_A_DAY = 24;
     private final NonNullList<ItemStack> foods = NonNullList.withSize(FOODS, ItemStack.EMPTY);
     private ItemStack stew = ItemStack.EMPTY;
     private double waterL;
@@ -169,9 +170,9 @@ public final class CookingPotEntity extends BlockEntity implements Container, In
         return List.of(Component.translatable("cooking_pot.backcountry.water", Words.one(waterL)), status(level, foods, stew, waterL, cookedHours, lit()));
     }
 
-    public void advance(double hours, boolean lit) {
+    public void cook(double hours) {
         Balance.Cooking cooking = Balance.get().cooking();
-        if (!lit || !stew.isEmpty() || waterL < cooking.servingL() || level == null) {
+        if (!stew.isEmpty() || waterL < cooking.servingL() || level == null) {
             return;
         }
         Optional<Batch> batch = batch(level, foods);
@@ -190,6 +191,20 @@ public final class CookingPotEntity extends BlockEntity implements Container, In
         setChanged();
     }
 
+    private void age(Level level, BlockPos pos, double hours, boolean lit) {
+        double days = hours / HOURS_A_DAY;
+        double air = Spoilage.airC(level, pos);
+        boolean aged = Spoilage.age(stew, days, air);
+        if (!lit) {
+            for (ItemStack food : foods) {
+                aged |= Spoilage.age(food, days, air);
+            }
+        }
+        if (aged) {
+            setChanged();
+        }
+    }
+
     public static void tick(Level level, BlockPos pos, BlockState state, CookingPotEntity pot) {
         long now = level.getDayTime();
         if (!pot.awake) {
@@ -202,7 +217,7 @@ public final class CookingPotEntity extends BlockEntity implements Container, In
         double hours = Math.max(0, now - pot.clock) / TICKS_AN_HOUR;
         pot.clock = now;
         boolean lit = pot.lit();
-        pot.advance(hours, lit);
+        pot.age(level, pos, hours, lit);
         if (lit && pot.waterL > 0 && level instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 1, 0.1, 0.05, 0.1, 0.01);
         }

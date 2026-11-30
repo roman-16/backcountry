@@ -96,6 +96,13 @@ public class MessengerScreen extends Screen {
     private static final int LIST_LEAST = 112;
     private static final int LIST_MOST = 176;
     private static final float LIST_SHARE = 0.36F;
+    private static final float SCENE_SHARE = 0.55F;
+    private static final float SCENE_WIDE_SHARE = 0.5F;
+    private static final int SCENE_BESIDE = 280;
+    private static final int SCENE_LEAST = 48;
+    private static final int SCENE_MOST = 192;
+    private static final float SCENE_YAW = 225;
+    private static final float DEGREES_A_PIXEL = 1;
     private static final float CORE_LOW = 33;
     private static final float CORE_HIGH = 39;
     private static final float AIR_LOW = -40;
@@ -114,7 +121,6 @@ public class MessengerScreen extends Screen {
     private static final float METRES_A_KM = 1000;
     private static final int SKILL_STEP = 4;
     private static final int GLOW_TICKS = 10;
-    private static final float KCAL_A_GRAM_OF_FAT = 9;
     private static final int SOS_TOP = 3;
     private static final int SOS_HEIGHT = 12;
     private static final int MONTHS_BACK = 5;
@@ -122,11 +128,17 @@ public class MessengerScreen extends Screen {
     private static final int LEAST_ROW = 9;
     private static final int BAR = 5;
     private static final List<String> SOS_LINES = List.of("boat", "pack", "arrival");
+    private static final String SCENE_BACK = "◀";
+    private static final String SCENE_NEXT = "▶";
     private static Page page = Page.TASKS;
     private static Optional<Task> chosen = Optional.empty();
     private static Optional<Chapter> opened = Optional.empty();
     private static Topic topic = Topic.RATIONS;
     private static int notesScroll;
+    private static int guideScroll;
+    private static Topic sceneTopic;
+    private static int shot;
+    private static float sceneYaw = SCENE_YAW;
     private final List<Hit> hits = new ArrayList<>();
     private final List<Shown> items = new ArrayList<>();
     private int left;
@@ -137,6 +149,7 @@ public class MessengerScreen extends Screen {
     private int meterRow;
     private boolean asking;
     private Component hover;
+    private Hit scene;
 
     private enum Page {
         TASKS(MessengerScreen.TASKS),
@@ -161,10 +174,10 @@ public class MessengerScreen extends Screen {
 
     private enum Topic {
         RATIONS,
-        CACHES,
+        CACHES("tall_cache"),
         WILDLIFE,
         WATER,
-        FIRE,
+        FIRE("woodpile", "drying_rack"),
         COLD,
         HEALTH,
         FOOD,
@@ -172,11 +185,29 @@ public class MessengerScreen extends Screen {
         SPIRITS,
         HUNTING,
         FISHING,
-        ROOMS,
+        ROOMS("cabin", "fireplace", "root_cellar", "snow_shelter"),
         ICE,
         WAYFINDING,
         COAST,
         ROCK;
+
+        private final List<String> scenes;
+
+        Topic(String... scenes) {
+            this.scenes = List.of(scenes);
+        }
+
+        List<Shot> shots() {
+            List<Shot> shots = new ArrayList<>();
+            for (String name : scenes) {
+                Scene.named(name).ifPresent(scene -> {
+                    for (int step = 0; step < scene.steps().size(); step++) {
+                        shots.add(new Shot(scene, step));
+                    }
+                });
+            }
+            return shots;
+        }
 
         Component title() {
             return Component.translatable("messenger.backcountry.guide." + name().toLowerCase(Locale.ROOT));
@@ -184,6 +215,14 @@ public class MessengerScreen extends Screen {
 
         Component text() {
             return Component.translatable("messenger.backcountry.guide." + name().toLowerCase(Locale.ROOT) + ".text");
+        }
+    }
+
+    private record Spot(int x, int y) {}
+
+    private record Shot(Scene scene, int step) {
+        Component caption() {
+            return Component.translatable("messenger.backcountry.scene", scene.title(), step + 1, scene.steps().size(), scene.steps().get(step).caption());
         }
     }
 
@@ -321,9 +360,22 @@ public class MessengerScreen extends Screen {
     }
 
     @Override
+    public boolean mouseDragged(double x, double y, int button, double dragX, double dragY) {
+        if (page == Page.GUIDE && scene != null && scene.inside(x, y)) {
+            sceneYaw += (float) dragX * DEGREES_A_PIXEL;
+            return true;
+        }
+        return super.mouseDragged(x, y, button, dragX, dragY);
+    }
+
+    @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         if (page == Page.NOTES && !asking && scrollY != 0) {
             notesScroll = Math.max(0, notesScroll - (int) Math.signum(scrollY));
+            return true;
+        }
+        if (page == Page.GUIDE && !asking && scrollY != 0) {
+            guideScroll = Math.max(0, guideScroll - (int) Math.signum(scrollY));
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);
@@ -666,10 +718,59 @@ public class MessengerScreen extends Screen {
         int x = split + PAD;
         graphics.drawString(font, topic.title(), x, y + 1, Look.LCD_TEXT, false);
         y += line + GAP;
-        for (FormattedCharSequence wrapped : font.split(topic.text(), x1() - x)) {
-            graphics.drawString(font, wrapped, x, y + 1, Look.LCD_TEXT, false);
-            y += line;
+        Spot text = scene(graphics, x, y);
+        int textX = text.x();
+        int textY = text.y();
+        List<FormattedCharSequence> lines = font.split(topic.text(), x1() - textX);
+        int textRows = Math.max(1, (contentBottom() - textY) / line);
+        guideScroll = Mth.clamp(guideScroll, 0, Math.max(0, lines.size() - textRows));
+        for (FormattedCharSequence wrapped : lines.subList(guideScroll, Math.min(lines.size(), guideScroll + textRows))) {
+            graphics.drawString(font, wrapped, textX, textY + 1, Look.LCD_TEXT, false);
+            textY += line;
         }
+    }
+
+    private Spot scene(GuiGraphics graphics, int x, int y) {
+        scene = null;
+        List<Shot> shots = topic.shots();
+        if (sceneTopic != topic) {
+            sceneTopic = topic;
+            guideScroll = 0;
+            sceneYaw = SCENE_YAW;
+            shot = shots.isEmpty() ? 0 : shots.getFirst().scene().steps().size() - 1;
+        }
+        if (shots.isEmpty()) {
+            return new Spot(x, y);
+        }
+        shot = Mth.clamp(shot, 0, shots.size() - 1);
+        Shot current = shots.get(shot);
+        int pane = x1() - x;
+        boolean beside = pane >= SCENE_BESIDE;
+        int width = beside ? Math.round(pane * SCENE_WIDE_SHARE) : pane;
+        int arrow = font.width(SCENE_BACK) + GAP;
+        List<FormattedCharSequence> caption = font.split(current.caption(), width - 2 * arrow);
+        int room = contentBottom() - y - GAP - caption.size() * line;
+        int height = Mth.clamp(beside ? room : Math.round((contentBottom() - y) * SCENE_SHARE), SCENE_LEAST, SCENE_MOST);
+        graphics.fill(x, y, x + width, y + height, Look.LCD_TRACK);
+        graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, Look.LCD);
+        current.scene().draw(graphics, current.step(), x + 1, y + 1, width - 2, height - 2, sceneYaw);
+        scene = new Hit(x, y, width, height, () -> {});
+        int below = y + height + GAP;
+        boolean first = shot == 0;
+        boolean last = shot == shots.size() - 1;
+        graphics.drawString(font, SCENE_BACK, x, below + 1, first ? Look.LCD_DIM : Look.LCD_TEXT, false);
+        graphics.drawString(font, SCENE_NEXT, x + width - font.width(SCENE_NEXT), below + 1, last ? Look.LCD_DIM : Look.LCD_TEXT, false);
+        if (!first) {
+            hits.add(new Hit(x, below, arrow, line, () -> shot--));
+        }
+        if (!last) {
+            hits.add(new Hit(x + width - arrow, below, arrow, line, () -> shot++));
+        }
+        for (FormattedCharSequence wrapped : caption) {
+            graphics.drawString(font, wrapped, x + arrow, below + 1, Look.LCD_TEXT, false);
+            below += line;
+        }
+        return beside ? new Spot(x + width + PAD, y) : new Spot(x, below + GAP);
     }
 
     private void box(GuiGraphics graphics, int x, int y, boolean done) {
@@ -974,7 +1075,7 @@ public class MessengerScreen extends Screen {
                 y += line;
             }
         }
-        float fatShare = view.kcalEaten() <= 0 ? 0 : view.fat() * KCAL_A_GRAM_OF_FAT / view.kcalEaten();
+        float fatShare = view.fatShare();
         Component nutrients = Component.translatable("messenger.backcountry.nutrients", Words.grams(view.protein()), Words.grams(view.carbs()), Words.grams(view.fat()),
                 Words.percent(fatShare));
         boolean lean = view.protein() > Balance.get().conditions().rabbitProteinG() && fatShare < Balance.get().conditions().rabbitFatShare();
@@ -982,6 +1083,9 @@ public class MessengerScreen extends Screen {
         y += line;
         if (lean) {
             y = advice(graphics, y, Component.translatable("messenger.backcountry.help.lean", Math.round(Balance.get().conditions().rabbitProteinG())));
+        }
+        if (view.conditions().contains(Condition.RABBIT_STARVATION)) {
+            y = advice(graphics, y, Component.translatable("messenger.backcountry.fat_days", view.fattyDays(), Balance.get().conditions().rabbitCureDays()));
         }
         y += GAP;
         y = row(graphics, y, FOOD, Component.translatable("messenger.backcountry.stomach"), Component.translatable("messenger.backcountry.full", Words.percent(view.stomach())),
@@ -1055,7 +1159,7 @@ public class MessengerScreen extends Screen {
             graphics.blitSprite(condition.icon(), x0(), y, ICON, ICON);
             graphics.drawString(font, condition.title(), x0() + LABEL, y + 1, condition.deadly() ? Look.LCD_DANGER : Look.LCD_WARN, false);
             int cureLeft = x0() + LABEL + font.width(condition.title()) + GAP;
-            String cure = font.plainSubstrByWidth(Component.translatable("condition.backcountry." + condition.id() + ".cure").getString(), x1() - cureLeft);
+            String cure = font.plainSubstrByWidth(Hud.cure(condition, view).getString(), x1() - cureLeft);
             graphics.drawString(font, cure, cureLeft, y + 1, Look.LCD_DIM, false);
             y += line;
         }

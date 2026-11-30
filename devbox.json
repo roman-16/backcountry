@@ -9,6 +9,7 @@
     "libGL": "latest",
     "libpulseaudio": "latest",
     "packwiz": "latest",
+    "pngquant": "latest",
     "python": "3.15",
     "ripgrep": "latest",
     "ruff": "latest",

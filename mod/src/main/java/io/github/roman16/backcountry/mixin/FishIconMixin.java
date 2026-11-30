@@ -11,11 +11,12 @@ import org.spongepowered.asm.mixin.injection.At;
 @Pseudo
 @Mixin(targets = "com.riverfishing.client.FishItemRenderer", remap = false)
 abstract class FishIconMixin {
-    private static final float SLOT_SIZE = 1;
+    private static final float WHOLE = 1;
+    private static final float GROUND = 0.5F;
 
     @ModifyExpressionValue(method = "renderByItem", at = @At(value = "INVOKE", target = "Lcom/riverfishing/item/FishItem;getIconScale(Lnet/minecraft/world/item/ItemStack;)F"))
-    private float backcountry$fillsItsSlot(float scale, @Local(argsOnly = true) ItemDisplayContext context) {
-        return context == ItemDisplayContext.GUI ? SLOT_SIZE : scale;
+    private float backcountry$vanillaSize(float scale, @Local(argsOnly = true) ItemDisplayContext context) {
+        return context == ItemDisplayContext.GROUND ? GROUND : WHOLE;
     }
 
     @ModifyExpressionValue(method = "renderByItem", at = @At(value = "INVOKE", target = "Lcom/riverfishing/client/FishTint;overlay(Lnet/minecraft/world/item/ItemStack;)I"))

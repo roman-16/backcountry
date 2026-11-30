@@ -41,7 +41,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class CookingPotBlock extends BaseEntityBlock {
     public static final MapCodec<CookingPotBlock> CODEC = simpleCodec(CookingPotBlock::new);
-    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 10, 14);
+    private static final VoxelShape SHAPE = Block.box(3, -9, 3, 13, 2, 13);
 
     public CookingPotBlock(Properties properties) {
         super(properties);

@@ -6,6 +6,56 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-11-30
+
+### Highlights
+
+- **Builds in the Guide** - the Messenger's Guide shows the tall cache, the woodpile, the rack over a fire, the cabin, the fireplace, the root cellar and the snow shelter in the game's own blocks, step by step.
+- **Tuned from the team's play** - a pack is full at 32 kg, bears swipe for 2 hearts, the Camp Pot holds 8 L and firewood burns twice as long.
+- **Fish that keep** - fish on a Drying Rack over a fire don't spoil and dry in a day, and the Smoker cooks everything it smokes.
+- **The island on the title screen** - a lake below a cliff wall, from a May dawn to a January night under the northern lights.
+
+### Added
+
+- Report a Bug, on the title screen and in the pause menu beside Mods, opens Backcountry's bug form on GitHub with your version, day, task and place filled in, and the logs folder to drag latest.log from.
+- The Messenger's Guide shows its builds in the game's own blocks, step by step with ◀ ▶ and turned by dragging: the tall cache, the woodpile, the Drying Rack over a fire, the cabin, the Stone Fireplace, the root cellar and the snow shelter.
+- A blackout says why on the black screen for as long as it lasts, and a thirst blackout says it in chat too.
+- Parasites and a gut infection name the food or water they came from, in chat and on the body panel.
+- Rabbit starvation's hover and the Food page count the fat days toward its cure.
+- Unboiled water's tooltip says how often it makes you ill.
+- Hovering a Food Cache line says what to do about it and where the Guide shows it.
+- The title screen shows the island: a lake below a cliff wall at a May dawn, an autumn dawn and noon, a snowy January noon or a January night under the northern lights, one at random each start.
+
+### Changed
+
+- A pack is full at 32 kg: what would take you past it stays where it is ("Pack full · 32 kg"), and the repeating "Pack too full" is gone.
+- The Camp Pot holds 8 L and boils in the same time.
+- One drink from a bottle or pot takes what you are missing, up to all it holds.
+- Grizzlies and black bears swipe for 2 hearts instead of 4.
+- Meat and fish on a Drying Rack over a lit fire don't spoil and dry in a day; its screen shows a bar under each piece and fits the panel.
+- The Smoker cooks everything it smokes, fish and offal too, so nothing smoked carries parasites.
+- Firewood burns twice as long: a softwood piece 2 hours at Steady, hardwood 4.
+- The stomach growls only while it is empty on a day you have eaten less than you burned.
+- A felled tree falls from the ground up and leaves no stump.
+- Sand no longer wears into eroded sand under your steps.
+- A fish on the ground lies at the size of any dropped item.
+- A night's sleep heals for the hours your water and energy lasted above a quarter.
+- Cabins and cellars warm and cool through a slept night.
+- A Cooking Pot cooks only the hours its fire burned, and its waiting foods age steadily.
+- The northern lights show on nights with nothing falling where it is cold enough to snow, and lift spirits on exactly those nights.
+
+### Fixed
+
+- Opening a Drying Rack or hanging a piece no longer ages everything on it again.
+- "Too tired to sprint" shows when you try to sprint.
+- The Food Cache's lines no longer run over its buttons.
+- The Cooking Pot's outline wraps the pot.
+- The dawn ration always counts for the day it starts.
+
+### Removed
+
+- The pause menu's Give Feedback and Report Bugs, which led to Mojang.
+
 ## [3.4.0] - 2026-11-29
 
 ### Highlights

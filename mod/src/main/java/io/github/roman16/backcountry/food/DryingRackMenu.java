@@ -22,7 +22,8 @@ public final class DryingRackMenu extends BlockMenu {
     private static final int TENTHS = 10;
     private static final int PER_SLOT = 3;
     private static final int RAINED = DryingRackEntity.SLOTS * PER_SLOT;
-    private static final int VALUES = RAINED + 1;
+    private static final int SMOKED = RAINED + 1;
+    private static final int VALUES = SMOKED + 1;
     private final ContainerData data;
 
     public DryingRackMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buffer) {
@@ -36,6 +37,9 @@ public final class DryingRackMenu extends BlockMenu {
             public int get(int index) {
                 if (index == RAINED) {
                     return rack.rainedOn() ? 1 : 0;
+                }
+                if (index == SMOKED) {
+                    return rack.smoked() ? 1 : 0;
                 }
                 int slot = index / PER_SLOT;
                 return switch (index % PER_SLOT) {
@@ -85,10 +89,22 @@ public final class DryingRackMenu extends BlockMenu {
 
     public Component line(int slot) {
         ItemStack piece = slots.get(slot).getItem();
-        return DryingRackEntity.line(piece, data.get(slot * PER_SLOT), data.get(slot * PER_SLOT + 1) / (double) TENTHS, data.get(slot * PER_SLOT + 2) == 1);
+        return DryingRackEntity.line(piece, data.get(slot * PER_SLOT), data.get(slot * PER_SLOT + 1) / (double) TENTHS, spoilsFirst(slot));
     }
 
     public boolean rained() {
         return data.get(RAINED) == 1;
+    }
+
+    public boolean smoked() {
+        return data.get(SMOKED) == 1;
+    }
+
+    public double driedShare(int slot) {
+        return data.get(slot * PER_SLOT) / (double) PERCENT;
+    }
+
+    public boolean spoilsFirst(int slot) {
+        return data.get(slot * PER_SLOT + 2) == 1;
     }
 }

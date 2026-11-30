@@ -1,8 +1,6 @@
 package io.github.roman16.backcountry.body;
 
 import io.github.roman16.backcountry.Balance;
-import io.github.roman16.backcountry.food.Seasons;
-import io.github.roman16.backcountry.hunt.Hunting;
 import io.github.roman16.backcountry.weather.Weather;
 import java.util.List;
 import java.util.Locale;
@@ -20,7 +18,6 @@ public final class Spirits {
     private static final List<Condition> ILLNESSES = List.of(Condition.FOOD_POISONING, Condition.GUT_INFECTION, Condition.INFECTED_WOUND, Condition.SHELLFISH_POISONING);
     private static final double EVENING_HOUR = 18;
     private static final double MORNING_HOUR = 6;
-    private static final double CLEAR_CLOUD = 0.25;
     private static final double SUNNY_CLOUD = 0.5;
     private static final double WET = 0.5;
     private static final long MEAL_TICKS = 1000;
@@ -99,7 +96,7 @@ public final class Spirits {
             comfort += rules.sunPerHour();
             causes |= Cause.SUN.bit();
         }
-        if (night && sky && cloud < CLEAR_CLOUD && !asleep && Hunting.months(Seasons.month(level), rules.auroraMonths())) {
+        if (level.isNight() && sky && !level.isRaining() && !asleep && Climate.snows(level, level.getBiome(head).value(), head)) {
             rate += rules.auroraPerHour();
             causes |= Cause.AURORA.bit();
         }

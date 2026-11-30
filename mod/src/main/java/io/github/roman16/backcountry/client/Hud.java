@@ -18,6 +18,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.HumanoidArm;
@@ -56,6 +57,9 @@ public final class Hud {
     private static final int JEI_SEARCH_ROOM = 24;
     private static final int PANEL_PAD = 2;
     private static final int FADE_TICKS = 20;
+    private static final float SHOWN_ALPHA = 0.25F;
+    private static final int BLACKOUT_MARGIN = 16;
+    private static final int BLACKOUT_WIDTH = 256;
     private static final int TICKS_A_SECOND = 20;
     private static final double SHOWN_WETNESS = 0.05;
     private static final List<Tip> TIPS = new ArrayList<>();
@@ -215,9 +219,7 @@ public final class Hud {
             lines.add(new Line(SMOKY, smoky, Look.TEXT, () -> List.of(smoky, Component.translatable("messenger.backcountry.help.smoky").withStyle(ChatFormatting.GRAY))));
         }
         for (Condition condition : view.conditions()) {
-            lines.add(new Line(condition.icon(), condition.title(), condition.deadly() ? Look.DANGER : Look.TEXT, () -> List.of(condition.title(),
-                    Component.translatable("hud.backcountry.hover.cure", Component.translatable("condition.backcountry." + condition.id() + ".cure"))
-                            .withStyle(ChatFormatting.GRAY))));
+            lines.add(new Line(condition.icon(), condition.title(), condition.deadly() ? Look.DANGER : Look.TEXT, () -> conditionTip(condition, view)));
         }
         boolean offhandRight = minecraft.player.getMainArm() == HumanoidArm.LEFT && !minecraft.player.getOffhandItem().isEmpty();
         int x = graphics.guiWidth() / 2 + HOTBAR_HALF + PANEL_GAP + (offhandRight ? OFFHAND_ROOM : 0);
@@ -278,6 +280,25 @@ public final class Hud {
         return core > warmth.sweatCoreC() ? Look.HOT : Look.TEXT;
     }
 
+    private static List<Component> conditionTip(Condition condition, BodyView view) {
+        List<Component> tip = new ArrayList<>(List.of(condition.title()));
+        Component from = view.from().get(condition);
+        if (from != null) {
+            tip.add(Component.translatable("hud.backcountry.hover.from", from).withStyle(ChatFormatting.GRAY));
+        }
+        tip.add(Component.translatable("hud.backcountry.hover.cure", cure(condition, view)).withStyle(ChatFormatting.GRAY));
+        return tip;
+    }
+
+    static Component cure(Condition condition, BodyView view) {
+        String key = "condition.backcountry." + condition.id() + ".cure";
+        if (condition != Condition.RABBIT_STARVATION) {
+            return Component.translatable(key);
+        }
+        Balance.Conditions rules = Balance.get().conditions();
+        return Component.translatable(key, rules.rabbitCureDays(), Words.percent(rules.rabbitFatShare()), view.fattyDays(), Words.percent(view.fatShare()));
+    }
+
     private static void blackout(GuiGraphics graphics, DeltaTracker delta) {
         if (ClientState.blackout <= 0 || !shows()) {
             return;
@@ -286,5 +307,19 @@ public final class Hud {
         int passed = total - ClientState.blackout;
         float alpha = Math.min(1, Math.min(passed, ClientState.blackout) / (float) FADE_TICKS);
         graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), (Math.round(alpha * 255) << 24) | Look.BLACKOUT);
+        if (alpha < SHOWN_ALPHA) {
+            return;
+        }
+        Font font = Minecraft.getInstance().font;
+        int colour = (Math.round(alpha * 255) << 24) | (Look.TEXT & 0xFFFFFF);
+        Component why = Component.translatable(ClientState.view.waterL() <= 0 ? "hud.backcountry.blackout.thirst" : "hud.backcountry.blackout.tired");
+        List<FormattedCharSequence> lines = font.split(why, Math.min(graphics.guiWidth() - 2 * BLACKOUT_MARGIN, BLACKOUT_WIDTH));
+        int y = (graphics.guiHeight() - (lines.size() + 2) * font.lineHeight) / 2;
+        graphics.drawCenteredString(font, Component.translatable("hud.backcountry.blackout"), graphics.guiWidth() / 2, y, colour);
+        y += 2 * font.lineHeight;
+        for (FormattedCharSequence line : lines) {
+            graphics.drawCenteredString(font, line, graphics.guiWidth() / 2, y, colour);
+            y += font.lineHeight;
+        }
     }
 }

@@ -6,15 +6,19 @@ import io.github.roman16.backcountry.Cuts;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.fire.FirewoodItem;
+import io.github.roman16.backcountry.food.Pantry;
+import io.github.roman16.backcountry.food.SmokerEntity;
 import io.github.roman16.backcountry.food.StewRecipe;
 import io.github.roman16.backcountry.gear.Water;
 import io.github.roman16.backcountry.hunt.Animal;
 import io.github.roman16.backcountry.trap.Kind;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -25,6 +29,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -134,15 +139,20 @@ final class JeiSources {
     }
 
     private static void smoking(List<Source> sources, RecipeManager recipes, Level level) {
-        for (var holder : recipes.getAllRecipesFor(RecipeType.SMOKING)) {
-            ItemStack[] raw = holder.value().getIngredients().getFirst().getItems();
-            if (raw.length == 0 || Nutrition.of(raw[0]).filter(Nutrition::raw).isEmpty()) {
+        Set<Item> smoked = new HashSet<>();
+        List<RecipeHolder<? extends AbstractCookingRecipe>> cooking = new ArrayList<>();
+        cooking.addAll(recipes.getAllRecipesFor(RecipeType.SMOKING));
+        cooking.addAll(recipes.getAllRecipesFor(RecipeType.CAMPFIRE_COOKING));
+        for (var holder : cooking) {
+            List<ItemStack> raw = Arrays.stream(holder.value().getIngredients().getFirst().getItems())
+                    .filter(stack -> Pantry.meaty(stack) && Nutrition.of(stack).filter(Nutrition::raw).isPresent() && smoked.add(stack.getItem())).toList();
+            if (raw.isEmpty()) {
                 continue;
             }
-            ItemStack smoked = holder.value().getResultItem(level.registryAccess()).copy();
-            smoked.set(Things.SMOKED.get(), net.minecraft.util.Unit.INSTANCE);
-            sources.add(new Source(Source.Page.SMOKER, List.of(Arrays.asList(raw), List.of(new ItemStack(Things.SOFTWOOD.get()), new ItemStack(Things.HARDWOOD.get()))),
-                    List.of(smoked), Component.translatable("jei.backcountry.smoker", Balance.get().smoker().batchHours())));
+            ItemStack result = SmokerEntity.cooked(level, raw.getFirst());
+            result.set(Things.SMOKED.get(), net.minecraft.util.Unit.INSTANCE);
+            sources.add(new Source(Source.Page.SMOKER, List.of(raw, List.of(new ItemStack(Things.SOFTWOOD.get()), new ItemStack(Things.HARDWOOD.get()))),
+                    List.of(result), Component.translatable("jei.backcountry.smoker", Balance.get().smoker().batchHours())));
         }
     }
 

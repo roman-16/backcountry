@@ -4,7 +4,7 @@ What Backcountry is, decided before anything is built. Each document keeps its *
 
 ## Now
 
-**M1 Repo, tooling, world** to **M19 Reading the land** are built, M1 to M12 balanced by automated playthroughs (`playthrough` skill) and by the team's plays on the server, which set walking by distance, water by its source and from food, the Camp Pot's size, wary wolves, hypothermia apart from frostbite, the meat of every animal and the berries' season. **M20 What the island gives** to **M26 Island life** are built and wait for the next play and a year's playthrough for the fat, spirits and kit numbers. The rest of the `playtest` skill's rows wait for the next play. M16's title panorama waits until the island's terrain is settled. **M27 Simple fishing** is built and waits for the next play.
+**M1 Repo, tooling, world** to **M19 Reading the land** are built, M1 to M12 balanced by automated playthroughs (`playthrough` skill) and by the team's plays on the server, which set walking by distance, water by its source and from food, the Camp Pot's size, wary wolves, hypothermia apart from frostbite, the meat of every animal, the berries' season, a pack full at 32 kg, bears that hit softer, smoke that keeps fish on the Drying Rack and firewood burning 2 hours a piece. **M20 What the island gives** to **M26 Island life** are built and wait for the next play and a year's playthrough for the fat, spirits and kit numbers. The rest of the `playtest` skill's rows wait for the next play. **M27 Simple fishing** and **M28 Builds in the Guide** are built and wait for the next play.
 
 ## Milestones
 
@@ -39,6 +39,7 @@ Each milestone ends playable, with `just lint` and `just test` green.
 | M25 Field notes and maps | The Messenger's Year and Notes pages, names unknown until noted, the Birch-Bark Map, blazes and cairns (`systems.md` S4, S13, `interface.md` I1, I2, I10) |
 | M26 Island life | Goats, marmots, foxes, coyotes, songbirds and crows, whales and porcupines; driftwood, clams, mussels and goose nests on the coast; the tinder fungus, spruce pitch with its salve, tinder and torch; the Birch-Bark Canoe; the Fish Wheel; the caribou and geese migrations and the hare cycle; the Homestead chapter and the Guide's new topics (`systems.md` S6, S7, S8, S9, S11, `world.md` W6) |
 | M27 Simple fishing | No angler levels, XP or perks; one short strike and pull to land a fish through the ice as in open water; the Fishing Journal cut for the Messenger's Guide topic Fishing; Alaska's fish in all the island's water that suits them; chum salmon on fish strip, Game Guts for burbot, lake trout and pike, a pike biting through one line in 4; River Fishing's update check, daily orders, poaching on nets, second worm drop and real-world date gone; a whole fish cooks (`systems.md` S4, S9, S12, `interface.md` I8) |
+| M28 Builds in the Guide | The Messenger's Guide shows the builds it teaches in the game's own blocks, step by step and turned by dragging: the tall cache, the woodpile, the Drying Rack over a fire, the cabin and its smoke hole, the Stone Fireplace and Chimney, the root cellar and the snow shelter; the Food Cache's lines point to them (`interface.md` I2, I5) |
 
 ## Documents
 

@@ -2,6 +2,7 @@ package io.github.roman16.backcountry.gear;
 
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
+import io.github.roman16.backcountry.body.Capacity;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.guide.Deed;
 import io.github.roman16.backcountry.guide.Guide;
@@ -71,8 +72,14 @@ public class WaterVesselItem extends Item {
             BlockPos at = hit.getBlockPos();
             boolean aimedAtWater = level.getFluidState(at).is(FluidTags.WATER);
             boolean salt = aimedAtWater && level.getBiome(at).is(Things.SALT_WATER);
+            float room = room(player, stack);
+            boolean fills = aimedAtWater && water(stack).litres() < capacity && (!salt || stack.is(Things.CAMP_POT.get()) && water(stack).empty());
+            if (fills && room <= 0) {
+                Capacity.refuse(player);
+                return InteractionResultHolder.fail(stack);
+            }
             if (salt && water(stack).empty() && stack.is(Things.CAMP_POT.get())) {
-                stack.set(Things.WATER.get(), new Water(Water.Drink.SEA_WATER, false, Water.Source.LAKE, capacity()));
+                stack.set(Things.WATER.get(), new Water(Water.Drink.SEA_WATER, false, Water.Source.LAKE, room));
                 level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
                 return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
             }
@@ -82,9 +89,9 @@ public class WaterVesselItem extends Item {
                 }
                 return InteractionResultHolder.fail(stack);
             }
-            Water drawn = Water.drawn(Water.Source.at(level, at), capacity());
-            if (aimedAtWater && !salt && water(stack).litres() < capacity && water(stack).takes(drawn)) {
-                stack.set(Things.WATER.get(), water(stack).add(drawn, capacity(), capacity()));
+            Water drawn = Water.drawn(Water.Source.at(level, at), room);
+            if (fills && !salt && water(stack).takes(drawn)) {
+                stack.set(Things.WATER.get(), water(stack).add(drawn, room, capacity()));
                 if (player instanceof ServerPlayer server && stack.is(Things.CAMP_POT.get())) {
                     Guide.did(server, Deed.FILLED_POT);
                 }
@@ -111,13 +118,18 @@ public class WaterVesselItem extends Item {
         return InteractionResultHolder.consume(stack);
     }
 
+    private float room(Player player, ItemStack stack) {
+        float empty = capacity() - water(stack).litres();
+        return Capacity.limited(player) ? (float) Math.max(0, Math.min(empty, Capacity.roomKg(player))) : empty;
+    }
+
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer player) {
             Water held = water(stack);
-            float sip = (float) Math.min(held.litres(), Balance.get().water().sipL());
-            Metabolism.drink(player, sip, held);
-            stack.set(Things.WATER.get(), held.take(sip));
+            float drunk = (float) Math.min(held.litres(), Metabolism.missingL(player));
+            Metabolism.drink(player, drunk, held);
+            stack.set(Things.WATER.get(), held.take(drunk));
         }
         return stack;
     }
@@ -134,7 +146,13 @@ public class WaterVesselItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(describe(water(stack)).withStyle(ChatFormatting.GRAY));
+        Water held = water(stack);
+        lines.add(describe(held).withStyle(ChatFormatting.GRAY));
+        if (!held.empty() && held.risky()) {
+            Balance.Conditions rules = Balance.get().conditions();
+            double chance = held.source() == Water.Source.STREAM ? rules.gutStreamChance() : rules.gutLakeChance();
+            lines.add(Component.translatable("tooltip.backcountry.unboiled", Math.round(1 / chance)).withStyle(ChatFormatting.GRAY));
+        }
     }
 
     public static MutableComponent describe(Water held) {

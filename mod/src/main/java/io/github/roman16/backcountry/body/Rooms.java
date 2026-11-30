@@ -272,7 +272,7 @@ public final class Rooms {
 
     public static double airC(Level level, Room room, double outsideC) {
         double target = targetC(level, room, outsideC);
-        long now = level.getGameTime();
+        long now = level.getDayTime();
         Map<BlockPos, Warmth> air = AIR.computeIfAbsent(level, key -> new HashMap<>());
         Warmth known = air.get(room.anchor());
         double current = target;

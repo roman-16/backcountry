@@ -26,11 +26,18 @@ public record Nutrition(double kcal, double fat, double protein, double carbs, d
         if (stack.has(Things.DRIED.get())) {
             food = food.map(Nutrition::dried);
         }
+        if (stack.has(Things.SMOKED.get())) {
+            food = food.map(Nutrition::smoked);
+        }
         return stack.has(Things.POISONED.get()) ? food.map(Nutrition::poisoned) : food;
     }
 
     public Nutrition dried() {
         return new Nutrition(kcal, fat, protein, carbs, vitaminC, false, poisoning, days, water * Balance.get().drying().waterShare());
+    }
+
+    public Nutrition smoked() {
+        return new Nutrition(kcal, fat, protein, carbs, vitaminC, false, poisoning, days, water);
     }
 
     public Nutrition poisoned() {

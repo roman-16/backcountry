@@ -401,4 +401,19 @@ public final class FireTests {
         check(helper, helper.getBlockState(pos.above()).isAir() && woodpile.pieces().size() == full, "taking the top pile's last piece left it standing or emptied the lower one");
         helper.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void aFireKeepsItsSettingThroughGoingOut(GameTestHelper helper) {
+        CampfireBlockEntity campfire = campfire(helper, new BlockPos(2, 1, 2));
+        Fire fire = Fire.of(campfire);
+        fire.setting = Fire.Setting.LOW;
+        fire.light();
+        fire.advance(Balance.get().fire().mostCoalsHours() * 4, false);
+        check(helper, !fire.lit() && !fire.coals(), "the fire did not burn out");
+        fire.light();
+        Fire saved = new Fire();
+        saved.deserializeNBT(helper.getLevel().registryAccess(), fire.serializeNBT(helper.getLevel().registryAccess()));
+        check(helper, fire.setting == Fire.Setting.LOW && saved.setting == Fire.Setting.LOW, "a Low fire came back " + fire.setting + ", saved " + saved.setting);
+        helper.succeed();
+    }
 }

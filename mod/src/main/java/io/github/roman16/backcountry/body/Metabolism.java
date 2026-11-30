@@ -15,6 +15,7 @@ import io.github.roman16.backcountry.survivor.Ending;
 import io.github.roman16.backcountry.survivor.Team;
 import io.github.roman16.backcountry.weather.Ice;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -129,10 +130,7 @@ public final class Metabolism {
         }
     }
 
-    public static void step(ServerPlayer player, Body body, long ticks, boolean asleep) {
-        Balance balance = Balance.get();
-        double hours = ticks / TICKS_AN_HOUR;
-        double days = ticks / TICKS_A_DAY;
+    public static int turnDay(ServerPlayer player, Body body) {
         int day = Calendar.day(player.level());
         if (day != body.lastDay) {
             body.lastDay = day;
@@ -140,10 +138,20 @@ public final class Metabolism {
             Afflictions.day(body);
             body.newDay();
         }
+        return day;
+    }
+
+    public static void step(ServerPlayer player, Body body, long ticks, boolean asleep) {
+        Balance balance = Balance.get();
+        double energyBefore = body.energy;
+        double waterShareBefore = body.waterShare();
+        double hours = ticks / TICKS_AN_HOUR;
+        double days = ticks / TICKS_A_DAY;
+        int day = turnDay(player, body);
         Warmth.sense(player, body, day);
         Spirits.step(player, body, hours, asleep);
         Ice.step(player, body);
-        body.loadKg = Load.kg(player, body);
+        body.loadKg = Load.kg(player);
         double absorbed = digest(body, hours);
         double burn = Exertion.burn(player, body, hours, asleep, absorbed);
         body.weightKg += (absorbed - burn) / balance.body().kcalPerKg();
@@ -174,13 +182,9 @@ public final class Metabolism {
         Warmth.core(body, hours);
         Warmth.wet(player, body, hours);
         Afflictions.advance(player, body, days, hours);
-        heal(player, body, hours, asleep);
+        heal(player, body, hours, asleep, energyBefore, waterShareBefore);
         if (!asleep) {
             limits(player, body, ticks);
-        }
-        if (body.loadKg > balance.load().capacityKg() && player.tickCount - body.loadWarnedAt >= balance.load().warnSeconds() * TICKS_A_SECOND) {
-            body.loadWarnedAt = player.tickCount;
-            player.displayClientMessage(Component.translatable("message.backcountry.pack_too_full"), true);
         }
         Team.get(player.server).note(player, body);
         Alerts.check(player, body, day);
@@ -208,16 +212,29 @@ public final class Metabolism {
         return digested * absorb;
     }
 
-    private static void heal(ServerPlayer player, Body body, double hours, boolean asleep) {
+    private static double[] above(double from, double to, double line) {
+        if (from > line && to > line) {
+            return new double[] {0, 1};
+        }
+        if (from <= line && to <= line) {
+            return new double[] {0, 0};
+        }
+        double cross = (line - from) / (to - from);
+        return from > line ? new double[] {0, cross} : new double[] {cross, 1};
+    }
+
+    private static void heal(ServerPlayer player, Body body, double hours, boolean asleep, double energyBefore, double waterShareBefore) {
         Balance.Healing healing = Balance.get().healing();
-        boolean fit = body.energy > healing.above() && body.waterShare() > healing.above() && !body.has(Condition.INFECTED_WOUND) && !body.has(Condition.BURNS);
-        if (!fit || player.getHealth() >= player.getMaxHealth()) {
+        double[] energy = above(energyBefore, body.energy, healing.above());
+        double[] water = above(waterShareBefore, body.waterShare(), healing.above());
+        double fitShare = Math.max(0, Math.min(energy[1], water[1]) - Math.max(energy[0], water[0]));
+        if (fitShare <= 0 || body.has(Condition.INFECTED_WOUND) || body.has(Condition.BURNS) || player.getHealth() >= player.getMaxHealth()) {
             body.healHours = 0;
             return;
         }
         double rate = (asleep ? healing.asleepFactor() : 1) * (body.has(Condition.SCURVY) ? healing.scurvyFactor() : 1) / healing.hoursPerHeart()
                 * (Spirits.high(body.spirits) ? Balance.get().spirits().highHealing() : 1);
-        body.healHours += hours * rate;
+        body.healHours += hours * fitShare * rate;
         while (body.healHours >= 1 && player.getHealth() < player.getMaxHealth()) {
             player.heal(HEART);
             body.healHours -= 1;
@@ -228,13 +245,7 @@ public final class Metabolism {
         Balance balance = Balance.get();
         Balance.Energy energy = balance.energy();
         if (body.blackoutTicks == 0 && body.energy <= 0) {
-            if (!body.spent) {
-                body.spent = true;
-                player.sendSystemMessage(Component.translatable("message.backcountry.blacked_out_tired"));
-            }
             blackOut(player, body, "message.backcountry.blacked_out_tired");
-        } else if (body.energy > 0) {
-            body.spent = false;
         }
         if (body.waterL <= 0) {
             body.thirstSeconds += ticks / (double) TICKS_A_SECOND;
@@ -251,15 +262,11 @@ public final class Metabolism {
             body.stumbleTicks = energy.stumbleSeconds() * TICKS_A_SECOND;
             player.displayClientMessage(Component.translatable("message.backcountry.stumble"), true);
         }
-        boolean tired = body.energy < energy.sprintBelow();
-        if (tired && player.isSprinting()) {
-            player.displayClientMessage(Component.translatable("message.backcountry.too_tired_to_sprint"), true);
-        }
     }
 
     private static void blackOut(ServerPlayer player, Body body, String why) {
         body.blackoutTicks = Balance.get().energy().blackoutSeconds() * TICKS_A_SECOND;
-        player.displayClientMessage(Component.translatable(why), true);
+        player.sendSystemMessage(Component.translatable(why));
         if (player.isSleeping()) {
             player.stopSleeping();
         }
@@ -339,6 +346,9 @@ public final class Metabolism {
         if (food.isEmpty() || !eat(player, food.get())) {
             return false;
         }
+        if (food.get().raw() && player.getRandom().nextDouble() < Balance.get().conditions().parasitesChance()) {
+            body(player).afflict(Condition.PARASITES, stack.getHoverName());
+        }
         if (Spoilage.spoiled(stack)) {
             poison(player, Component.translatable("condition.backcountry.food_poisoning.spoiled", stack.getHoverName()));
         } else if (stack.has(Things.CONTAMINATED.get())) {
@@ -380,9 +390,6 @@ public final class Metabolism {
         body.proteinToday += food.protein();
         body.carbsToday += food.carbs();
         Team.get(player.server).ate(food.kcal());
-        if (food.raw() && player.getRandom().nextDouble() < balance.conditions().parasitesChance()) {
-            body.afflict(Condition.PARASITES);
-        }
         return true;
     }
 
@@ -399,9 +406,22 @@ public final class Metabolism {
         body.waterL = Math.max(0, body.waterL - Balance.get().conditions().vomitL());
     }
 
+    public static Map<Condition, Component> causes(Body body) {
+        Map<Condition, Component> causes = new EnumMap<>(Condition.class);
+        body.conditions.forEach((condition, affliction) -> {
+            if (affliction.from != null) {
+                causes.put(condition, affliction.from);
+            }
+        });
+        return causes;
+    }
+
+    public static double missingL(Player player) {
+        return Math.max(0, Balance.get().water().needLDay() - body(player).waterL);
+    }
+
     public static boolean thirsty(Player player) {
-        Body body = body(player);
-        return body.waterL < Balance.get().water().needLDay() - Balance.get().water().sipL() / 2;
+        return missingL(player) > Balance.get().water().thirstL();
     }
 
     public static void drink(ServerPlayer player, double litres, Water drink) {
@@ -429,6 +449,7 @@ public final class Metabolism {
             Guide.did(player, Deed.DRANK_BOILED);
         } else if (drink.risky() && !Afflictions.incubating(body) && !body.has(Condition.GUT_INFECTION) && player.getRandom().nextDouble() < infection(drink, litres)) {
             body.gutOnsetDays = Balance.get().conditions().gutOnsetDays();
+            body.gutFrom = Component.translatable(drink.source() == Water.Source.STREAM ? "condition.backcountry.gut_infection.stream" : "condition.backcountry.gut_infection.lake");
         }
     }
 
@@ -527,7 +548,7 @@ public final class Metabolism {
             return;
         }
         if (event.getItem().is(Items.POTION) && event.getItem().getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER)) {
-            drink(player, Balance.get().water().sipL(), Water.drawn(Water.Source.LAKE, (float) Balance.get().water().sipL()));
+            drink(player, Balance.get().water().glassL(), Water.drawn(Water.Source.LAKE, (float) Balance.get().water().glassL()));
             return;
         }
         eat(player, event.getItem());

@@ -70,7 +70,8 @@ public final class Afflictions {
             body.gutOnsetDays -= days;
             if (body.gutOnsetDays <= 0) {
                 body.gutOnsetDays = 0;
-                body.afflict(Condition.GUT_INFECTION);
+                body.afflict(Condition.GUT_INFECTION, body.gutFrom);
+                body.gutFrom = null;
             }
         }
         if (body.wetBlocks >= rules.blistersWetBlocks()) {
@@ -98,7 +99,7 @@ public final class Afflictions {
         body.conditions.forEach((condition, affliction) -> {
             if (!affliction.told) {
                 affliction.told = true;
-                player.sendSystemMessage(condition.began());
+                player.sendSystemMessage(condition.began(affliction.from));
             }
         });
     }

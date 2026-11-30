@@ -1,5 +1,7 @@
 package io.github.roman16.backcountry;
 
+import com.seibel.distanthorizons.api.DhApi;
+import com.seibel.distanthorizons.api.objects.DhApiResult;
 import com.seibel.distanthorizons.core.logging.f3.F3Screen;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +21,13 @@ final class FarView {
         @Override
         public String toString() {
             return "has %d generating and drawing tasks left, %d generated and %d drawn".formatted(left, generated, drawn);
+        }
+    }
+
+    static void clear() {
+        DhApiResult<Boolean> cleared = DhApi.Delayed.renderProxy.clearRenderDataCache();
+        if (!cleared.success) {
+            throw new IllegalStateException("redraw failed: " + cleared.message);
         }
     }
 

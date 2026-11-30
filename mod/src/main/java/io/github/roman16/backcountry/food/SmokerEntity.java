@@ -18,6 +18,7 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
@@ -31,6 +32,7 @@ public final class SmokerEntity extends BaseContainerBlockEntity implements Insp
     public static final int SLOTS = HANGING + FIREWOOD;
     private static final int STEP_TICKS = 20;
     private static final double TICKS_AN_HOUR = 1000;
+    private static final double HOURS_A_DAY = 24;
     private static final double SPENT = 1e-6;
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
     private double burnHours;
@@ -114,7 +116,21 @@ public final class SmokerEntity extends BaseContainerBlockEntity implements Insp
                 burnHours = 0;
             }
         }
+        if (left > SPENT && level != null) {
+            double air = Spoilage.airC(level, worldPosition);
+            for (int slot = 0; slot < HANGING; slot++) {
+                Spoilage.age(items.get(slot), left / HOURS_A_DAY, air);
+            }
+        }
         setChanged();
+    }
+
+    public static ItemStack cooked(Level level, ItemStack raw) {
+        SingleRecipeInput input = new SingleRecipeInput(raw.copyWithCount(1));
+        RecipeManager recipes = level.getRecipeManager();
+        return recipes.getRecipeFor(RecipeType.SMOKING, input, level).map(recipe -> recipe.value().assemble(input, level.registryAccess()))
+                .or(() -> recipes.getRecipeFor(RecipeType.CAMPFIRE_COOKING, input, level).map(recipe -> recipe.value().assemble(input, level.registryAccess())))
+                .map(cooked -> cooked.copyWithCount(raw.getCount())).orElse(raw.copy());
     }
 
     private void finish() {
@@ -124,9 +140,7 @@ public final class SmokerEntity extends BaseContainerBlockEntity implements Insp
             if (hung.isEmpty()) {
                 continue;
             }
-            ItemStack smoked = level == null ? hung.copy()
-                    : level.getRecipeManager().getRecipeFor(RecipeType.SMOKING, new SingleRecipeInput(hung), level)
-                            .map(recipe -> recipe.value().getResultItem(level.registryAccess()).copyWithCount(hung.getCount())).orElse(hung.copy());
+            ItemStack smoked = level == null ? hung.copy() : cooked(level, hung);
             smoked.remove(Things.AGE.get());
             smoked.set(Things.SMOKED.get(), Unit.INSTANCE);
             items.set(slot, smoked);

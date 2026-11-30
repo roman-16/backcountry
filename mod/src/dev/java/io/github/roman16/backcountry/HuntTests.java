@@ -32,6 +32,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -60,6 +61,7 @@ public final class HuntTests {
     private static final int SCAVENGE_STEP = 40;
 
     private static final float GRIZZLY_HEALTH = 55;
+    private static final double GRIZZLY_SWIPE = 8;
 
     private HuntTests() {}
 
@@ -113,6 +115,13 @@ public final class HuntTests {
             check(helper, !bear.isAlive(), "a third chest arrow left the grizzly alive");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty")
+    public static void aGrizzlySwipeTakesTwoHearts(GameTestHelper helper) {
+        Mob bear = grizzly(helper);
+        check(helper, bear.getAttributeValue(Attributes.ATTACK_DAMAGE) == GRIZZLY_SWIPE / 2, "a grizzly swipe does " + bear.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        helper.succeed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 40)

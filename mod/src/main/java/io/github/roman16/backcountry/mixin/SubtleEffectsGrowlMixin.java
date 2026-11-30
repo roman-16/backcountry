@@ -15,7 +15,7 @@ abstract class SubtleEffectsGrowlMixin {
     private static final int FED = Integer.MAX_VALUE;
 
     @WrapOperation(method = "entityTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/food/FoodData;getFoodLevel()I"))
-    private int backcountry$growlsOnAnEmptyStomach(FoodData food, Operation<Integer> original) {
-        return ClientState.stomachEmpty() ? EMPTY : FED;
+    private int backcountry$growlsWhenHungry(FoodData food, Operation<Integer> original) {
+        return ClientState.hungry() ? EMPTY : FED;
     }
 }

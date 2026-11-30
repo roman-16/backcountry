@@ -13,7 +13,7 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | Lithostitched (his) | Tectonic's library |
 | Project: Vibrant Journeys (his) | Shelf fungus, twigs, rocks, fallen logs, pinecones |
 | Better Foliage Renewed (his) | Bushy leaves, reeds; its last 1.21.1 build is from 22.08.2024, so it leaves if it breaks with Sodium or Iris |
-| Ecliptic Seasons | The year's look: day length, gradual snow on the ground, falling leaves, lake ice (`systems.md` S2); the sky and whether it rains or snows are the mod's weather (S3); nothing it adds can be held (`systems.md` S12) |
+| Ecliptic Seasons | The year's look: day length, gradual snow on the ground, falling leaves, lake ice (`systems.md` S2), which the far view wears as the land nearby does through Ecliptic's own Distant Horizons support; the sky and whether it rains or snows are the mod's weather (S3); nothing it adds can be held (`systems.md` S12) |
 | Distant Horizons (his) | The far view |
 | Sodium, Iris, Complementary Reimagined | Drawing and the shader; the mod's Backcountry page in Video Settings sets them with the far view through one Preset (`production.md`) |
 | Euphoria Patches | Reimagined's added options, kept at their defaults; no pop-up, messages or update check |
@@ -21,15 +21,15 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | Lithium, FerriteCore, ModernFix, ImmediatelyFast, ScalableLux, C2ME, Noisiumed, Entity Culling, More Culling | Speed (`production.md`); Lithium's campfire sleeping is off, since a campfire it puts to sleep stops the pack's fire burning (`pack/config/lithium.properties`) |
 | Dynamic FPS | 10 frames a second in the background; off in every dev instance, whose driver waits on drawn frames |
 | Packet Fixer, spark | Longer time-outs between friends and the server; `/spark` profiles it |
-| Panda's Falling Trees (his), with PandaLib 0.6.0 | Trees fall whole; its print of every felled tree's blocks is dropped (`FallingTreesPrintMixin`), and a dedicated server reads the players' unsynced Falling Trees options as their defaults without a warning each time (`PandaLibSyncMixin`) |
+| Panda's Falling Trees (his), with PandaLib 0.6.0 | Trees fall whole down to the ground, its search for the tree's logs starting at the trunk's lowest log so no stump stays (`FallingTreesTrunkMixin`); its print of every felled tree's blocks is dropped (`FallingTreesPrintMixin`), and a dedicated server reads the players' unsynced Falling Trees options as their defaults without a warning each time (`PandaLibSyncMixin`) |
 | Particular Reforged | Falling leaves, waterfall spray; no fireflies, which Alaska has none of |
 | Sound Physics Remastered (his), AmbientSounds | Sound, voices muffled through walls |
 | Sounds | Screen, item and block sounds |
 | Reactive Music | Music by place, time and weather, its own tracks |
 | Distant Thunders | Thunder after the flash by the strike's distance |
-| Subtle Effects (no fireflies, waterfall spray or rarity sparkles) | Sparks, dust and smoke, the heartbeat at 3 hearts; breath where the air is 7 °C or colder (`SubtleEffectsBreathMixin`) and a growl from an empty stomach (`SubtleEffectsGrowlMixin`) in place of its biome and hunger checks |
+| Subtle Effects (no fireflies, waterfall spray or rarity sparkles) | Sparks, dust and smoke, the heartbeat at 3 hearts; breath where the air is 7 °C or colder (`SubtleEffectsBreathMixin`) and a growl while the stomach is empty and the day's eating trails its burn (`SubtleEffectsGrowlMixin`) in place of its biome and hunger checks |
 | Soft Imprints | Footprints in snow layers and sand (`world.md` W5) |
-| The Roads More Travelled | Paths that wear and grow back; leaves never wear and paths give no speed (`world.md` W5) |
+| The Roads More Travelled | Paths that wear and grow back; sand and leaves never wear and paths give no speed (`world.md` W5) |
 | Wakes Reforged | Wakes behind the Raft and swimmers |
 | LambDynamicLights | Light from what is held, and the headlamp, with the shader on and off; its quality follows the Preset, and the shader's own held light is off so a torch never lights twice |
 | JEI | Recipes, and the pack's own pages for every way the island gives things: gathering, dressing, the pots, the smoker, the rack, salting, the birch tap, the woodpile, traps and the fish wheel (`JeiLink`); it lists only what the island gives (`cuts.toml`) |
@@ -56,7 +56,7 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | Fowl Play | Raven, chickadee, Canada goose, gulls, mallard, hawk, robin, sparrow, crow; its bird feeder, registered with no recipe, name or look, is cut |
 | Animal Garden - Porcupine | The porcupine, whose quills punish a bare hand (`systems.md` S8); never tamed |
 | Curios API | The worn slots, back, neck and hands, in its own panel on G, drawn on the survivor; their drop rule keeps them on the survivor (`ALWAYS_KEEP`), since the left pack takes them at death or extraction (`systems.md` S1, S10) |
-| River Fishing | Fishing with Alaska's species and the tackle the island makes, one short strike and pull to land a fish, without its journal, angler levels or update check (`systems.md` S9); Game Guts are its meat bait, so the mod compiles against it |
+| River Fishing | Fishing with Alaska's species and the tackle the island makes, one short strike and pull to land a fish, without its journal, angler levels or update check (`systems.md` S9); a fish lies on the ground at vanilla's size whatever its length (`FishIconMixin`); Game Guts are its meat bait, so the mod compiles against it |
 | Sleeping Bags (his) | The Sleeping Bag, sewn from hides; its other colours are cut (`systems.md` S1, S10) |
 
 Libraries they bring: Architectury, Cloth Config, CoroUtil, CreativeCore, Fzzy Config, GeckoLib, Kotlin for Forge, [Let's Do] Foundation, MezzConfig, MRU, Puzzles Lib, SmartBrainLib, YetAnotherConfigLib.
@@ -85,7 +85,7 @@ Libraries they bring: Architectury, Cloth Config, CoroUtil, CreativeCore, Fzzy C
 | Immersive UI | Its trails mark rarity, which the island has none of, and the inventory with its dark rows is the pack's own |
 | JourneyMap, Antique Atlas 4, Mapwright | The Birch-Bark Map draws only what a survivor surveys (`systems.md` S13), and coordinates are hidden (S12) |
 | Locator Bar | The Messenger shares the team's positions on a bar of the pack's own in vanilla's look (`systems.md` S4); the mod's vanilla-style bar takes the XP bar's row, where the hearts and energy sit, and its other bar has a look of its own |
-| Auroras | Complementary Reimagined draws its own aurora |
+| Auroras | Complementary Reimagined draws its own aurora, on nights with nothing falling where the air is cold enough to snow, the nights that lift spirits (`systems.md` S1) |
 | Particle Rain, Windy | They draw rain, snow and wind of their own, where the mod's weather decides them (`systems.md` S3) |
 | Simple Grass Flowers | Flowers painted on the grass all year, through autumn |
 | Motschen's Better Leaves | Better Foliage Renewed already draws bushy leaves |

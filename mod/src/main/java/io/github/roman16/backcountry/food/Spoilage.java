@@ -141,6 +141,10 @@ public final class Spoilage {
         event.getEntity().setData(Things.FOOD_CLOCK, event.getEntity().level().getDayTime());
     }
 
+    private static boolean keepsItsOwn(BlockEntity entity) {
+        return entity instanceof DryingRackEntity || entity instanceof SmokerEntity || entity instanceof CookingPotEntity;
+    }
+
     @SubscribeEvent
     static void opened(PlayerInteractEvent.RightClickBlock event) {
         Level level = event.getLevel();
@@ -148,7 +152,7 @@ public final class Spoilage {
             return;
         }
         BlockPos pos = event.getPos();
-        if (level.getBlockEntity(pos) instanceof BlockEntity entity && entity instanceof Container) {
+        if (level.getBlockEntity(pos) instanceof BlockEntity entity && entity instanceof Container && !keepsItsOwn(entity)) {
             ageContainer(entity);
         }
         BlockState state = level.getBlockState(pos);

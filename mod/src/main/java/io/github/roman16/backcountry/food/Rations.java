@@ -86,6 +86,7 @@ public final class Rations {
     }
 
     public static double eat(ServerPlayer player, double meal, boolean dawn) {
+        Metabolism.turnDay(player, Metabolism.body(player));
         List<Source> food = cached(player);
         if (food.isEmpty()) {
             food = carried(player);

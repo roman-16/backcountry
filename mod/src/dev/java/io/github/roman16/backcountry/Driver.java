@@ -38,6 +38,7 @@ import java.util.function.BooleanSupplier;
 import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -48,6 +49,8 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
@@ -62,6 +65,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = Backcountry.MODID, value = Dist.CLIENT)
@@ -78,12 +82,14 @@ public final class Driver {
     private static final int TICKS_A_SECOND = 20;
     private static final int PANORAMA_FOV = 90;
     private static final int PANORAMA_FRAMES = 32;
-    private static final int PANORAMA_SIZE = 1024;
+    private static final int PANORAMA_SIZE = 2048;
+    private static final float SKY_RAIN_MARGIN = 0.01f;
     private static final float[][] PANORAMA_FACES = {{0, 0}, {90, 0}, {180, 0}, {-90, 0}, {0, -90}, {0, 90}};
     private static final Deque<String> STEPS = new ArrayDeque<>();
     private static final List<String> HEARD = new ArrayList<>();
     private static final Set<KeyMapping> HELD = new HashSet<>();
     private static boolean opened;
+    private static boolean panoramic;
     private static boolean announced;
     private static boolean running;
     private static String step;
@@ -98,6 +104,10 @@ public final class Driver {
     private static final StringBuilder OUT = new StringBuilder();
 
     private Driver() {}
+
+    public static boolean panoramic() {
+        return panoramic;
+    }
 
     private static Path folder() {
         return Minecraft.getInstance().gameDirectory.toPath().resolve("driver");
@@ -135,6 +145,7 @@ public final class Driver {
                 Files.delete(folder.resolve("commands.txt"));
                 OUT.setLength(0);
                 running = true;
+                panoramic = false;
                 step = null;
             }
             HELD.forEach(mapping -> mapping.setDown(true));
@@ -257,6 +268,8 @@ public final class Driver {
             case "bench" -> bench(minecraft, Integer.parseInt(argument));
             case "graphics" -> graphics(argument.split(" "));
             case "far" -> far();
+            case "redraw" -> redraw();
+            case "sprint" -> sprint(minecraft, Integer.parseInt(argument));
             case "panorama" -> panorama(minecraft, argument);
             case "use" -> {
                 KeyMapping.click(minecraft.options.keyUse.getKey());
@@ -280,6 +293,7 @@ public final class Driver {
                 until = () -> ticks >= wait;
             }
             case "gui" -> minecraft.options.hideGui = argument.equals("off");
+            case "particles" -> minecraft.options.particles().set(ParticleStatus.valueOf(argument.toUpperCase(Locale.ROOT)));
             case "scale" -> {
                 minecraft.options.guiScale().set(Integer.parseInt(argument));
                 minecraft.resizeDisplay();
@@ -406,6 +420,13 @@ public final class Driver {
             }
         };
         until = () -> saved[0];
+    }
+
+    @SubscribeEvent
+    static void bare(RenderGuiEvent.Pre event) {
+        if (panoramic) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent
@@ -553,7 +574,28 @@ public final class Driver {
         result.addProperty("graphics", Graphics.current().name().toLowerCase(Locale.ROOT) + (Graphics.shaded() ? " with the shader" : " without the shader"));
     }
 
+    private static void sprint(Minecraft minecraft, int sprintTicks) {
+        MinecraftServer server = minecraft.getSingleplayerServer();
+        if (server == null) {
+            throw new IllegalStateException("sprint failed: the client is joined to a server, whose ticks it cannot run");
+        }
+        int mark = marks + 1;
+        minecraft.player.connection.sendCommand("tick sprint " + sprintTicks);
+        minecraft.player.connection.sendCommand(Backcountry.MODID + " mark " + mark);
+        until = () -> marks >= mark && !server.tickRateManager().isSprinting();
+    }
+
     private static void far() {
+        farDrawn("far", "Distant Horizons has drawn the far view", -1);
+    }
+
+    private static void redraw() {
+        long before = FarView.read().drawn();
+        FarView.clear();
+        farDrawn("redraw", "Distant Horizons has drawn the far view again", before);
+    }
+
+    private static void farDrawn(String key, String done, long drawnBefore) {
         if (!FarView.read().generating()) {
             throw new IllegalStateException("Distant Horizons draws no far view in this client; start it with --mode shipped");
         }
@@ -569,10 +611,10 @@ public final class Driver {
                 ticks = 0;
             }
             last[0] = work;
-            if (work.left() > 0 || !still) {
+            if (work.drawn() == drawnBefore || work.left() > 0 || !still) {
                 return false;
             }
-            result.addProperty("far", "Distant Horizons has drawn the far view, after %.0f s".formatted((System.nanoTime() - started) / 1e9));
+            result.addProperty(key, "%s, after %.0f s".formatted(done, (System.nanoTime() - started) / 1e9));
             return true;
         };
     }
@@ -585,13 +627,14 @@ public final class Driver {
         minecraft.options.fov().set(PANORAMA_FOV);
         minecraft.options.fovEffectScale().set(0.0);
         minecraft.gameRenderer.setRenderBlockOutline(false);
+        panoramic = true;
         Path folder = minecraft.gameDirectory.toPath().resolve("screenshots/panorama").resolve(name);
         JsonArray shots = new JsonArray();
         int[] face = {0};
         long[] steady = {-1};
         turn(player, yaw, face[0]);
         until = () -> {
-            if (!rendered()) {
+            if (!rendered() || !sameSky(minecraft)) {
                 steady[0] = -1;
                 return false;
             }
@@ -613,6 +656,7 @@ public final class Driver {
             minecraft.options.fov().set(fov);
             minecraft.options.fovEffectScale().set(effects);
             minecraft.gameRenderer.setRenderBlockOutline(true);
+            panoramic = false;
             player.setYRot(yaw);
             player.setXRot(0);
             result.add("screenshot", shots);
@@ -625,6 +669,16 @@ public final class Driver {
         player.setXRot(PANORAMA_FACES[face][1]);
         player.yRotO = player.getYRot();
         player.xRotO = player.getXRot();
+    }
+
+    private static boolean sameSky(Minecraft minecraft) {
+        MinecraftServer server = minecraft.getSingleplayerServer();
+        if (server == null) {
+            return true;
+        }
+        ServerLevel overworld = server.overworld();
+        return Math.abs(minecraft.level.getDayTime() - overworld.getDayTime()) <= TICKS_A_SECOND && Calendar.day(minecraft.level) == Calendar.day(overworld)
+                && Math.abs(minecraft.level.getRainLevel(1) - overworld.getRainLevel(1)) < SKY_RAIN_MARGIN;
     }
 
     private static boolean rendered() {

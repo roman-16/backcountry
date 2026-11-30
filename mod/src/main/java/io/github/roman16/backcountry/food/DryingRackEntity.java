@@ -82,8 +82,8 @@ public final class DryingRackEntity extends BlockEntity implements Container, In
         if (level == null || piece.isEmpty() || piece.has(Things.DRIED.get())) {
             return false;
         }
-        if (rainedOn()) {
-            return true;
+        if (smoked()) {
+            return false;
         }
         double perDay = (smoked() ? Balance.get().drying().smokeFactor() : 1) / Balance.get().drying().days();
         double aged = Spoilage.rate(Spoilage.airC(level, worldPosition)) * Math.pow(1 - dried[slot], 2) / (2 * perDay);
@@ -198,15 +198,17 @@ public final class DryingRackEntity extends BlockEntity implements Container, In
             return;
         }
         double air = Spoilage.airC(level, worldPosition);
-        boolean wet = rainedOn();
-        double rate = wet ? 0 : (smoked() ? Balance.get().drying().smokeFactor() : 1) / (Balance.get().drying().days() * HOURS_A_DAY);
+        boolean smoked = smoked();
+        double rate = rainedOn() ? 0 : (smoked ? Balance.get().drying().smokeFactor() : 1) / (Balance.get().drying().days() * HOURS_A_DAY);
         boolean changed = false;
         for (int slot = 0; slot < SLOTS; slot++) {
             ItemStack piece = items.get(slot);
             if (piece.isEmpty() || piece.has(Things.DRIED.get())) {
                 continue;
             }
-            Spoilage.age(piece, hours / HOURS_A_DAY * (1 - dried[slot]), air);
+            if (!smoked) {
+                Spoilage.age(piece, hours / HOURS_A_DAY * (1 - dried[slot]), air);
+            }
             if (Spoilage.spoiled(piece)) {
                 continue;
             }

@@ -9,9 +9,9 @@ import io.github.roman16.backcountry.gear.Worn;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +23,7 @@ public final class Load {
     private static final ItemRules WEIGHTS = new ItemRules(Balance.get().weight());
     private Load() {}
 
-    public static double kg(ServerPlayer player, Body body) {
+    public static double kg(Player player) {
         double total = 0;
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             total += kg(player.getInventory().getItem(slot));

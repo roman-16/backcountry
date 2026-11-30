@@ -32,8 +32,8 @@ public final class ClientState {
         return view.stomach() * Balance.get().body().stomachKcal();
     }
 
-    public static boolean stomachEmpty() {
-        return view != BodyView.NONE && view.stomach() <= 0;
+    public static boolean hungry() {
+        return view != BodyView.NONE && view.stomach() <= 0 && view.kcalEaten() < view.kcalBurned();
     }
 
     public static boolean noted(String id) {

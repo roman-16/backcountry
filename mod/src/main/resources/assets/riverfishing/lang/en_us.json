@@ -1,5 +1,6 @@
 {
   "card.riverfishing.day": "Day %s",
+  "config.jade.plugin_riverfishing.info": "Fish details",
   "fish.riverfishing.nelma": "Sheefish",
   "item.riverfishing.nelma": "Sheefish",
   "keepnet.riverfishing.rotate": "R: turn",

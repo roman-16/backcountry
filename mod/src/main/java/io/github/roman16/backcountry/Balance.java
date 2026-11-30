@@ -143,7 +143,7 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
 
     public record Snow(int deepLayers, double frostbiteBlocks, double slowShare) {}
 
-    public record Spirits(double arrivalShare, List<Double> auroraMonths, double auroraPerHour, double bigCatch, double bigCatchKg, double bottomShare, double coldPerHour,
+    public record Spirits(double arrivalShare, double auroraPerHour, double bigCatch, double bigCatchKg, double bottomShare, double coldPerHour,
             double comfortCeiling, double companyBlocks, double companyPerHour, double darkLight, double darkPerHour, double firePerHour, double foodMemoryDays, double highHealing, double highShare,
             double highWork, double hotMeal, double hungerPerHour, double illPerHour, double lowShare, double lowSleep, double lowWorkSpeed, double newFood, double roomPerHour, double sameFood,
             int sameFoodTimes, double settlePerDay, double smokyPerHour, double sunPerHour, double taskDone, double warmRoomC, double wetPerHour) {}
@@ -172,7 +172,7 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
             double snowEta, double snowEtaPerCm, double snowshoeSink, double sprintBlocksPerTick, double standingWPerKg, double steepestGrade, double swimMS, double walkMS,
             double windKmhDoubled) {}
 
-    public record Water(int boilSeconds, double bottleL, int knockoutSeconds, double needLDay, double potL, double sipL, float thirstDamage) {}
+    public record Water(int boilSeconds, double bottleL, double glassL, int knockoutSeconds, double needLDay, double potL, float thirstDamage, double thirstL) {}
 
     public record Weather(int blizzardFogBlocks, double blizzardWhiteout, double blizzardWindKmh, double breathBelowC, double clearBelow, double cloudyAbove,
             double cloudySwing, double driftCarried, double driftSummerC, double driftWinterC, double dryWindKmh, double forecastChanceNoise, double forecastErrorCPerDay,

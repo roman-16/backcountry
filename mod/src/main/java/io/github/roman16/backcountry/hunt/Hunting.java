@@ -194,6 +194,10 @@ public final class Hunting {
                 health.addPermanentModifier(new AttributeModifier(TOUGH, tough.health() - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
                 living.setHealth(living.getMaxHealth());
             }
+            AttributeInstance attack = living.getAttribute(Attributes.ATTACK_DAMAGE);
+            if (attack != null) {
+                attack.addOrReplacePermanentModifier(new AttributeModifier(TOUGH, tough.attack() - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
         });
     }
 

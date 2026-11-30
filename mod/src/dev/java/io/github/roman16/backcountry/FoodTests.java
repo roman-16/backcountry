@@ -1,5 +1,8 @@
 package io.github.roman16.backcountry;
 
+import io.github.roman16.backcountry.Balance;
+import io.github.roman16.backcountry.Cuts;
+import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.Condition;
 import io.github.roman16.backcountry.body.Metabolism;
@@ -38,6 +41,8 @@ import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -46,6 +51,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class FoodTests {
     private static final double CLOSE = 1e-3;
     private static final double FAR_BLOCKS = 4096;
+    private static final int HOURS_A_DAY = 24;
+    private static final long TICKS_A_DAY = 24000;
 
     private FoodTests() {}
 
@@ -167,7 +174,7 @@ public final class FoodTests {
         pot.pour(1);
         check(helper, pot.add(new ItemStack(Items.BROWN_MUSHROOM)) && pot.add(new ItemStack(Items.BROWN_MUSHROOM)), "the pot refused mushrooms");
         check(helper, !pot.add(new ItemStack(Items.STONE)), "the pot took a stone");
-        pot.advance(Balance.get().cooking().stewHours() + CLOSE, true);
+        pot.cook(Balance.get().cooking().stewHours() + CLOSE);
         check(helper, pot.stew().is(Items.MUSHROOM_STEW), "the pot cooked " + pot.stew());
         check(helper, pot.waterL() < 1, "the stew used no water");
         ServerPlayer player = BackcountryTests.survivor(helper);
@@ -191,7 +198,7 @@ public final class FoodTests {
         Balance.Cooking cooking = Balance.get().cooking();
         pot.pour(cooking.servingL() * 3);
         check(helper, pot.add(new ItemStack(Things.MOOSE_HEAD.get())), "the pot refused the moose head");
-        pot.advance(cooking.stewHours() + CLOSE, true);
+        pot.cook(cooking.stewHours() + CLOSE);
         check(helper, pot.stew().is(Things.MOOSE_HEAD_SOUP.get()) && pot.stew().getCount() == 3 && pot.waterL() < CLOSE,
                 "three servings of water made " + pot.stew() + " and left " + pot.waterL() + " L");
         helper.succeed();
@@ -280,10 +287,10 @@ public final class FoodTests {
         for (int i = 0; i < 5; i++) {
             pot.add(new ItemStack(Things.ANIMAL_FAT.get()));
         }
-        pot.advance(Balance.get().cooking().stewHours() + CLOSE, true);
+        pot.cook(Balance.get().cooking().stewHours() + CLOSE);
         check(helper, pot.stew().isEmpty(), "five fat rendered " + pot.stew());
         pot.add(new ItemStack(Things.ANIMAL_FAT.get()));
-        pot.advance(Balance.get().cooking().stewHours() + CLOSE, true);
+        pot.cook(Balance.get().cooking().stewHours() + CLOSE);
         check(helper, pot.stew().is(Things.RENDERED_FAT.get()) && pot.stew().getCount() == 3, "six fat rendered " + pot.stew());
         helper.succeed();
     }
@@ -346,6 +353,54 @@ public final class FoodTests {
     public static void gutsBaitTheTipUp(GameTestHelper helper) {
         check(helper, Kind.TIP_UP.takes(new ItemStack(Things.GAME_GUTS.get())), "the tip-up takes no guts");
         check(helper, !Kind.SMALL_SNARE.takes(new ItemStack(Things.GAME_GUTS.get())), "a snare takes guts");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void smokeKeepsWhatHangsOverAFire(GameTestHelper helper) {
+        BlockPos fire = new BlockPos(2, 1, 2);
+        FireTests.burning(helper, fire);
+        helper.setBlock(fire.above(), Things.DRYING_RACK.get().defaultBlockState());
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(fire.above())) instanceof DryingRackEntity rack)) {
+            throw new IllegalStateException("the drying rack has no block entity");
+        }
+        rack.setItem(0, new ItemStack(Items.BEEF));
+        rack.advance(HOURS_A_DAY / 2.0);
+        check(helper, Spoilage.age(rack.getItem(0)) == 0 && rack.driedShare(0) > 0 && !rack.spoilsFirst(0),
+                "beef over a fire aged " + Spoilage.age(rack.getItem(0)) + " and dried " + rack.driedShare(0));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void openingTheRackAgesNothing(GameTestHelper helper) {
+        BlockPos at = new BlockPos(2, 1, 2);
+        helper.setBlock(at, Things.DRYING_RACK.get().defaultBlockState());
+        BlockPos absolute = helper.absolutePos(at);
+        if (!(helper.getLevel().getBlockEntity(absolute) instanceof DryingRackEntity rack)) {
+            throw new IllegalStateException("the drying rack has no block entity");
+        }
+        rack.setItem(0, new ItemStack(Items.BEEF));
+        rack.setData(Things.FOOD_CLOCK, helper.getLevel().getDayTime() - TICKS_A_DAY);
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, absolute,
+                new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false)));
+        check(helper, Spoilage.age(rack.getItem(0)) == 0, "opening the rack aged the beef by " + Spoilage.age(rack.getItem(0)));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theSmokerCooksFish(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 1, 2);
+        helper.setBlock(pos, Things.SMOKER.get().defaultBlockState());
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof SmokerEntity smoker)) {
+            throw new IllegalStateException("the smoker has no block entity");
+        }
+        smoker.setItem(0, Cuts.fish().getFirst().copy());
+        smoker.setItem(SmokerEntity.HANGING, FirewoodItem.seasoned(new ItemStack(Things.HARDWOOD.get(), 4), 1));
+        Balance.Smoker balance = Balance.get().smoker();
+        smoker.advance(balance.risingHours() + balance.batchHours() + 1);
+        ItemStack smoked = smoker.getItem(0);
+        check(helper, smoked.has(Things.SMOKED.get()) && Fish.cooked(smoked) && Nutrition.of(smoked).filter(Nutrition::raw).isEmpty(), "the smoker gave a raw " + smoked);
         helper.succeed();
     }
 }

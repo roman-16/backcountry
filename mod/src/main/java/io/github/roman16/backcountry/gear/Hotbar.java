@@ -3,6 +3,7 @@ package io.github.roman16.backcountry.gear;
 import io.github.roman16.backcountry.Backcountry;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.body.Body;
+import io.github.roman16.backcountry.body.Capacity;
 import io.github.roman16.backcountry.body.Metabolism;
 import java.util.ArrayList;
 import java.util.List;
@@ -196,7 +197,7 @@ public final class Hotbar {
                 || entity.getTarget() != null && !entity.getTarget().equals(player.getUUID())) {
             return;
         }
-        int over = stack.getCount() - hotbarRoom(player.getInventory(), stack);
+        int over = Math.min(stack.getCount() - hotbarRoom(player.getInventory(), stack), Capacity.fits(player, stack));
         if (over <= 0) {
             return;
         }

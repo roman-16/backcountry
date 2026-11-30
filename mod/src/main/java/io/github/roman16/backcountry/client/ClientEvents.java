@@ -1,7 +1,9 @@
 package io.github.roman16.backcountry.client;
 
 import io.github.roman16.backcountry.Backcountry;
+import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
+import io.github.roman16.backcountry.body.BodyView;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.fire.Lights;
@@ -14,9 +16,12 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,10 +43,16 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 @EventBusSubscriber(modid = Backcountry.MODID, value = Dist.CLIENT)
 public final class ClientEvents {
-    private static final double WATER_SHOWN = 0.005;
     private static final String ADVANCEMENTS = "gui.advancements";
-    private static final String STATISTICS = "gui.stats";
+    private static final List<String> FEEDBACK = List.of("menu.feedback", "menu.sendFeedback");
     private static final int ITEM = 16;
+    private static final String MODS = "fml.menu.mods";
+    private static final int PAUSE_GAP = 8;
+    private static final int ROW = 24;
+    private static final String STATISTICS = "gui.stats";
+    private static final int TITLE_GAP = 4;
+    private static final double WATER_SHOWN = 0.005;
+    private static boolean sprintRefused;
 
     private ClientEvents() {}
 
@@ -50,6 +61,14 @@ public final class ClientEvents {
         if (event.getNewScreen() instanceof DeathScreen && ClientState.ended != null) {
             event.setNewScreen(new SummaryScreen(ClientState.ended));
         }
+    }
+
+    private static void tooTiredToSprint(Minecraft minecraft) {
+        boolean trying = minecraft.screen == null && minecraft.options.keySprint.isDown() && minecraft.player.input.hasForwardImpulse() && !minecraft.player.isSprinting();
+        if (trying && !sprintRefused && ClientState.view != BodyView.NONE && ClientState.view.energy() < Balance.get().energy().sprintBelow()) {
+            minecraft.gui.setOverlayMessage(Component.translatable("message.backcountry.too_tired_to_sprint"), false);
+        }
+        sprintRefused = trying;
     }
 
     @SubscribeEvent
@@ -61,6 +80,7 @@ public final class ClientEvents {
         if (ClientState.blackout > 0) {
             ClientState.blackout--;
         }
+        tooTiredToSprint(minecraft);
         if (minecraft.screen instanceof SummaryScreen summary && summary.arriving() && minecraft.player.isAlive() && !minecraft.player.isSpectator()) {
             minecraft.setScreen(null);
         }
@@ -83,7 +103,10 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
-    static void paused(ScreenEvent.Init.Post event) {
+    static void menus(ScreenEvent.Init.Post event) {
+        if (event.getScreen() instanceof TitleScreen) {
+            button(event, MODS).ifPresent(mods -> BugReport.beside(event, mods, TITLE_GAP));
+        }
         if (!(event.getScreen() instanceof PauseScreen)) {
             return;
         }
@@ -92,6 +115,16 @@ public final class ClientEvents {
             statistics.setWidth(statistics.getRight() - advancements.getX());
             statistics.setX(advancements.getX());
         }));
+        FEEDBACK.stream().map(key -> button(event, key)).flatMap(Optional::stream).findFirst().ifPresent(row -> {
+            for (GuiEventListener listener : List.copyOf(event.getListenersList())) {
+                if (listener instanceof AbstractWidget widget && widget.getY() == row.getY()) {
+                    event.removeListener(widget);
+                } else if (listener instanceof AbstractWidget widget && widget.getY() > row.getY()) {
+                    widget.setY(widget.getY() - ROW);
+                }
+            }
+        });
+        button(event, MODS).ifPresent(mods -> BugReport.beside(event, mods, PAUSE_GAP));
     }
 
     private static Optional<Button> button(ScreenEvent.Init.Post event, String key) {

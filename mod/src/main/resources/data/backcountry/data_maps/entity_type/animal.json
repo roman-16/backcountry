@@ -79,6 +79,7 @@
         8
       ],
       "tough": {
+        "attack": 0.5,
         "chest_hits": 3,
         "health": 4
       }
@@ -337,6 +338,7 @@
         4
       ],
       "tough": {
+        "attack": 0.5,
         "chest_hits": 3,
         "health": 4
       }

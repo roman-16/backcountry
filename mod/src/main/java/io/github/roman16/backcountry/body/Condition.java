@@ -3,6 +3,7 @@ package io.github.roman16.backcountry.body;
 import io.github.roman16.backcountry.Backcountry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 public enum Condition {
     SEVERE_HYPOTHERMIA(false, false),
@@ -46,8 +47,9 @@ public enum Condition {
         return Component.translatable("condition.backcountry." + id());
     }
 
-    public Component began() {
-        return Component.translatable("condition.backcountry." + id() + ".began");
+    public Component began(@Nullable Component from) {
+        String key = "condition.backcountry." + id();
+        return Component.translatable(key + ".began", from != null ? from : Component.translatable(key + ".from"));
     }
 
     public ResourceLocation icon() {

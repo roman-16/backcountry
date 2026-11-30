@@ -1,14 +1,21 @@
 package io.github.roman16.backcountry;
 
+import io.github.roman16.backcountry.Balance;
+import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Afflictions;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.Burn;
 import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.body.Condition;
 import io.github.roman16.backcountry.body.Exertion;
+import io.github.roman16.backcountry.body.Load;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.body.Skill;
+import io.github.roman16.backcountry.food.Rations;
+import io.github.roman16.backcountry.gear.Hotbar;
+import io.github.roman16.backcountry.gear.Water;
+import io.github.roman16.backcountry.gear.WaterVesselItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -16,7 +23,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.phys.Vec3;
@@ -40,6 +49,11 @@ public final class BodyTests {
     private static final int HOURS_A_DAY = 24;
     private static final double HALF_LITRE = 0.5;
     private static final double SIP = 0.01;
+    private static final double WATER_AT_BEDTIME = 2;
+    private static final long NIGHT_HOURS = 11;
+    private static final long TICKS_AN_HOUR = 1000;
+    private static final int RATION_BREAD = 16;
+    private static final int BITES = 64;
 
     private BodyTests() {}
 
@@ -155,6 +169,78 @@ public final class BodyTests {
         Metabolism.eat(player, ribs);
         check(helper, Math.abs(body.waterL - water) < SIP, "eating cooked moose ribs gave " + body.waterL + " L, not " + water);
         check(helper, Metabolism.tooFull(Balance.get().body().stomachKcal(), ribs), "a full stomach took more food");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aPackIsFullAtItsCapacity(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        Inventory inventory = player.getInventory();
+        double capacity = Balance.get().load().capacityKg();
+        int logs = 0;
+        while (logs <= Hotbar.ROW * Items.SPRUCE_LOG.getDefaultMaxStackSize() && inventory.add(new ItemStack(Items.SPRUCE_LOG))) {
+            logs++;
+        }
+        int fits = (int) Math.floor(capacity / Load.kg(new ItemStack(Items.SPRUCE_LOG)));
+        check(helper, logs == fits && Load.kg(player) <= capacity, "a " + capacity + " kg pack took " + logs + " logs, " + Load.kg(player) + " kg");
+        ItemStack two = new ItemStack(Items.SPRUCE_LOG, 2);
+        inventory.removeItem(0, 1);
+        check(helper, inventory.add(two) && two.getCount() == 1, "a pack with room for one log took " + (2 - two.getCount()) + " of two");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aDrinkTakesWhatIsMissing(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        Body body = Metabolism.body(player);
+        double need = Balance.get().water().needLDay();
+        body.waterL = need - HALF_LITRE;
+        ItemStack bottle = new ItemStack(Things.WATER_BOTTLE.get());
+        bottle.set(Things.WATER.get(), Water.boiled((float) Balance.get().water().bottleL()));
+        bottle.getItem().finishUsingItem(bottle, helper.getLevel(), player);
+        double left = WaterVesselItem.water(bottle).litres();
+        check(helper, Math.abs(body.waterL - need) < SIP && Math.abs(left - (Balance.get().water().bottleL() - HALF_LITRE)) < SIP,
+                "one drink left the body at " + body.waterL + " L and the bottle at " + left + " L");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void sleepHealsWhileTheWaterLasts(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        Body body = Metabolism.body(player);
+        body.energy = 1;
+        body.waterL = WATER_AT_BEDTIME;
+        player.setHealth(player.getMaxHealth() / 2);
+        Metabolism.step(player, body, NIGHT_HOURS * TICKS_AN_HOUR, true);
+        check(helper, player.getHealth() > player.getMaxHealth() / 2, "a night slept with " + WATER_AT_BEDTIME + " L of water healed nothing, water now " + body.waterL);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theDawnRationFeedsTheNewDay(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        Body body = Metabolism.body(player);
+        int today = Calendar.day(helper.getLevel());
+        body.lastDay = today - 1;
+        body.kcalEatenToday = EATEN;
+        player.getInventory().add(new ItemStack(Things.PILOT_BREAD.get(), RATION_BREAD));
+        double eaten = Rations.eat(player, EATEN, true);
+        check(helper, body.lastDay == today && Math.abs(body.kcalEatenToday - eaten) < CLOSE, "the dawn ration counted " + body.kcalEatenToday + " kcal today after eating " + eaten);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void parasitesNameTheirFood(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        Body body = Metabolism.body(player);
+        ItemStack beef = new ItemStack(Items.BEEF);
+        for (int bite = 0; bite < BITES && !body.has(Condition.PARASITES); bite++) {
+            body.stomachKcal = 0;
+            Metabolism.eat(player, beef.copy());
+        }
+        Body.Affliction parasites = body.conditions.get(Condition.PARASITES);
+        check(helper, parasites != null && parasites.from != null && parasites.from.getString().equals(beef.getHoverName().getString()),
+                "parasites from raw beef came from " + (parasites == null ? "nothing" : parasites.from));
         helper.succeed();
     }
 }

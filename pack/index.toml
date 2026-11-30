@@ -110,7 +110,7 @@ hash = "861bb354de5cb87789f4db5555c584ad731a5cd6044dfe7fb1eb03ec38d9cf46"
 
 [[files]]
 file = "config/trmt.json"
-hash = "e86ea4fac5a6621de934308f237643407e229a5205bb9724074bf6bd4cf4ad4c"
+hash = "4f216c3082fca46e659b38a84e43958dcb10c22c02d3c1319ccabc367b498af4"
 
 [[files]]
 file = "config/voicechat/voicechat-client.properties"
@@ -553,7 +553,7 @@ metafile = true
 
 [[files]]
 file = "shaderpacks/ComplementaryReimagined_r5.10 + EuphoriaPatches_1.11.2.txt"
-hash = "df612433b6d1891c349c390653a1ffbefc437a8c0c96c03a39ce5ab6d3377558"
+hash = "1b437f9f476aaadc54e8b739f02203fdf02a8c85d8099fd38e14ce3335369865"
 
 [[files]]
 file = "shaderpacks/complementary-reimagined.pw.toml"

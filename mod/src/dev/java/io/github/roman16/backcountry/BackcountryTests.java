@@ -304,7 +304,7 @@ public final class BackcountryTests {
         ServerPlayer player = survivor(helper);
         player.getInventory().clearContent();
         for (int i = 0; i < 12; i++) {
-            player.getInventory().add(new ItemStack(Items.STICK, 64));
+            player.getInventory().add(new ItemStack(Items.FEATHER, 64));
         }
         int used = 0;
         for (int slot = 0; slot < player.getInventory().items.size(); slot++) {
@@ -385,14 +385,13 @@ public final class BackcountryTests {
     @GameTest(template = "empty")
     public static void theBinocularsAreWornAtTheNeck(GameTestHelper helper) {
         ServerPlayer player = survivor(helper);
-        Body body = Metabolism.body(player);
         SlotContext neck = new SlotContext(Worn.NECK.slot, player, 0, false, true);
         check(helper, CuriosApi.isStackValid(neck, new ItemStack(Things.BINOCULARS.get())) && !CuriosApi.isStackValid(neck, new ItemStack(Items.STICK)),
                 "the neck slot took something other than Binoculars");
         Worn.NECK.set(player, ItemStack.EMPTY);
-        double bare = Load.kg(player, body);
+        double bare = Load.kg(player);
         Worn.NECK.set(player, new ItemStack(Things.BINOCULARS.get()));
-        check(helper, Load.kg(player, body) > bare, "worn Binoculars weighed nothing");
+        check(helper, Load.kg(player) > bare, "worn Binoculars weighed nothing");
         check(helper, Hotbar.carried(player).stream().anyMatch(stack -> stack.is(Things.BINOCULARS.get())), "worn Binoculars were not carried");
         BlockPos stood = player.blockPosition();
         Ending.tapOut(player);

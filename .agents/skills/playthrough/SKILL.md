@@ -47,7 +47,7 @@ $ python3 scripts/client.py start --fresh --mode shipped
 $ python3 scripts/client.py run '/time set noon' 'wait 200' 'bench 40'
 ```
 
-`bench <seconds>` turns the camera once around over the time and replies with the average and lowest frames a second; `graphics <step> shaders on|off` picks the Preset's step first, and `far` waits until the far land is drawn. A drop below 30 lowest is a finding.
+`bench <seconds>` turns the camera once around over the time, on the hidden screen's 1920 by 1080, and replies with the average and lowest frames a second; `graphics <step> shaders on|off` picks the Preset's step first, and `far` waits until the far land is drawn. A drop below 30 lowest is a finding.
 
 ## Write it back
 

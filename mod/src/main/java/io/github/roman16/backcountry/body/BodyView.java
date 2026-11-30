@@ -1,17 +1,26 @@
 package io.github.roman16.backcountry.body;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
 
 public record BodyView(float energy, float water, float waterL, float needL, List<Condition> conditions, float weightKg, float coreC, int comfort, int trend, float wetness,
         float awakeHours, float kcalEaten, float kcalBurned, float protein, float carbs, float fat, float stomach, float loadKg, float capacityKg, int day, int blackout,
         boolean fire, boolean sheltered, boolean windy, float clo, List<Alert> alerts, boolean unread, int ration, float storesDays, List<Float> burned, float metresToday,
-        List<Integer> skills, int room, float roomC, boolean smoky, float spirits, int spiritCauses) {
-    public static final BodyView NONE = new BodyView(1, 1, 0, 0, List.of(), 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, false, 0, List.of(), false, 1, 0, List.of(), 0, List.of(1, 1, 1, 1), 0, 0, false, 0.5F, 0);
+        List<Integer> skills, int room, float roomC, boolean smoky, float spirits, int spiritCauses, int fattyDays, Map<Condition, Component> from) {
+    public static final BodyView NONE = new BodyView(1, 1, 0, 0, List.of(), 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, false, 0, List.of(), false, 1, 0, List.of(), 0, List.of(1, 1, 1, 1), 0, 0, false, 0.5F, 0, 0, Map.of());
     public static final StreamCodec<RegistryFriendlyByteBuf, BodyView> STREAM_CODEC = StreamCodec.of(BodyView::write, BodyView::read);
     private static final int FLOATS = 18;
+    private static final float KCAL_A_GRAM_OF_FAT = 9;
+
+    public float fatShare() {
+        return kcalEaten <= 0 ? 0 : fat * KCAL_A_GRAM_OF_FAT / kcalEaten;
+    }
 
     public float bmi(double heightM) {
         return (float) (weightKg / (heightM * heightM));
@@ -45,6 +54,12 @@ public record BodyView(float energy, float water, float waterL, float needL, Lis
         buffer.writeBoolean(view.smoky);
         buffer.writeFloat(view.spirits);
         buffer.writeVarInt(view.spiritCauses);
+        buffer.writeVarInt(view.fattyDays);
+        buffer.writeVarInt(view.from.size());
+        view.from.forEach((condition, from) -> {
+            buffer.writeVarInt(condition.ordinal());
+            ComponentSerialization.STREAM_CODEC.encode(buffer, from);
+        });
     }
 
     private static BodyView read(RegistryFriendlyByteBuf buffer) {
@@ -87,8 +102,14 @@ public record BodyView(float energy, float water, float waterL, float needL, Lis
         boolean smoky = buffer.readBoolean();
         float spirits = buffer.readFloat();
         int spiritCauses = buffer.readVarInt();
+        int fattyDays = buffer.readVarInt();
+        int told = buffer.readVarInt();
+        Map<Condition, Component> from = new EnumMap<>(Condition.class);
+        for (int i = 0; i < told; i++) {
+            from.put(Condition.values()[buffer.readVarInt()], ComponentSerialization.STREAM_CODEC.decode(buffer));
+        }
         return new BodyView(n[0], n[1], n[2], n[3], List.copyOf(conditions), n[4], n[5], comfort, trend, n[6], n[7], n[8], n[9], n[10], n[11], n[12], n[13], n[14], n[15],
                 day, blackout, fire, sheltered, windy, n[16], List.copyOf(alerts), unread, ration, storesDays, List.copyOf(burned), n[17], List.copyOf(skills), room, roomC, smoky,
-                spirits, spiritCauses);
+                spirits, spiritCauses, fattyDays, Map.copyOf(from));
     }
 }

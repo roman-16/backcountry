@@ -316,7 +316,7 @@ coals_c = 4
 fireplace_burn = 0.5
 fungus_hours = 2
 hardwood_heat = 1.25
-hardwood_hours = 2
+hardwood_hours = 4
 hot_burn = 2
 hot_c = 24
 kindling_heat = 0.5
@@ -327,7 +327,7 @@ low_c = 8
 most_coals_hours = 8
 rain_burn = 2
 smother_per_hour = 0.125
-softwood_hours = 1
+softwood_hours = 2
 spark_blocks = 2
 spark_chance = 0.5
 steady_c = 16
@@ -470,7 +470,7 @@ torch_hours = 36
 [load]
 block_kg = 1.0
 canvas_pack_rows = 1
-capacity_kg = 16
+capacity_kg = 32
 clothing_kg = 1.0
 firewood_kg = 1.0
 food_kg_per_kcal = 0.0005
@@ -624,7 +624,6 @@ slow_share = 0.5
 
 [spirits]
 arrival_share = 0.5
-aurora_months = [10, 3]
 aurora_per_hour = 0.0625
 big_catch = 0.125
 big_catch_kg = 64
@@ -756,11 +755,12 @@ wet_insulation_loss = 0.6667
 [water]
 boil_seconds = 240
 bottle_l = 1.0
+glass_l = 0.25
 knockout_seconds = 60
 need_l_day = 3.0
-pot_l = 4.0
-sip_l = 0.25
+pot_l = 8.0
 thirst_damage = 2
+thirst_l = 0.125
 
 [weather]
 blizzard_fog_blocks = 32

@@ -27,8 +27,9 @@ public record Animal(TagKey<Biome> habitat, List<Integer> months, List<Integer> 
                 season -> season.name().toLowerCase(java.util.Locale.ROOT));
     }
 
-    public record Tough(int chestHits, double health) {
+    public record Tough(double attack, int chestHits, double health) {
         public static final Codec<Tough> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.DOUBLE.fieldOf("attack").forGetter(Tough::attack),
                 Codec.INT.fieldOf("chest_hits").forGetter(Tough::chestHits),
                 Codec.DOUBLE.fieldOf("health").forGetter(Tough::health)).apply(instance, Tough::new));
     }
