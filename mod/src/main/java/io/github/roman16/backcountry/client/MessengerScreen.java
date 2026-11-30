@@ -12,9 +12,11 @@ import io.github.roman16.backcountry.body.Skill;
 import io.github.roman16.backcountry.body.Spirits;
 import io.github.roman16.backcountry.food.Ration;
 import io.github.roman16.backcountry.gear.Hotbar;
+import io.github.roman16.backcountry.guide.Build;
 import io.github.roman16.backcountry.guide.Chapter;
 import io.github.roman16.backcountry.guide.FieldNotes;
 import io.github.roman16.backcountry.guide.GuideView;
+import io.github.roman16.backcountry.guide.Need;
 import io.github.roman16.backcountry.guide.Step;
 import io.github.roman16.backcountry.guide.Task;
 import io.github.roman16.backcountry.guide.Year;
@@ -25,7 +27,6 @@ import io.github.roman16.backcountry.weather.WeatherView;
 import java.time.Month;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -44,7 +45,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.neoforged.fml.ModList;
 import org.lwjgl.glfw.GLFW;
 
-public class MessengerScreen extends Screen {
+public final class MessengerScreen extends Screen {
     private static final ResourceLocation TEMPERATURE = Backcountry.id("hud/temperature");
     private static final ResourceLocation WET = Backcountry.id("hud/wet");
     private static final ResourceLocation FIRE = Backcountry.id("hud/burns");
@@ -69,7 +70,7 @@ public class MessengerScreen extends Screen {
     private static final int MOST_HEIGHT = 360;
     private static final int CASE_TOP = 18;
     private static final int CASE_SIDE = 8;
-    private static final int PAD = 6;
+    static final int PAD = 6;
     private static final int ICON = 9;
     private static final int ICON_GAP = 3;
     private static final int LABEL = ICON + 4;
@@ -79,7 +80,7 @@ public class MessengerScreen extends Screen {
     private static final int SHORT_METER_ROW = 16;
     private static final int TALL_METER_ROW = 20;
     private static final int TALL = 320;
-    private static final int GAP = 4;
+    static final int GAP = 4;
     private static final int TAB_PAD = 4;
     private static final int TAB_GAP = 3;
     private static final int TABS_Y = 15;
@@ -96,13 +97,6 @@ public class MessengerScreen extends Screen {
     private static final int LIST_LEAST = 112;
     private static final int LIST_MOST = 176;
     private static final float LIST_SHARE = 0.36F;
-    private static final float SCENE_SHARE = 0.55F;
-    private static final float SCENE_WIDE_SHARE = 0.5F;
-    private static final int SCENE_BESIDE = 280;
-    private static final int SCENE_LEAST = 48;
-    private static final int SCENE_MOST = 192;
-    private static final float SCENE_YAW = 225;
-    private static final float DEGREES_A_PIXEL = 1;
     private static final float CORE_LOW = 33;
     private static final float CORE_HIGH = 39;
     private static final float AIR_LOW = -40;
@@ -128,19 +122,13 @@ public class MessengerScreen extends Screen {
     private static final int LEAST_ROW = 9;
     private static final int BAR = 5;
     private static final List<String> SOS_LINES = List.of("boat", "pack", "arrival");
-    private static final String SCENE_BACK = "◀";
-    private static final String SCENE_NEXT = "▶";
     private static Page page = Page.TASKS;
     private static Optional<Task> chosen = Optional.empty();
     private static Optional<Chapter> opened = Optional.empty();
-    private static Topic topic = Topic.RATIONS;
     private static int notesScroll;
-    private static int guideScroll;
-    private static Topic sceneTopic;
-    private static int shot;
-    private static float sceneYaw = SCENE_YAW;
     private final List<Hit> hits = new ArrayList<>();
     private final List<Shown> items = new ArrayList<>();
+    private final GuidePage guidePage = new GuidePage(this);
     private int left;
     private int top;
     private int deviceWidth;
@@ -149,7 +137,6 @@ public class MessengerScreen extends Screen {
     private int meterRow;
     private boolean asking;
     private Component hover;
-    private Hit scene;
 
     private enum Page {
         TASKS(MessengerScreen.TASKS),
@@ -172,61 +159,7 @@ public class MessengerScreen extends Screen {
         }
     }
 
-    private enum Topic {
-        RATIONS,
-        CACHES("tall_cache"),
-        WILDLIFE,
-        WATER,
-        FIRE("woodpile", "drying_rack"),
-        COLD,
-        HEALTH,
-        FOOD,
-        FAT,
-        SPIRITS,
-        HUNTING,
-        FISHING,
-        ROOMS("cabin", "fireplace", "root_cellar", "snow_shelter"),
-        ICE,
-        WAYFINDING,
-        COAST,
-        ROCK;
-
-        private final List<String> scenes;
-
-        Topic(String... scenes) {
-            this.scenes = List.of(scenes);
-        }
-
-        List<Shot> shots() {
-            List<Shot> shots = new ArrayList<>();
-            for (String name : scenes) {
-                Scene.named(name).ifPresent(scene -> {
-                    for (int step = 0; step < scene.steps().size(); step++) {
-                        shots.add(new Shot(scene, step));
-                    }
-                });
-            }
-            return shots;
-        }
-
-        Component title() {
-            return Component.translatable("messenger.backcountry.guide." + name().toLowerCase(Locale.ROOT));
-        }
-
-        Component text() {
-            return Component.translatable("messenger.backcountry.guide." + name().toLowerCase(Locale.ROOT) + ".text");
-        }
-    }
-
-    private record Spot(int x, int y) {}
-
-    private record Shot(Scene scene, int step) {
-        Component caption() {
-            return Component.translatable("messenger.backcountry.scene", scene.title(), step + 1, scene.steps().size(), scene.steps().get(step).caption());
-        }
-    }
-
-    private record Hit(int x, int y, int width, int height, Runnable action) {
+    record Hit(int x, int y, int width, int height, Runnable action) {
         boolean inside(double mouseX, double mouseY) {
             return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
         }
@@ -277,11 +210,11 @@ public class MessengerScreen extends Screen {
         return top + deviceHeight - CASE_SIDE;
     }
 
-    private int x0() {
+    int x0() {
         return lcdLeft() + PAD;
     }
 
-    private int x1() {
+    int x1() {
         return lcdRight() - PAD;
     }
 
@@ -289,8 +222,24 @@ public class MessengerScreen extends Screen {
         return ALERT_LINES * line + 7;
     }
 
-    private int contentBottom() {
+    int contentBottom() {
         return lcdBottom() - alertsHeight() - PAD;
+    }
+
+    int line() {
+        return line;
+    }
+
+    int listWidth() {
+        return Mth.clamp(Math.round((x1() - x0()) * LIST_SHARE), LIST_LEAST, LIST_MOST);
+    }
+
+    void hit(int x, int y, int width, int height, Runnable action) {
+        hits.add(new Hit(x, y, width, height, action));
+    }
+
+    void hover(Component shown) {
+        hover = shown;
     }
 
     private static int month() {
@@ -331,8 +280,7 @@ public class MessengerScreen extends Screen {
             notesScroll = Math.max(0, notesScroll + (up ? -1 : 1));
             return true;
         }
-        if (page == Page.GUIDE && (up || key == GLFW.GLFW_KEY_DOWN || minecraft.options.keyDown.matches(key, scan))) {
-            topic = Topic.values()[Math.floorMod(topic.ordinal() + (up ? -1 : 1), Topic.values().length)];
+        if (page == Page.GUIDE && guidePage.key(key, scan, modifiers)) {
             return true;
         }
         if (page == Page.TASKS && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || minecraft.options.keyJump.matches(key, scan))) {
@@ -350,6 +298,9 @@ public class MessengerScreen extends Screen {
                 return true;
             }
         }
+        if (page == Page.GUIDE && !asking && guidePage.clicked(x, y)) {
+            return true;
+        }
         for (Hit hit : List.copyOf(hits)) {
             if (hit.inside(x, y)) {
                 hit.action().run();
@@ -360,9 +311,14 @@ public class MessengerScreen extends Screen {
     }
 
     @Override
+    public boolean mouseReleased(double x, double y, int button) {
+        guidePage.released();
+        return super.mouseReleased(x, y, button);
+    }
+
+    @Override
     public boolean mouseDragged(double x, double y, int button, double dragX, double dragY) {
-        if (page == Page.GUIDE && scene != null && scene.inside(x, y)) {
-            sceneYaw += (float) dragX * DEGREES_A_PIXEL;
+        if (page == Page.GUIDE && guidePage.dragged(dragX, dragY)) {
             return true;
         }
         return super.mouseDragged(x, y, button, dragX, dragY);
@@ -374,8 +330,7 @@ public class MessengerScreen extends Screen {
             notesScroll = Math.max(0, notesScroll - (int) Math.signum(scrollY));
             return true;
         }
-        if (page == Page.GUIDE && !asking && scrollY != 0) {
-            guideScroll = Math.max(0, guideScroll - (int) Math.signum(scrollY));
+        if (page == Page.GUIDE && !asking && guidePage.scrolled(x, y, scrollY)) {
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);
@@ -413,7 +368,7 @@ public class MessengerScreen extends Screen {
                 case FOOD -> food(graphics, y, view);
                 case BODY -> body(graphics, y, view);
                 case NOTES -> notes(graphics, y);
-                case GUIDE -> guide(graphics, y, mouseX, mouseY);
+                case GUIDE -> guidePage.render(graphics, y, mouseX, mouseY);
             }
         }
         graphics.disableScissor();
@@ -484,20 +439,26 @@ public class MessengerScreen extends Screen {
             }
         }
         y += GAP + 1;
-        int tapOut = button(graphics, x, y, Component.translatable("messenger.backcountry.sos.tap_out"), Look.LCD_DANGER, mouseX, mouseY, () -> {
+        int tapOut = button(graphics, x, y, Component.translatable("messenger.backcountry.sos.tap_out"), Look.LCD_DANGER, false, mouseX, mouseY, () -> {
             asking = false;
             Messages.sos();
         });
-        button(graphics, x + tapOut + GAP, y, CommonComponents.GUI_CANCEL, Look.LCD_TEXT, mouseX, mouseY, () -> asking = false);
+        button(graphics, x + tapOut + GAP, y, CommonComponents.GUI_CANCEL, Look.LCD_TEXT, false, mouseX, mouseY, () -> asking = false);
     }
 
-    private int button(GuiGraphics graphics, int x, int y, Component label, int colour, int mouseX, int mouseY, Runnable action) {
-        int labelWidth = font.width(label) + 2 * TAB_PAD;
-        boolean hovered = mouseX >= x && mouseX < x + labelWidth && mouseY >= y - 1 && mouseY < y + line;
+    int buttonWidth(Component label) {
+        return font.width(label) + 2 * TAB_PAD;
+    }
+
+    int button(GuiGraphics graphics, int x, int y, Component label, int colour, boolean lit, int mouseX, int mouseY, Runnable action) {
+        int labelWidth = buttonWidth(label);
+        boolean hovered = action != null && mouseX >= x && mouseX < x + labelWidth && mouseY >= y - 1 && mouseY < y + line;
         graphics.fill(x, y - 1, x + labelWidth, y + line, colour == Look.LCD_TEXT ? Look.LCD_DIM : colour);
-        graphics.fill(x + 1, y, x + labelWidth - 1, y + line - 1, hovered ? Look.LCD_TRACK : Look.LCD);
-        graphics.drawString(font, label, x + TAB_PAD, y + 1, colour, false);
-        hits.add(new Hit(x, y - 1, labelWidth, line + 1, action));
+        graphics.fill(x + 1, y, x + labelWidth - 1, y + line - 1, lit ? Look.LCD_TEXT : hovered ? Look.LCD_TRACK : Look.LCD);
+        graphics.drawString(font, label, x + TAB_PAD, y + 1, lit ? Look.LCD : colour, false);
+        if (action != null) {
+            hits.add(new Hit(x, y - 1, labelWidth, line + 1, action));
+        }
         return labelWidth;
     }
 
@@ -657,7 +618,7 @@ public class MessengerScreen extends Screen {
         Task task = chosenTask(guide);
         Chapter open = opened.orElse(task.chapter());
         Optional<Task> following = guide.following(month());
-        int listWidth = Mth.clamp(Math.round((x1() - x0()) * LIST_SHARE), LIST_LEAST, LIST_MOST);
+        int listWidth = listWidth();
         int split = x0() + listWidth;
         int rows = Math.max(1, (contentBottom() - y) / line);
         int chosenRow = open.ordinal() + 1 + open.tasks().indexOf(task);
@@ -698,81 +659,6 @@ public class MessengerScreen extends Screen {
         detail(graphics, task, guide, split + PAD, y, mouseX, mouseY);
     }
 
-    private void guide(GuiGraphics graphics, int y, int mouseX, int mouseY) {
-        int listWidth = Mth.clamp(Math.round((x1() - x0()) * LIST_SHARE), LIST_LEAST, LIST_MOST);
-        int split = x0() + listWidth;
-        int rows = Math.max(1, (contentBottom() - y) / line);
-        int first = Math.max(0, Math.min(topic.ordinal() - rows + 1, Topic.values().length - rows));
-        int listY = y;
-        for (Topic item : Arrays.asList(Topic.values()).subList(first, Topic.values().length)) {
-            boolean hovered = mouseX >= x0() && mouseX < split && mouseY >= listY && mouseY < listY + line;
-            if (item == topic) {
-                graphics.fill(x0() - 2, listY, split - PAD + 2, listY + line - 1, Look.LCD_TRACK);
-            }
-            String title = font.plainSubstrByWidth(item.title().getString(), split - PAD - x0());
-            graphics.drawString(font, title, x0(), listY + 1, item == topic || hovered ? Look.LCD_TEXT : Look.LCD_DIM, false);
-            hits.add(new Hit(x0(), listY, listWidth, line, () -> topic = item));
-            listY += line;
-        }
-        graphics.fill(split - 1, y, split, contentBottom(), Look.LCD_TRACK);
-        int x = split + PAD;
-        graphics.drawString(font, topic.title(), x, y + 1, Look.LCD_TEXT, false);
-        y += line + GAP;
-        Spot text = scene(graphics, x, y);
-        int textX = text.x();
-        int textY = text.y();
-        List<FormattedCharSequence> lines = font.split(topic.text(), x1() - textX);
-        int textRows = Math.max(1, (contentBottom() - textY) / line);
-        guideScroll = Mth.clamp(guideScroll, 0, Math.max(0, lines.size() - textRows));
-        for (FormattedCharSequence wrapped : lines.subList(guideScroll, Math.min(lines.size(), guideScroll + textRows))) {
-            graphics.drawString(font, wrapped, textX, textY + 1, Look.LCD_TEXT, false);
-            textY += line;
-        }
-    }
-
-    private Spot scene(GuiGraphics graphics, int x, int y) {
-        scene = null;
-        List<Shot> shots = topic.shots();
-        if (sceneTopic != topic) {
-            sceneTopic = topic;
-            guideScroll = 0;
-            sceneYaw = SCENE_YAW;
-            shot = shots.isEmpty() ? 0 : shots.getFirst().scene().steps().size() - 1;
-        }
-        if (shots.isEmpty()) {
-            return new Spot(x, y);
-        }
-        shot = Mth.clamp(shot, 0, shots.size() - 1);
-        Shot current = shots.get(shot);
-        int pane = x1() - x;
-        boolean beside = pane >= SCENE_BESIDE;
-        int width = beside ? Math.round(pane * SCENE_WIDE_SHARE) : pane;
-        int arrow = font.width(SCENE_BACK) + GAP;
-        List<FormattedCharSequence> caption = font.split(current.caption(), width - 2 * arrow);
-        int room = contentBottom() - y - GAP - caption.size() * line;
-        int height = Mth.clamp(beside ? room : Math.round((contentBottom() - y) * SCENE_SHARE), SCENE_LEAST, SCENE_MOST);
-        graphics.fill(x, y, x + width, y + height, Look.LCD_TRACK);
-        graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, Look.LCD);
-        current.scene().draw(graphics, current.step(), x + 1, y + 1, width - 2, height - 2, sceneYaw);
-        scene = new Hit(x, y, width, height, () -> {});
-        int below = y + height + GAP;
-        boolean first = shot == 0;
-        boolean last = shot == shots.size() - 1;
-        graphics.drawString(font, SCENE_BACK, x, below + 1, first ? Look.LCD_DIM : Look.LCD_TEXT, false);
-        graphics.drawString(font, SCENE_NEXT, x + width - font.width(SCENE_NEXT), below + 1, last ? Look.LCD_DIM : Look.LCD_TEXT, false);
-        if (!first) {
-            hits.add(new Hit(x, below, arrow, line, () -> shot--));
-        }
-        if (!last) {
-            hits.add(new Hit(x + width - arrow, below, arrow, line, () -> shot++));
-        }
-        for (FormattedCharSequence wrapped : caption) {
-            graphics.drawString(font, wrapped, x + arrow, below + 1, Look.LCD_TEXT, false);
-            below += line;
-        }
-        return beside ? new Spot(x + width + PAD, y) : new Spot(x, below + GAP);
-    }
-
     private void box(GuiGraphics graphics, int x, int y, boolean done) {
         graphics.fill(x, y, x + BOX, y + BOX, done ? Look.LCD_DIM : Look.LCD_TEXT);
         graphics.fill(x + 1, y + 1, x + BOX - 1, y + BOX - 1, done ? Look.LCD_DIM : Look.LCD);
@@ -792,7 +678,7 @@ public class MessengerScreen extends Screen {
             if (tracked) {
                 graphics.drawString(font, label, labelLeft, y + 1, Look.LCD_WARN, false);
             } else {
-                button(graphics, labelLeft, y, label, Look.LCD_TEXT, mouseX, mouseY, () -> track(task));
+                button(graphics, labelLeft, y, label, Look.LCD_TEXT, false, mouseX, mouseY, () -> track(task));
             }
             titleRight = labelLeft - GAP;
         }
@@ -819,43 +705,75 @@ public class MessengerScreen extends Screen {
             graphics.drawString(font, current ? "▸ " + title : title, textLeft, y + 1, done ? Look.LCD_DIM : Look.LCD_TEXT, false);
             y += line;
             if (current) {
-                y = needs(graphics, task, step, guide, textLeft, y);
+                Optional<Component> progress = progress(task, guide);
+                if (progress.isPresent()) {
+                    graphics.drawString(font, progress.get(), textLeft, y + 1, Look.LCD_TEXT, false);
+                    y += line;
+                } else {
+                    y = needs(graphics, step.shown(), textLeft, y, right, lcdTop(), contentBottom());
+                }
                 List<FormattedCharSequence> how = font.split(task.how(step), right - textLeft);
                 for (FormattedCharSequence wrapped : how.subList(0, Math.min(HOW_LINES, how.size()))) {
                     graphics.drawString(font, wrapped, textLeft, y + 1, Look.LCD_DIM, false);
                     y += line;
                 }
+                if (step.build().flatMap(Build::named).isPresent()) {
+                    String build = step.build().get();
+                    y += GAP / 2;
+                    button(graphics, textLeft, y + 1, Component.translatable("messenger.backcountry.tasks.build"), Look.LCD_TEXT, false, mouseX, mouseY, () -> {
+                        GuidePage.open(build);
+                        show(Page.GUIDE);
+                    });
+                    y += line + GAP;
+                }
             }
         }
     }
 
-    private int needs(GuiGraphics graphics, Task task, Step step, GuideView guide, int x, int y) {
-        Optional<Component> progress = progress(task, guide);
-        if (progress.isPresent()) {
-            graphics.drawString(font, progress.get(), x, y + 1, Look.LCD_TEXT, false);
-            return y + line;
-        }
-        List<Step.Need> needs = step.shown();
+    int needs(GuiGraphics graphics, List<Need> needs, int x, int y, int right, int top, int bottom) {
         if (needs.isEmpty()) {
             return y;
         }
         List<ItemStack> carried = Hotbar.carried(minecraft.player);
         int cx = x;
-        for (Step.Need need : needs) {
+        for (Need need : needs) {
             ItemStack stack = need.thing().stack();
-            int have = carried.stream().filter(need.thing()::matches).mapToInt(ItemStack::getCount).sum();
+            int have = need.have(carried);
             String count = Math.min(have, need.count()) + "/" + need.count();
-            int width = ITEM + 2 + font.width(count);
-            if (cx > x && cx + width > x1()) {
+            int width = needWidth(count);
+            if (cx > x && cx + width > right) {
                 cx = x;
                 y += ITEM_ROW;
             }
             graphics.renderItem(stack, cx, y);
-            items.add(new Shown(cx, y, stack));
+            if (y >= top && y + ITEM <= bottom) {
+                items.add(new Shown(cx, y, stack));
+            }
             graphics.drawString(font, count, cx + ITEM + 2, y + 5, have >= need.count() ? Look.LCD_TEXT : Look.LCD_DIM, false);
             cx += width + NEED_GAP;
         }
         return y + ITEM_ROW;
+    }
+
+    int needsHeight(List<Need> needs, int x, int right) {
+        if (needs.isEmpty()) {
+            return 0;
+        }
+        int height = ITEM_ROW;
+        int cx = x;
+        for (Need need : needs) {
+            int width = needWidth(need.count() + "/" + need.count());
+            if (cx > x && cx + width > right) {
+                cx = x;
+                height += ITEM_ROW;
+            }
+            cx += width + NEED_GAP;
+        }
+        return height;
+    }
+
+    private int needWidth(String count) {
+        return ITEM + 2 + font.width(count);
     }
 
     static Optional<Component> progress(Task task, GuideView guide) {

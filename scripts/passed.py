@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RECORD = ROOT / "build/passed.json"
 CLIENT_ONLY = ("assets/", "io/github/roman16/backcountry/client/")
+TESTED_ASSETS = ("assets/backcountry/builds/", "assets/backcountry/lang/")
 INPUTS = (
     "balance.toml",
     "devbox.json",
@@ -30,7 +31,8 @@ def digest(jar):
     found = hashlib.sha256()
     with zipfile.ZipFile(jar) as archive:
         for entry in sorted(archive.infolist(), key=lambda entry: entry.filename):
-            if not entry.filename.startswith(CLIENT_ONLY) and not entry.is_dir():
+            tested = not entry.filename.startswith(CLIENT_ONLY) or entry.filename.startswith(TESTED_ASSETS)
+            if tested and not entry.is_dir():
                 found.update(f"{entry.filename}\0{entry.CRC}\0".encode())
     for top in INPUTS:
         path = ROOT / top

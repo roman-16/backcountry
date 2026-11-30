@@ -86,7 +86,7 @@ The case carries the device's name at the top left and a red SOS button at the t
 └─────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Tasks** (`systems.md` S11): on the left the chapters, each with its count ("2 of 5", "· team" beside the team's); the chapter of the chosen task is open with its tasks, the others folded to their heading, and a click on a heading opens it. On the right the chosen task: its name, its count, one line on why it matters, and its steps, each with a box filled once done; the first open step shows the items it needs with what the survivor holds of them ("2/2", met in the screen's text colour, unmet dim) and how to get them. Hovering an item names it with "Click for its recipe", and a click opens its recipe in JEI. A task carrying a season reads "From June" while out of it. The tracked task wears ◆ in the list and "◆ Tracked" beside its name; another task shows a Track button there. W and S or ↑ ↓ choose a task, Space or Enter tracks it.
+- **Tasks** (`systems.md` S11): on the left the chapters, each with its count ("2 of 5", "· team" beside the team's); the chapter of the chosen task is open with its tasks, the others folded to their heading, and a click on a heading opens it. On the right the chosen task: its name, its count, one line on why it matters, and its steps, each with a box filled once done; the first open step shows the items it needs with what the survivor holds of them ("2/2", met in the screen's text colour, unmet dim) and how to get them. Hovering an item names it with "Click for its recipe", and a click opens its recipe in JEI. A task carrying a season reads "From June" while out of it. The tracked task wears ◆ in the list and "◆ Tracked" beside its name; another task shows a Track button there. W and S or ↑ ↓ choose a task, Space or Enter tracks it. The first open step, when what it makes is one of the Guide's builds, carries Show the build under its line on how, and a click opens the Guide on that build, finished.
 - **Weather:** the air and how it feels on a gauge from -40 to +30 °C banded at freezing and at -15 °C, the rain or snow now or later today with its hours, the wind on a meter with the blizzard mark at 56 km/h, the cloud, today's high and low; then the next three days a line each: its sky (the icon of the rain or snow when it is likely, else of the cloud), the day and date, the chance ("Snow 80%"), the high and low and the wind.
 - **Year** (`systems.md` S4): twelve months with today's in the middle, lit, five before it and six after. Under "Usual here", a grid of numbers, a column a month: High °C and Low °C (blue at freezing, red at -15 °C), Daylight h and Wet days. Under it a row for each thing of the season, its name on the left and a bar across its months, bright where it happens and dim for its quiet side; hovering a month of a bar says what it means.
 
@@ -108,33 +108,33 @@ The case carries the device's name at the top left and a red SOS button at the t
 - **Food:** the day's kcal eaten and burned, the burn by cause in a dim line ("Rest 2,170 · Move 190 (5.1 km) · Load 40 · Work 620 · Cold 250 · Digest 320") and protein, carbs and fat; the stomach; the ration, the next meal and the team's food stores in days.
 - **Body:** the weight on a BMI gauge with extraction marked at 17, energy, water and the load carried, spirits on a meter (High, Even, Low) with a dim line of what moves them now ("a fire, sun, the same food again"), hours awake, the conditions each with what cures it, and the four skills, each with its name and five steps lit to its level.
 - **Notes** (`systems.md` S13): "Field notes" and the count ("27 of 60"); under it three columns, Animals, Fish and Plants, each with its own count and a line for each thing noted, its name and the date. W and S, ↑ ↓ or the mouse wheel scroll them. With nothing noted yet a line says how notes are made.
-- **Guide** (`systems.md` S4): on the left the topics, the chosen one lit, the list scrolling to keep it in sight on a small screen; on the right its title, the builds it teaches and its text, the build beside the text where the screen is wide and above it where it is narrow, the text scrolling with the wheel. A click or W and S or ↑ ↓ choose a topic. A build is drawn in the game's own blocks on the screen's glass, as vanilla draws them, and put together step by step: ◀ and ▶ under it go back and on, a line between them saying which build, which step and what to do ("Tall cache · 2 of 3: Stack 3 stripped logs as poles"), and dragging across it turns it. A topic opens on its first build finished; ▶ past its last step goes on to the topic's next build. Caches and scent shows the tall cache; Fire and firewood the woodpile and the Drying Rack over a fire; Shelter and rooms the cabin with its smoke hole, the Stone Fireplace with its chimney, the root cellar dug into a hill and the snow shelter. ← and → stay the pages'.
+- **Guide** (`systems.md` S4): on the left the topics; the chosen topic opens its builds beneath it, indented, as the Tasks page opens a chapter's tasks, and the list scrolls to keep the chosen line in sight on a small screen. A click or W and S or ↑ ↓ choose a topic or a build. A topic shows its title and its text across the pane, the text scrolling with the wheel. A build shows its name and its step count ("3 of 4"), the build drawn big in the game's own blocks on the screen's glass, as vanilla draws them, and its steps listed beside it, or under it where the screen is narrow, the steps scrolling with the wheel. The chosen step is lit, with the blocks it places and what the survivor holds of them ("12/25", as on Tasks, hovering naming an item and a click opening its recipe in JEI) and a dim line on why. A build opens finished, so the survivor first sees how it should look. Under it ◀, a dot for each step and ▶ step back and on, Space or Enter steps on and Shift with them back, and a click on a step or a dot goes to it. A step's new blocks drop into place over a quarter second and keep a thin outline in the screen's text colour until the next step. Dragging across the build turns it sideways and tilts it up and down, from nearly level to straight down; the wheel over it zooms up to 4 times; a double-click puts it back as it opened; hovering it says "Drag to turn, scroll to zoom". A build with a room has Inside, also I: it cuts away all that stands above the room and between the eye and it, the near walls or the hill, and turning the build opens another side; the steps about the inside open with it on. The survivor's own figure, in their skin and what they wear, stands in the builds where size matters: the cabin, the Stone Fireplace, the root cellar, the snow shelter and the roof for the night. ← and → stay the pages'.
+  - **The builds**, each following the rule the game checks: Caches and scent, the tall cache and a Mouse Trap by a ground cache; Water, the Camp Pot over a fire and the Birch Tap; Fire and firewood, the woodpile and the Drying Rack over a fire; Cold, the roof for the night; Food and cooking, the Cooking Pot; Hunting and tracking, the Small Snare on a hare run and the Large Snare by water; Fishing, the Tip-Up on the ice, the Gill Net and the Fish Wheel; Shelter and rooms, the cabin with its smoke hole, the Stone Fireplace with its chimney, the root cellar dug into a hill and the snow shelter, 2 by 2 and 2 high inside; Finding the way, the cairn and the blaze. Rations, Wolves and bears, Health, Fat, Spirits, Ice, The coast and Rock and iron have none.
+  - **Edge cases:** what the survivor holds is counted afresh as they look; choosing a build, again or another, opens it finished at its own view; a resized window keeps the build, its step and its view; Space on the last step and Shift with it on the first do nothing; a build with no room has no Inside; a build whose data fails to load is left out of the list, and the log names it.
 
 ```text
-┌ Guide ──────────────────────────────────────────────┐
-│ Rations   │ Caches and scent                         │
-│ ▸ Caches  │ ┌──────────────────────────────────────┐ │
-│ Wildlife  │ │      [the cache on 3 stripped logs]   │ │
-│ Water     │ └──────────────────────────────────────┘ │
-│ Fire      │ ◀  Tall cache · 3 of 3: Set the cache  ▶ │
-│ ...       │    on top, with no ladder beside it      │
-│           │ A cache holding 1,024 kcal of meat or    │
-│           │ fish smells: bears, wolves and ...       │
-└─────────────────────────────────────────────────────┘
+┌ Guide ─────────────────────────────────────────────────────────────────────────────┐
+│ Rations               │ Cabin                                               3 of 3 │
+│ Caches and scent      │ ┌─────────────────────────────┐ 1 A floor and a campfire   │
+│ Shelter and rooms     │ │                             │ 2 Walls on every side and  │
+│   Cabin               │ │  [the cabin, the roof just  │   a door, with no gaps     │
+│   Stone Fireplace     │ │   placed outlined in green] │ 3 A roof with one block    │
+│   Root cellar         │ │                             │   open above the fire      │
+│   Snow shelter        │ │                             │   [Spruce Planks] 12/24    │
+│ Ice                   │ └─────────────────────────────┘   The smoke leaves         │
+│ Finding the way       │ [◀] ■ ■ ■ [▶]        [Inside]     through it.              │
+└────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ```text
-│  Rations              │ Caches and scent                       │
-│ ▸Caches and scent     │ A cache holding 1,024 kcal of meat or  │
-│  Wolves and bears     │ fish smells: bears, wolves and         │
-│  Water                │ wolverines come twice as often within  │
-│  Fire and firewood    │ 64 blocks. A bear eats from a ground   │
-│  Cold                 │ cache and a wolverine eats and fouls a │
-│  Health               │ stack, unless you are within 16 blocks.│
-│  Food and cooking     │ Set the cache on 3 stripped logs and   │
-│  Fat                  │ bears, wolverines and mice can't reach │
-│  Spirits              │ it; a ladder beside the poles lets     │
-│  Hunting and tracking │ them up.                               │
+│ Rations                 │ Caches and scent                                        │
+│ Caches and scent        │ A cache holding 1,024 kcal of meat or fish smells:      │
+│   Tall cache            │ bears, wolves and wolverines come twice as often within │
+│   Mouse Trap by a cache │ 64 blocks. A bear eats from a ground cache and a        │
+│ Wolves and bears        │ wolverine eats and fouls a stack, unless you are within │
+│ Water                   │ 16 blocks. Set the cache on 3 stripped logs stacked as  │
+│ Fire and firewood       │ poles and bears, wolverines and mice can't reach it; a  │
+│ Cold                    │ ladder beside the poles lets them up.                   │
 ```
 
 ```text
@@ -219,7 +219,7 @@ Every block that works over time opens its screen with an empty hand, the campfi
 └────────────────────────────────────────────────┘
 ```
 
-The shown ration is the pressed button; the scent line is red and shows only with 1,024 kcal of meat or fish. On 3 stripped poles the reach line reads "Out of raiders' reach", or "A ladder lets climbers in" while a ladder stands beside them. Each line under the days fits on one line of the panel, and hovering it says what it means and what to do: the body reserve "What your body can burn before you're extracted", the spoiling "Cold keeps food. A root cellar, a room dug into the ground, stays near 4 °C: Messenger › Guide › Shelter and rooms", the ground "Stack 3 stripped logs and set the cache on top: Messenger › Guide › Caches and scent", the ladder "Take the ladder away from the poles", the tall cache "Bears, wolverines and mice can't climb the poles", the scent "Keep it away from where you sleep". The Drying Rack shows its pieces hanging on the frame in the world too. In its screen a bar under each piece fills as it dries, as a tool's wear bar does, red for a piece that spoils before it dries; hovering a piece reads its line ("Lake Trout · 62% dry · 0.8 days left", "Grayling · 10% dry · spoils before it dries: hang it over a fire"). Under the pieces a line says whether smoke keeps them ("Over a fire: smoke keeps it while it dries", "No fire below: it can spoil while it dries"), the rain's line shows while it rains on the rack, and a red line counts the pieces that spoil first ("1 piece spoils before it dries").
+The shown ration is the pressed button; the scent line is red and shows only with 1,024 kcal of meat or fish. On 3 stripped poles the reach line reads "Out of raiders' reach", or "A ladder lets climbers in" while a ladder stands beside them. Each line under the days fits on one line of the panel, and hovering it says what it means and what to do: the body reserve "What your body can burn before you're extracted", the spoiling "Cold keeps food. A root cellar, a room dug into the ground, stays near 4 °C: Messenger › Guide › Root cellar", the ground "Stack 3 stripped logs and set the cache on top: Messenger › Guide › Tall cache", the ladder "Take the ladder away from the poles", the tall cache "Bears, wolverines and mice can't climb the poles", the scent "Keep it away from where you sleep". The Drying Rack shows its pieces hanging on the frame in the world too. In its screen a bar under each piece fills as it dries, as a tool's wear bar does, red for a piece that spoils before it dries; hovering a piece reads its line ("Lake Trout · 62% dry · 0.8 days left", "Grayling · 10% dry · spoils before it dries: hang it over a fire"). Under the pieces a line says whether smoke keeps them ("Over a fire: smoke keeps it while it dries", "No fire below: it can spoil while it dries"), the rain's line shows while it rains on the rack, and a red line counts the pieces that spoil first ("1 piece spoils before it dries").
 
 ```text
 ┌ Cooking Pot ─────────────────────────┐   ┌ Drying Rack ──────────────────────────┐

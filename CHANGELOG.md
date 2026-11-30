@@ -6,6 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-11-30
+
+### Highlights
+
+- **Builds that teach** - the Messenger's Guide lists each topic's builds beneath it, 19 in all from the Camp Pot over a fire to the Fish Wheel, each on its own page beside its steps and the blocks they need.
+- **A closer look** - a step's new blocks drop in outlined, a build tilts and zooms as it turns, and Inside opens a cabin, a cellar or a snow shelter with your survivor standing in it.
+
+### Added
+
+- The Messenger's Guide shows 12 more builds: the Mouse Trap by a cache, the Camp Pot over a fire, the Birch Tap, a roof for the night, the Cooking Pot, the Small Snare on a hare run, the Large Snare by water, the Tip-Up on the ice, the Gill Net, the Fish Wheel, the cairn and the blaze.
+- Task steps that make one of the Guide's builds have a Show the build button.
+
+### Changed
+
+- The Guide lists each topic's builds beneath it. A build fills the page beside its steps, with each step's blocks and what you hold of them, and opens finished.
+- A step's new blocks drop into place outlined in green.
+- You can tilt and zoom a build as well as turn it, Space and Enter step through it, and Inside opens the cabin, the fireplace, the root cellar and the snow shelter to show your survivor in them.
+- The snow shelter is 2 by 2 inside, as small as it has to be to keep warm, the root cellar is dug into a hillside, and the Stone Fireplace stands in a cabin with its chimney through the roof.
+- The Food Cache's lines point to the Guide's Tall cache and Root cellar.
+- The Guide, the smoky-room help and the cabin task say a Stone Chimney vents a campfire too.
+
+### Fixed
+
+- A Camp Pot on a lit Stone Fireplace boils, and a Cooking Pot on one shows as lit and keeps its foods.
+- The tall cache task ticks only once no ladder stands beside the poles.
+
 ## [3.5.0] - 2026-11-30
 
 ### Highlights

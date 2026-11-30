@@ -1,14 +1,27 @@
 package io.github.roman16.backcountry;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.food.CacheBlock;
+import io.github.roman16.backcountry.food.CacheEntity;
 import io.github.roman16.backcountry.food.Fish;
 import io.github.roman16.backcountry.gear.Water;
+import io.github.roman16.backcountry.guide.Build;
 import io.github.roman16.backcountry.guide.Deed;
 import io.github.roman16.backcountry.guide.Guide;
 import io.github.roman16.backcountry.guide.GuideView;
+import io.github.roman16.backcountry.guide.Need;
+import io.github.roman16.backcountry.guide.Step;
 import io.github.roman16.backcountry.guide.Task;
+import io.github.roman16.backcountry.guide.Topic;
+import io.github.roman16.backcountry.survivor.Team;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +38,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -133,6 +147,62 @@ public final class GuideTests {
         check(helper, guide.reached(Task.DRY_FIREWOOD), "16 pieces of dry firewood on a woodpile did not reach the goal");
         check(helper, guide.reached(Task.HIDE_CLOTHING), "a hide hat, coat and snowshoes made did not reach the goal");
         check(helper, view(helper, player).done(Task.HIDE_CLOTHING), "the team's clothing goal does not show done");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aLadderLeavesTheTallCacheUndone(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        int poles = Balance.get().raids().tallPoles();
+        for (int y = 0; y < poles; y++) {
+            helper.setBlock(new BlockPos(3, y, 3), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
+        }
+        BlockPos top = new BlockPos(3, poles, 3);
+        helper.setBlock(top, Things.FOOD_CACHE.get().defaultBlockState());
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(top)) instanceof CacheEntity placed)) {
+            throw new IllegalStateException("the food cache has no block entity");
+        }
+        placed.report();
+        helper.setBlock(new BlockPos(4, 1, 3), Blocks.LADDER.defaultBlockState());
+        Step cache = Task.TALL_CACHE.steps().getLast();
+        Guide.sense(player);
+        boolean laddered = view(helper, player).done(Task.TALL_CACHE, cache);
+        helper.setBlock(new BlockPos(4, 1, 3), Blocks.AIR.defaultBlockState());
+        Guide.sense(player);
+        boolean tall = view(helper, player).done(Task.TALL_CACHE, cache);
+        Team.get(helper.getLevel().getServer()).emptied(helper.absolutePos(top));
+        check(helper, !laddered, "a cache with a ladder beside its poles ticked the tall cache");
+        check(helper, tall, "a cache on 3 stripped poles left the tall cache unticked");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void everyBuildLoadsWithItsWords(GameTestHelper helper) throws IOException, CommandSyntaxException {
+        JsonObject words;
+        try (InputStream stream = GuideTests.class.getResourceAsStream("/assets/backcountry/lang/en_us.json")) {
+            if (stream == null) {
+                throw new IOException("the English words are missing");
+            }
+            words = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+        for (Topic topic : Topic.values()) {
+            for (String name : topic.builds()) {
+                Build build = Build.read(name);
+                check(helper, words.has(Build.key(name)), "the build " + name + " has no name");
+                for (int index = 0; index < build.steps().size(); index++) {
+                    check(helper, words.has(Build.key(name) + "." + (index + 1)), "step " + (index + 1) + " of the build " + name + " has no words");
+                    for (Need need : build.steps().get(index).needs()) {
+                        check(helper, !need.thing().stack().isEmpty(), "step " + (index + 1) + " of the build " + name + " needs an item no tag holds");
+                    }
+                }
+                check(helper, build.inside().isPresent() || build.steps().stream().noneMatch(Build.Step::inside), "the build " + name + " opens inside with no room");
+            }
+        }
+        for (Task task : Task.values()) {
+            for (Step step : task.steps()) {
+                step.build().ifPresent(name -> check(helper, Topic.of(name).isPresent(), "the task step " + task + " " + step.id() + " shows the build " + name + ", which no topic holds"));
+            }
+        }
         helper.succeed();
     }
 

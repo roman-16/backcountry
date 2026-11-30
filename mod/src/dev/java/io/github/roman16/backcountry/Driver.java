@@ -16,6 +16,7 @@ import io.github.roman16.backcountry.client.Graphics;
 import io.github.roman16.backcountry.client.KitScreen;
 import io.github.roman16.backcountry.guide.GuideView;
 import io.github.roman16.backcountry.mixin.dev.GuiAccessor;
+import io.github.roman16.backcountry.mixin.dev.MouseHandlerAccessor;
 import io.github.roman16.backcountry.survivor.Kit;
 import io.github.roman16.backcountry.weather.Outlook;
 import io.github.roman16.backcountry.weather.WeatherView;
@@ -78,6 +79,7 @@ public final class Driver {
     private static final Map<String, Integer> KEYS = Map.of("enter", GLFW.GLFW_KEY_ENTER, "escape", GLFW.GLFW_KEY_ESCAPE, "left", GLFW.GLFW_KEY_LEFT, "right",
             GLFW.GLFW_KEY_RIGHT, "space", GLFW.GLFW_KEY_SPACE, "tab", GLFW.GLFW_KEY_TAB);
     private static final double ARRIVED_BLOCKS = 1.5;
+    private static final int DRAG_MOVES = 8;
     private static final float FULL_TURN = 360;
     private static final int TICKS_A_SECOND = 20;
     private static final int PANORAMA_FOV = 90;
@@ -262,6 +264,9 @@ public final class Driver {
             case "shot" -> shot(minecraft, argument.isEmpty() ? "shot" : argument);
             case "press" -> press(minecraft, argument);
             case "click" -> click(minecraft, argument.split(" "));
+            case "drag" -> drag(minecraft, argument.split(" "));
+            case "scroll" -> scroll(minecraft, argument.split(" "));
+            case "point" -> point(minecraft, argument.split(" "));
             case "key" -> key(minecraft, argument);
             case "hold" -> hold(minecraft, argument.split(" "));
             case "walk" -> walk(minecraft, argument.split(" "));
@@ -462,6 +467,42 @@ public final class Driver {
         var screen = minecraft.screen;
         screen.mouseClicked(x, y, button);
         screen.mouseReleased(x, y, button);
+    }
+
+    private static void drag(Minecraft minecraft, String[] words) {
+        double fromX = Double.parseDouble(words[0]);
+        double fromY = Double.parseDouble(words[1]);
+        double toX = Double.parseDouble(words[2]);
+        double toY = Double.parseDouble(words[3]);
+        if (minecraft.screen == null) {
+            throw new IllegalStateException("no screen is open");
+        }
+        var screen = minecraft.screen;
+        screen.mouseClicked(fromX, fromY, GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        double x = fromX;
+        double y = fromY;
+        for (int move = 1; move <= DRAG_MOVES; move++) {
+            double nextX = fromX + (toX - fromX) * move / DRAG_MOVES;
+            double nextY = fromY + (toY - fromY) * move / DRAG_MOVES;
+            screen.mouseDragged(nextX, nextY, GLFW.GLFW_MOUSE_BUTTON_LEFT, nextX - x, nextY - y);
+            x = nextX;
+            y = nextY;
+        }
+        screen.mouseReleased(toX, toY, GLFW.GLFW_MOUSE_BUTTON_LEFT);
+    }
+
+    private static void point(Minecraft minecraft, String[] words) {
+        double scale = minecraft.getWindow().getGuiScale();
+        MouseHandlerAccessor mouse = (MouseHandlerAccessor) minecraft.mouseHandler;
+        mouse.backcountry$setX(Double.parseDouble(words[0]) * scale);
+        mouse.backcountry$setY(Double.parseDouble(words[1]) * scale);
+    }
+
+    private static void scroll(Minecraft minecraft, String[] words) {
+        if (minecraft.screen == null) {
+            throw new IllegalStateException("no screen is open");
+        }
+        minecraft.screen.mouseScrolled(Double.parseDouble(words[0]), Double.parseDouble(words[1]), 0, Double.parseDouble(words[2]));
     }
 
     private static void key(Minecraft minecraft, String name) {

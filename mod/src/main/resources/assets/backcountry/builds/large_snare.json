@@ -1,0 +1,62 @@
+{
+  "steps": [
+    {
+      "place": [
+        {
+          "block": "minecraft:dirt",
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            4,
+            0,
+            4
+          ],
+          "ground": true
+        },
+        {
+          "block": "minecraft:water",
+          "from": [
+            0,
+            1,
+            0
+          ],
+          "to": [
+            1,
+            1,
+            4
+          ],
+          "ground": true
+        },
+        {
+          "block": "minecraft:grass_block",
+          "from": [
+            2,
+            1,
+            0
+          ],
+          "to": [
+            4,
+            1,
+            4
+          ],
+          "ground": true
+        }
+      ]
+    },
+    {
+      "place": [
+        {
+          "block": "backcountry:large_snare",
+          "from": [
+            3,
+            2,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

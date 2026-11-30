@@ -318,7 +318,7 @@ public final class Guide extends SavedData {
 
     private static boolean tallCache(ServerPlayer player) {
         for (BlockPos pos : Team.get(player.server).caches()) {
-            if (player.serverLevel().isLoaded(pos) && player.serverLevel().getBlockEntity(pos) instanceof CacheEntity cache && cache.reach() != CacheEntity.Reach.GROUND) {
+            if (player.serverLevel().isLoaded(pos) && player.serverLevel().getBlockEntity(pos) instanceof CacheEntity cache && cache.reach() == CacheEntity.Reach.TALL) {
                 return true;
             }
         }

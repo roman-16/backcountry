@@ -1,0 +1,42 @@
+{
+  "steps": [
+    {
+      "place": [
+        {
+          "block": "minecraft:grass_block",
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            2,
+            0,
+            2
+          ],
+          "ground": true
+        },
+        {
+          "block": "backcountry:campfire[lit=true,facing=south]",
+          "from": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "place": [
+        {
+          "block": "backcountry:cooking_pot",
+          "from": [
+            1,
+            2,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

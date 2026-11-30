@@ -2,7 +2,8 @@
   "client": [
     "CascadesCounterMixin",
     "FogRendererMixin",
-    "GuiAccessor"
+    "GuiAccessor",
+    "MouseHandlerAccessor"
   ],
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",

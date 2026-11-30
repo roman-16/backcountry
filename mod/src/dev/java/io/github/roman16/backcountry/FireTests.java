@@ -358,6 +358,31 @@ public final class FireTests {
     }
 
     @GameTest(template = "empty")
+    public static void aStoneFireplaceBoilsTheCampPot(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 1, 2);
+        helper.setBlock(pos, Things.STONE_FIREPLACE.get().defaultBlockState());
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof CampfireBlockEntity fireplace)) {
+            throw new IllegalStateException("the stone fireplace has no block entity");
+        }
+        Fire fire = Fire.of(fireplace);
+        for (int slot = 0; slot < Fire.QUEUE; slot++) {
+            fire.queue.set(slot, softwood(1));
+        }
+        fire.light();
+        fire.advance(Balance.get().fire().kindlingHours() + MOMENT, false);
+        Fire.show(helper.getLevel(), helper.absolutePos(pos), helper.getLevel().getBlockState(helper.absolutePos(pos)), fire);
+        BlockPos above = helper.absolutePos(pos.above());
+        helper.setBlock(pos.above(), Things.CAMP_POT_BLOCK.get().defaultBlockState());
+        if (!(helper.getLevel().getBlockEntity(above) instanceof CampPotEntity pot)) {
+            throw new IllegalStateException("the camp pot has no block entity");
+        }
+        pot.hold(Water.drawn(Water.Source.LAKE, 1));
+        CampPotEntity.tick(helper.getLevel(), above, helper.getLevel().getBlockState(above), pot);
+        check(helper, pot.started(), "a camp pot over a lit stone fireplace did not start to boil");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void aHotFireBoilsSooner(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 1, 2);
         CampfireBlockEntity campfire = burning(helper, pos);

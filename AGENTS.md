@@ -65,6 +65,8 @@ Each π session drives games of its own in `build/clients/<n>/` and `build/devse
 | `shot <name>` | A screenshot of the next drawn frame into the game folder's `screenshots/` |
 | `press <text>` | Clicks the active button whose label holds the text |
 | `click <x> <y> [right]` | Clicks on the open screen at GUI coordinates |
+| `drag <x1> <y1> <x2> <y2>`, `scroll <x> <y> <notches>` | Drags with the left button or turns the wheel on the open screen at GUI coordinates |
+| `point <x> <y>` | Moves the pointer to GUI coordinates, so a shot shows what hovering there shows, or keeps a hover off it |
 | `key <name>` | `inventory`, `perspective` (F5) or `escape` (the pause menu) in the world; `left`, `right`, `enter`, `escape`, `tab` or a letter on a screen |
 | `hold <key> <ticks>` | Holds `forward`, `back`, `left`, `right`, `jump`, `sneak`, `sprint`, `use`, `attack` or `binoculars`; `on` instead of the ticks keeps it down through the steps after it until `off` |
 | `use`, `slot <n>`, `face <yaw> <pitch>`, `close` | A right-click, a hotbar slot, a facing, back to the world |

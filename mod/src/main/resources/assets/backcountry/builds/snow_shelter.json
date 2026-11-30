@@ -1,0 +1,143 @@
+{
+  "inside": {
+    "from": [
+      2,
+      1,
+      2
+    ],
+    "to": [
+      3,
+      2,
+      3
+    ]
+  },
+  "steps": [
+    {
+      "place": [
+        {
+          "block": "minecraft:snow_block",
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            5,
+            0,
+            5
+          ],
+          "ground": true
+        },
+        {
+          "block": "minecraft:snow_block",
+          "from": [
+            1,
+            1,
+            1
+          ],
+          "to": [
+            4,
+            2,
+            1
+          ]
+        },
+        {
+          "block": "minecraft:snow_block",
+          "from": [
+            1,
+            1,
+            4
+          ],
+          "to": [
+            4,
+            2,
+            4
+          ]
+        },
+        {
+          "block": "minecraft:snow_block",
+          "from": [
+            1,
+            1,
+            2
+          ],
+          "to": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "block": "minecraft:snow_block",
+          "from": [
+            4,
+            1,
+            2
+          ],
+          "to": [
+            4,
+            2,
+            3
+          ]
+        },
+        {
+          "block": "minecraft:air",
+          "from": [
+            2,
+            1,
+            1
+          ],
+          "to": [
+            2,
+            2,
+            1
+          ]
+        }
+      ],
+      "survivor": {
+        "at": [
+          2,
+          1,
+          2
+        ],
+        "facing": 180
+      }
+    },
+    {
+      "place": [
+        {
+          "block": "minecraft:snow_block",
+          "from": [
+            1,
+            3,
+            1
+          ],
+          "to": [
+            4,
+            3,
+            4
+          ]
+        }
+      ],
+      "inside": true
+    },
+    {
+      "place": [
+        {
+          "block": "minecraft:snow_block",
+          "from": [
+            2,
+            1,
+            1
+          ],
+          "to": [
+            2,
+            2,
+            1
+          ]
+        }
+      ],
+      "inside": true
+    }
+  ]
+}

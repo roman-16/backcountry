@@ -3,6 +3,7 @@ package io.github.roman16.backcountry.client;
 import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.gear.Hotbar;
 import io.github.roman16.backcountry.guide.GuideView;
+import io.github.roman16.backcountry.guide.Need;
 import io.github.roman16.backcountry.guide.Step;
 import io.github.roman16.backcountry.guide.Task;
 import java.util.List;
@@ -60,7 +61,7 @@ final class TaskTracker {
                 task.steps().size()));
         List<FormattedCharSequence> stepLines = font.split(Component.literal("▸ ").append(task.step(step)), MOST_WIDTH - INDENT);
         Optional<Component> progress = MessengerScreen.progress(task, guide);
-        List<Step.Need> needs = progress.isPresent() ? List.of() : step.shown();
+        List<Need> needs = progress.isPresent() ? List.of() : step.shown();
         List<ItemStack> carried = Hotbar.carried(minecraft.player);
         int needsWidth = needs.stream().mapToInt(need -> ITEM + 2 + font.width(count(need, carried)) + NEED_GAP).sum() - NEED_GAP;
         int width = Math.min(MOST_WIDTH, Math.max(font.width(heading), Math.max(stepLines.stream().mapToInt(font::width).max().orElse(0),
@@ -81,20 +82,15 @@ final class TaskTracker {
             return;
         }
         int x = EDGE + INDENT;
-        for (Step.Need need : needs) {
+        for (Need need : needs) {
             graphics.renderItem(need.thing().stack(), x, y);
             String count = count(need, carried);
-            int have = have(need, carried);
-            graphics.drawString(font, count, x + ITEM + 2, y + 4, have >= need.count() ? Look.GOOD : Look.TEXT_QUIET);
+            graphics.drawString(font, count, x + ITEM + 2, y + 4, need.have(carried) >= need.count() ? Look.GOOD : Look.TEXT_QUIET);
             x += ITEM + 2 + font.width(count) + NEED_GAP;
         }
     }
 
-    private static int have(Step.Need need, List<ItemStack> carried) {
-        return carried.stream().filter(need.thing()::matches).mapToInt(ItemStack::getCount).sum();
-    }
-
-    private static String count(Step.Need need, List<ItemStack> carried) {
-        return Math.min(have(need, carried), need.count()) + "/" + need.count();
+    private static String count(Need need, List<ItemStack> carried) {
+        return Math.min(need.have(carried), need.count()) + "/" + need.count();
     }
 }
