@@ -13,7 +13,6 @@ import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.body.Skill;
 import io.github.roman16.backcountry.food.Rations;
-import io.github.roman16.backcountry.gear.Hotbar;
 import io.github.roman16.backcountry.gear.Water;
 import io.github.roman16.backcountry.gear.WaterVesselItem;
 import net.minecraft.core.BlockPos;
@@ -22,8 +21,10 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -54,6 +55,7 @@ public final class BodyTests {
     private static final long TICKS_AN_HOUR = 1000;
     private static final int RATION_BREAD = 16;
     private static final int BITES = 64;
+    private static final int CHEST_SLOTS = 27;
 
     private BodyTests() {}
 
@@ -177,16 +179,43 @@ public final class BodyTests {
         ServerPlayer player = BackcountryTests.survivor(helper);
         Inventory inventory = player.getInventory();
         double capacity = Balance.get().load().capacityKg();
-        int logs = 0;
-        while (logs <= Hotbar.ROW * Items.SPRUCE_LOG.getDefaultMaxStackSize() && inventory.add(new ItemStack(Items.SPRUCE_LOG))) {
-            logs++;
-        }
+        int logs = fill(inventory, new ItemStack(Items.SPRUCE_LOG));
         int fits = (int) Math.floor(capacity / Load.kg(new ItemStack(Items.SPRUCE_LOG)));
         check(helper, logs == fits && Load.kg(player) <= capacity, "a " + capacity + " kg pack took " + logs + " logs, " + Load.kg(player) + " kg");
         ItemStack two = new ItemStack(Items.SPRUCE_LOG, 2);
         inventory.removeItem(0, 1);
         check(helper, inventory.add(two) && two.getCount() == 1, "a pack with room for one log took " + (2 - two.getCount()) + " of two");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aShiftClickTakesWhatFits(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        Inventory inventory = player.getInventory();
+        double capacity = Balance.get().load().capacityKg();
+        fill(inventory, new ItemStack(Items.SPRUCE_LOG));
+        inventory.removeItem(0, 1);
+        fill(inventory, new ItemStack(Things.SOFTWOOD.get()));
+        check(helper, inventory.getFreeSlot() >= 0 && Load.kg(player) > capacity - Load.kg(new ItemStack(Items.SPRUCE_LOG)),
+                "the pack has no empty slot or room for a log at " + Load.kg(player) + " kg");
+        SimpleContainer chest = new SimpleContainer(CHEST_SLOTS);
+        chest.setItem(0, new ItemStack(Items.SPRUCE_LOG, 2));
+        ChestMenu menu = ChestMenu.threeRows(0, inventory, chest);
+        check(helper, menu.quickMoveStack(player, 0).isEmpty() && chest.getItem(0).getCount() == 2,
+                "a full pack with a part stack of logs took " + (2 - chest.getItem(0).getCount()) + " logs from a chest, " + Load.kg(player) + " kg");
+        inventory.clearOrCountMatchingItems(stack -> stack.is(Things.SOFTWOOD.get()), -1, player.inventoryMenu.getCraftSlots());
+        boolean tookOne = !menu.quickMoveStack(player, 0).isEmpty() && chest.getItem(0).getCount() == 1;
+        check(helper, tookOne && menu.quickMoveStack(player, 0).isEmpty() && chest.getItem(0).getCount() == 1 && Load.kg(player) <= capacity,
+                "a pack with room for one log left " + chest.getItem(0).getCount() + " of two in a chest at " + Load.kg(player) + " kg");
+        helper.succeed();
+    }
+
+    private static int fill(Inventory inventory, ItemStack one) {
+        int added = 0;
+        while (added < inventory.getContainerSize() * one.getMaxStackSize() && inventory.add(one.copy())) {
+            added++;
+        }
+        return added;
     }
 
     @GameTest(template = "empty")

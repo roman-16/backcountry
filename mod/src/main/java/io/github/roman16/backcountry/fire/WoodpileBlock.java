@@ -1,5 +1,6 @@
 package io.github.roman16.backcountry.fire;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.MapCodec;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
@@ -35,19 +36,38 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class WoodpileBlock extends BaseEntityBlock {
     public static final MapCodec<WoodpileBlock> CODEC = simpleCodec(WoodpileBlock::new);
-    public static final int ROW = 4;
     public static final IntegerProperty PIECES = IntegerProperty.create("pieces", 1, Balance.get().firewood().pilePieces());
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-    private static final int LAYER = 4;
+    private static final int BLOCK = 16;
     private static final int BURN_ODDS = 5;
+    private static final int PIECE = 4;
+    private static final int ROW = 4;
+    private final ImmutableMap<BlockState, VoxelShape> shapes;
 
     public WoodpileBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(PIECES, 1).setValue(AXIS, Direction.Axis.X));
+        shapes = getShapeForEachState(WoodpileBlock::stacked);
+    }
+
+    private static VoxelShape stacked(BlockState state) {
+        int pieces = state.getValue(PIECES);
+        int layers = pieces / ROW;
+        int top = layers * PIECE;
+        VoxelShape full = Block.box(0, 0, 0, BLOCK, top, BLOCK);
+        int laid = pieces % ROW * PIECE;
+        if (laid == 0) {
+            return full;
+        }
+        VoxelShape row = state.getValue(AXIS) == Direction.Axis.X
+                ? Block.box(0, top, 0, BLOCK, top + PIECE, laid)
+                : Block.box(BLOCK - laid, top, 0, BLOCK, top + PIECE, BLOCK);
+        return Shapes.or(full, row);
     }
 
     @Override
@@ -72,8 +92,7 @@ public final class WoodpileBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        int layers = (state.getValue(PIECES) + ROW - 1) / ROW;
-        return Block.box(0, 0, 0, 16, layers * LAYER, 16);
+        return shapes.get(state);
     }
 
     public static boolean full(BlockState state) {

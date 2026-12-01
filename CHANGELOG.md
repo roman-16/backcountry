@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.8.1] - 2026-12-01
+
+### Fixed
+
+- Shift-clicking into a full pack moves what fits and says "Pack full · 32 kg" instead of freezing the game.
+- Shift-clicking onto a stack already carried stops at 32 kg.
+- A woodpile with a row only partly laid leaves no hole in the floor or the wall beside it, and its outline follows its pieces.
+
 ## [3.8.0] - 2026-12-01
 
 ### Highlights

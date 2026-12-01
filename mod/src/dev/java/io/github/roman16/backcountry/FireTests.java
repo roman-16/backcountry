@@ -31,6 +31,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
@@ -38,6 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -45,6 +47,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class FireTests {
     private static final double CLOSE = 1e-6;
+    private static final double PIECE_VOLUME = 1.0 / 16;
+    private static final int PIECES_A_ROW = 4;
     private static final double MOMENT = 0.01;
     private static final int COOK_TICKS = 600;
     private static final int NIGHT_TICKS = 8000;
@@ -398,6 +402,20 @@ public final class FireTests {
         Fire.of(campfire).setting = Fire.Setting.LOW;
         int low = pot.ticksLeft(CampPotEntity.heat(helper.getLevel(), above));
         check(helper, hot * 2 == steady && low == steady * 2, "boiling took " + low + ", " + steady + " and " + hot + " ticks on Low, Steady and Hot");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aWoodpileIsShapedByItsPieces(GameTestHelper helper) {
+        int full = Balance.get().firewood().pilePieces();
+        for (BlockState state : Things.WOODPILE.get().getStateDefinition().getPossibleStates()) {
+            int pieces = state.getValue(WoodpileBlock.PIECES);
+            VoxelShape shape = state.getShape(helper.getLevel(), BlockPos.ZERO);
+            double volume = shape.toAabbs().stream().mapToDouble(box -> box.getXsize() * box.getYsize() * box.getZsize()).sum();
+            check(helper, Math.abs(volume - pieces * PIECE_VOLUME) < CLOSE, "a woodpile of " + pieces + " along " + state.getValue(WoodpileBlock.AXIS) + " fills " + volume + " of a block");
+            check(helper, Block.isFaceFull(shape, Direction.DOWN) == (pieces >= PIECES_A_ROW) && Block.isFaceFull(shape, Direction.UP) == (pieces == full),
+                    "a woodpile of " + pieces + " along " + state.getValue(WoodpileBlock.AXIS) + " covers its floor or its top wrongly");
+        }
         helper.succeed();
     }
 

@@ -1,12 +1,17 @@
 package io.github.roman16.backcountry.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import io.github.roman16.backcountry.body.Capacity;
 import io.github.roman16.backcountry.gear.Hotbar;
+import java.util.Optional;
 import net.minecraft.core.NonNullList;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -32,5 +37,25 @@ abstract class AbstractContainerMenuMixin {
             Capacity.refuse(player);
             info.cancel();
         }
+    }
+
+    @WrapMethod(method = "moveItemStackTo")
+    private boolean backcountry$movesWhatFits(ItemStack stack, int start, int end, boolean reverse, Operation<Boolean> original) {
+        Optional<Player> carrier = slots.subList(start, end).stream()
+                .filter(slot -> slot.container instanceof Inventory)
+                .map(slot -> ((Inventory) slot.container).player)
+                .findFirst();
+        int fits = carrier.map(player -> Capacity.fits(player, stack)).orElse(stack.getCount());
+        if (fits >= stack.getCount()) {
+            return original.call(stack, start, end, reverse);
+        }
+        Capacity.refuse(carrier.get());
+        if (fits == 0) {
+            return false;
+        }
+        ItemStack part = stack.split(fits);
+        boolean moved = original.call(part, start, end, reverse);
+        stack.grow(part.getCount());
+        return moved;
     }
 }
