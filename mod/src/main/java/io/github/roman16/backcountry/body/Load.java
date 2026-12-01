@@ -4,6 +4,7 @@ import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.fire.FirewoodItem;
 import io.github.roman16.backcountry.gear.ItemRules;
+import io.github.roman16.backcountry.gear.Unfinished;
 import io.github.roman16.backcountry.gear.Water;
 import io.github.roman16.backcountry.gear.Worn;
 import java.util.Optional;
@@ -37,6 +38,10 @@ public final class Load {
     public static double kg(ItemStack stack) {
         if (stack.isEmpty()) {
             return 0;
+        }
+        Unfinished work = stack.get(Things.UNFINISHED.get());
+        if (work != null) {
+            return kg(work.made()) * stack.getCount();
         }
         Balance.Load load = Balance.get().load();
         double each = load.itemKg();

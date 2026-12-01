@@ -1,7 +1,9 @@
 package io.github.roman16.backcountry.client;
 
+import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.gear.Hotbar;
+import io.github.roman16.backcountry.guide.Check;
 import io.github.roman16.backcountry.guide.GuideView;
 import io.github.roman16.backcountry.guide.Need;
 import io.github.roman16.backcountry.guide.Step;
@@ -60,9 +62,9 @@ final class TaskTracker {
         Component heading = Component.translatable("hud.backcountry.task", task.title(), Component.translatable("messenger.backcountry.tasks.count", guide.stepsDone(task),
                 task.steps().size()));
         List<FormattedCharSequence> stepLines = font.split(Component.literal("▸ ").append(task.step(step)), MOST_WIDTH - INDENT);
-        Optional<Component> progress = MessengerScreen.progress(task, guide);
-        List<Need> needs = progress.isPresent() ? List.of() : step.shown();
         List<ItemStack> carried = Hotbar.carried(minecraft.player);
+        Optional<Component> progress = MessengerScreen.progress(task, guide).or(() -> unfinished(step, carried));
+        List<Need> needs = progress.isPresent() ? List.of() : step.shown();
         int needsWidth = needs.stream().mapToInt(need -> ITEM + 2 + font.width(count(need, carried)) + NEED_GAP).sum() - NEED_GAP;
         int width = Math.min(MOST_WIDTH, Math.max(font.width(heading), Math.max(stepLines.stream().mapToInt(font::width).max().orElse(0),
                 INDENT + Math.max(needsWidth, progress.map(font::width).orElse(0)))));
@@ -88,6 +90,14 @@ final class TaskTracker {
             graphics.drawString(font, count, x + ITEM + 2, y + 4, need.have(carried) >= need.count() ? Look.GOOD : Look.TEXT_QUIET);
             x += ITEM + 2 + font.width(count) + NEED_GAP;
         }
+    }
+
+    private static Optional<Component> unfinished(Step step, List<ItemStack> carried) {
+        if (!(step.check() instanceof Check.Made made)) {
+            return Optional.empty();
+        }
+        return carried.stream().map(stack -> stack.get(Things.UNFINISHED.get())).filter(work -> work != null && work.made().is(made.item().get())).findFirst()
+                .map(work -> Component.translatable("hud.backcountry.task.unfinished", Words.percent(work.share())));
     }
 
     private static String count(Need need, List<ItemStack> carried) {

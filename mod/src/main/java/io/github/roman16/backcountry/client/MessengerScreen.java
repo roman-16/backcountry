@@ -27,6 +27,7 @@ import io.github.roman16.backcountry.weather.WeatherView;
 import java.time.Month;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -1100,7 +1101,8 @@ public final class MessengerScreen extends Screen {
             y += line;
         }
         y += GAP;
-        int columns = x1() - x0() >= WIDE ? Skill.values().length : 2;
+        int widest = Arrays.stream(Skill.values()).mapToInt(skill -> font.width(skill.title())).max().orElse(0) + GAP + Skill.HIGHEST * SKILL_STEP + PAD;
+        int columns = Math.max(1, Math.min(Skill.values().length, (x1() - x0()) / widest));
         int column = (x1() - x0()) / columns;
         for (Skill skill : Skill.values()) {
             int level = view.skills().size() == Skill.values().length ? view.skills().get(skill.ordinal()) : 1;

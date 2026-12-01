@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-01
+
+### Highlights
+
+- **Handwork** - clothing, packs, bows, snowshoes, boats and the camp's builds come out of the crafting grid unfinished and are worked on in hand over game hours, by daylight, a fire or the Headlamp, with a Handcraft skill that speeds it.
+- **Windows in the weather** - rain runs down the glass, and frost, snow and fog gather on it in the cold.
+
+### Added
+
+- Big crafts take work: hide and fur clothing, mittens, the Hide Pack, the Sleeping Bag, the Gill Net, snowshoes, the hunting bows, the Moose Call, the Sled, the canoe, the Raft and the camp's builds come out of the crafting grid unfinished. Right-click one in hand to work on it in daylight, by a fire or lamp, or under the Headlamp; moving stops the work, and it carries on where it left off.
+- The Handcraft skill, rising with every hour of handwork.
+- Rain runs down windows, and frost, snow and fog gather on them in the cold.
+
+### Changed
+
+- The Bow Saw splits firewood and cuts planks for half the work, and only cuts wood faster than an axe.
+
+### Removed
+
+- Mending two worn tools into one in the crafting grid.
+
 ## [3.7.0] - 2026-12-01
 
 ### Highlights

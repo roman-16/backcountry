@@ -63,6 +63,8 @@ import io.github.roman16.backcountry.gear.SupplyCrateBlock;
 import io.github.roman16.backcountry.gear.TarpBlock;
 import io.github.roman16.backcountry.gear.ToolRecipe;
 import io.github.roman16.backcountry.gear.TreatmentItem;
+import io.github.roman16.backcountry.gear.Unfinished;
+import io.github.roman16.backcountry.gear.UnfinishedItem;
 import io.github.roman16.backcountry.gear.Water;
 import io.github.roman16.backcountry.gear.WaterVesselItem;
 import io.github.roman16.backcountry.haul.Canoe;
@@ -233,6 +235,8 @@ public final class Things {
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boiling>> BOILING = COMPONENTS.registerComponentType("boiling",
             builder -> builder.persistent(Boiling.CODEC).networkSynchronized(Boiling.STREAM_CODEC));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unfinished>> UNFINISHED = COMPONENTS.registerComponentType("unfinished",
+            builder -> builder.persistent(Unfinished.CODEC).networkSynchronized(Unfinished.STREAM_CODEC));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Water>> WATER = COMPONENTS.registerComponentType("water",
             builder -> builder.persistent(Water.CODEC).networkSynchronized(Water.STREAM_CODEC));
 
@@ -486,6 +490,7 @@ public final class Things {
     public static final DeferredItem<Item> TONGUE = food("tongue");
     public static final DeferredItem<Item> COOKED_TONGUE = food("cooked_tongue");
     public static final DeferredItem<Item> TRAP_STAKES = ITEMS.registerSimpleItem("trap_stakes", new Item.Properties());
+    public static final DeferredItem<Item> UNFINISHED_ITEM = ITEMS.registerItem("unfinished", UnfinishedItem::new, new Item.Properties());
     public static final DeferredItem<Item> SPRUCE_PITCH = ITEMS.registerSimpleItem("spruce_pitch", new Item.Properties());
     public static final DeferredItem<Item> PITCH_SALVE = ITEMS.registerItem("pitch_salve", properties -> new TreatmentItem(properties, TreatmentItem.Treatment.SALVE),
             new Item.Properties());
@@ -535,7 +540,7 @@ public final class Things {
     public static final Supplier<CreativeModeTab> TAB = TABS.register("backcountry", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.backcountry"))
             .icon(() -> new ItemStack(SATELLITE_MESSENGER.get()))
-            .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+            .displayItems((parameters, output) -> ITEMS.getEntries().stream().map(item -> item.get()).filter(item -> item != UNFINISHED_ITEM.get()).forEach(output::accept))
             .build());
 
     private Things() {}

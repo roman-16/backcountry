@@ -8814,6 +8814,10 @@ textures = { layer0 = "backcountry:item/bow_saw" }
 parent = "minecraft:item/handheld"
 textures = { layer0 = "backcountry:item/knife" }
 
+[models."backcountry:item/unfinished"]
+parent = "minecraft:item/generated"
+textures = { layer0 = "backcountry:item/cordage" }
+
 [models."riverfishing:block/bait_trap"]
 parent = "minecraft:block/block"
 render_type = "minecraft:cutout"

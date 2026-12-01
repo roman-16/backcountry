@@ -3,6 +3,7 @@ package io.github.roman16.backcountry.client;
 import io.github.roman16.backcountry.Backcountry;
 import io.github.roman16.backcountry.Cuts;
 import io.github.roman16.backcountry.Things;
+import io.github.roman16.backcountry.gear.Handwork;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -11,14 +12,20 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.handlers.IGlobalGuiHandler;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.category.extensions.IRecipeCategoryDecorator;
+import mezz.jei.api.registration.IAdvancedRegistration;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,10 +33,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.Nullable;
 
 @JeiPlugin
 public final class JeiLink implements IModPlugin {
+    private static final int MINUTES_AN_HOUR = 60;
     @Nullable
     private static IJeiRuntime runtime;
 
@@ -92,6 +102,26 @@ public final class JeiLink implements IModPlugin {
                 registration.addItemStackInfo(stack, Component.translatable(hint));
             }
         }
+    }
+
+    @Override
+    public void registerAdvanced(IAdvancedRegistration registration) {
+        registration.addRecipeCategoryDecorator(RecipeTypes.CRAFTING, new IRecipeCategoryDecorator<>() {
+            @Override
+            public void draw(RecipeHolder<CraftingRecipe> recipe, IRecipeCategory<RecipeHolder<CraftingRecipe>> category, IRecipeSlotsView slots, GuiGraphics graphics,
+                    double mouseX, double mouseY) {
+                Minecraft minecraft = Minecraft.getInstance();
+                if (minecraft.level == null) {
+                    return;
+                }
+                ItemStack made = recipe.value().getResultItem(minecraft.level.registryAccess());
+                Handwork.kind(made).ifPresent(kind -> {
+                    Component work = Component.translatable("jei.backcountry.work." + kind.id(), Words.duration((int) Math.round(Handwork.hours(made) * MINUTES_AN_HOUR)));
+                    Font font = minecraft.font;
+                    graphics.drawString(font, work, category.getWidth() - font.width(work), category.getHeight() - font.lineHeight, Look.JEI_NOTE, false);
+                });
+            }
+        });
     }
 
     @Override

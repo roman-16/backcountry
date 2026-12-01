@@ -12,7 +12,8 @@ public enum Skill {
     FIRE_MAKING,
     WOODCUTTING,
     BUTCHERING,
-    ARCHERY;
+    ARCHERY,
+    HANDCRAFT;
 
     public static final int HIGHEST = 5;
 

@@ -1,6 +1,7 @@
 package io.github.roman16.backcountry.gear;
 
 import io.github.roman16.backcountry.Balance;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
@@ -13,6 +14,7 @@ public final class BowSawItem extends AxeItem {
 
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
-        return (float) (super.getDestroySpeed(stack, state) * Balance.get().kit().bowSawSpeed());
+        float speed = super.getDestroySpeed(stack, state);
+        return state.is(BlockTags.MINEABLE_WITH_AXE) ? (float) (speed * Balance.get().kit().bowSawSpeed()) : speed;
     }
 }

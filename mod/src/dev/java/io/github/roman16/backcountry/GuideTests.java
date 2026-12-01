@@ -5,10 +5,12 @@ import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.Calendar;
+import io.github.roman16.backcountry.body.Exertion;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.food.CacheBlock;
 import io.github.roman16.backcountry.food.CacheEntity;
 import io.github.roman16.backcountry.food.Fish;
+import io.github.roman16.backcountry.gear.Handwork;
 import io.github.roman16.backcountry.gear.Water;
 import io.github.roman16.backcountry.guide.Build;
 import io.github.roman16.backcountry.guide.Deed;
@@ -35,13 +37,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -140,7 +140,9 @@ public final class GuideTests {
         BlockPos pile = helper.absolutePos(new BlockPos(1, 1, 1));
         Guide.woodpile(server, pile, (int) Balance.get().tasks().dryFirewood());
         for (var item : List.of(Things.HIDE_HAT.get(), Things.HIDE_COAT.get(), Things.SNOWSHOES.get())) {
-            NeoForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, new ItemStack(item), new SimpleContainer(1)));
+            ItemStack work = Handwork.unfinished(new ItemStack(item));
+            player.setItemInHand(InteractionHand.MAIN_HAND, work);
+            Handwork.work(player, work, (int) Math.ceil(Handwork.hours(new ItemStack(item)) * Exertion.TICKS_AN_HOUR / Handwork.speed(player)));
         }
         Guide guide = Guide.get(server);
         guide.check(server);

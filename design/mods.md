@@ -31,6 +31,7 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | Soft Imprints | Footprints in snow layers and sand (`world.md` W5) |
 | The Roads More Travelled | Paths that wear and grow back; sand and leaves never wear and paths give no speed (`world.md` W5) |
 | Wakes Reforged | Wakes behind the Raft and swimmers |
+| Weather Glass | Rain running down windows on the side it reaches; frost, snow on the sill and fog inside on cold nights where the mod's air would snow, since it asks the rain-or-snow choice the mod answers (`systems.md` S3); its drops run straight, its wind following only Particle Rain's, which is left out; its pop-up and chat note offering Alex's Mobs' glass stay off (`pack/config/weatherglass.properties`), since none of it is on the island; client only |
 | LambDynamicLights | Light from what is held, and the headlamp, with the shader on and off; its quality follows the Preset, and the shader's own held light is off so a torch never lights twice |
 | JEI | Recipes, and the pack's own pages for every way the island gives things: gathering, dressing, the pots, the smoker, the rack, salting, the birch tap, the woodpile, traps and the fish wheel (`JeiLink`); it lists only what the island gives (`cuts.toml`) |
 | Controlling, with Searchables | A search box in Controls |

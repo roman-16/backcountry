@@ -11,6 +11,7 @@ import io.github.roman16.backcountry.food.Fish;
 import io.github.roman16.backcountry.food.Spoilage;
 import io.github.roman16.backcountry.gear.Hotbar;
 import io.github.roman16.backcountry.guide.FieldNotes;
+import io.github.roman16.backcountry.net.Messages;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -40,6 +42,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = Backcountry.MODID, value = Dist.CLIENT)
 public final class ClientEvents {
@@ -60,6 +63,14 @@ public final class ClientEvents {
     static void opening(ScreenEvent.Opening event) {
         if (event.getNewScreen() instanceof DeathScreen && ClientState.ended != null) {
             event.setNewScreen(new SummaryScreen(ClientState.ended));
+        }
+    }
+
+    @SubscribeEvent
+    static void stopsWork(ScreenEvent.Opening event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null && !(event.getNewScreen() instanceof ChatScreen) && minecraft.player.getMainHandItem().has(Things.UNFINISHED.get())) {
+            PacketDistributor.sendToServer(new Messages.StopWork());
         }
     }
 

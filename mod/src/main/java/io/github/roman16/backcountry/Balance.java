@@ -21,7 +21,7 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
         Conditions conditions, Cooking cooking, Director director, DropOff dropOff, Drying drying, Effort effort, Energy energy, Fire fire, Firewood firewood, Fish fish, FishWheel fishWheel, Forage forage,
         Graphics graphics, Headlamp headlamp, Healing healing, Map<String, Double> heat, Hunting hunting, Ice ice, Map<String, Double> insulation, Kit kit, Lights lights, Load load, Locator locator, Map<String, Double> met, Mice mice,
         Migration migration, Mining mining, MooseCharges moose, Mosquitoes mosquitoes, PlantFibre plantFibre, Raft raft, Raids raids, Rations rations, Rooms rooms, Seasons seasons, Skills skills, Sky sky, Sled sled, Smoker smoker, Snow snow, Spirits spirits, Spoilage spoilage,
-        Survey survey, Survivor survivor, Tasks tasks, Tracking tracking, Trail trail, Traps traps, Warmth warmth, Walking walking, Water water, Weather weather, Map<String, Double> weight, World world, Year year) {
+        Survey survey, Survivor survivor, Tasks tasks, Tracking tracking, Trail trail, Traps traps, Warmth warmth, Walking walking, Water water, Weather weather, Map<String, Double> weight, Work work, World world, Year year) {
     private static final Pattern WORD_START = Pattern.compile("([A-Z])");
     private static final Balance LOADED = read();
 
@@ -181,6 +181,8 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
             double forecastSkillLostPerDay, double forecastWindErrorKmhPerDay, double highestWindKmh, List<Double> intensityShares, int longestSpellHours,
             double overcast, List<Double> precipitationDays, int shortestSpellHours, double snowBelowC, int stormFirstMonth, int stormLastMonth, double stormShare,
             List<Double> wetShares, double wetWindKmh) {}
+
+    public record Work(Map<String, Double> building, Map<String, Double> carving, Map<String, Double> knotting, Map<String, Double> sewing) {}
 
     public record World(int acrossBlocks, double detailShare, int detailWavelengthBlocks, double dryShare, int edgeBlocks, double highest, double innerShare,
             double landContinentalness, double lift, double outerShare, double seaFloor, double sink, double warpShare, int warpWavelengthBlocks) {}

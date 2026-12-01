@@ -117,6 +117,10 @@ file = "config/voicechat/voicechat-client.properties"
 hash = "8e641851a63f2f5bb42a47e170697f991f2d6eec6bbba36fedd415b62e832dc9"
 
 [[files]]
+file = "config/weatherglass.properties"
+hash = "35cf8bb3e5d53e12511b93ab42b8c0e594b0e990169437bc6c1d7274bc8bcc69"
+
+[[files]]
 file = "mods/3dskinlayers.pw.toml"
 hash = "2dc498bd8a43a8e02fc9d08fe5846ac17f6eabbecbf38ae39aa7b1f23fe100b0"
 metafile = true
@@ -529,6 +533,11 @@ metafile = true
 [[files]]
 file = "mods/wakes-reforged.pw.toml"
 hash = "8e464c45945b7311b01d0be50a714e8a64d389dc27331f4a27d7981fd29131b9"
+metafile = true
+
+[[files]]
+file = "mods/weather-glass.pw.toml"
+hash = "9c1b935973be408d1ac884150375b3214ea3356eb5b05f24c71b2e750544899e"
 metafile = true
 
 [[files]]

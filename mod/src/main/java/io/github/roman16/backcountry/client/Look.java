@@ -84,6 +84,7 @@ public final class Look {
     static final int VIEW_DARK = 0xFF000000;
     static final int WATER = 0x3F76E4;
     static final int WHITE = 0xFFFFFFFF;
+    public static final int WORK_BAR = 0x6666FF;
     static final int YELLOW = 0xFFFFFF55;
 
     private Look() {}

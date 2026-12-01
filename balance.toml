@@ -501,14 +501,17 @@ span_degrees = 120
 bow_drill = 6.0
 build = 4.0
 butcher = 6.0
+carve = 3.0
 chop = 6.3
 climb = 8.0
 crank = 4.0
 dig = 5.0
 fight = 7.0
+knot = 1.8
 mine = 6.3
 run = 8.3
 scrape = 4.0
+sew = 1.8
 split = 6.3
 swim = 6.0
 
@@ -823,6 +826,37 @@ wet_wind_kmh = 40
 "minecraft:iron_nugget" = 0.0078125
 "riverfishing:hook_*" = 0.00390625
 "riverfishing:line_*" = 0.0625
+
+[work.building]
+"backcountry:canoe" = 8
+"backcountry:drying_rack" = 1
+"backcountry:fish_wheel" = 8
+"backcountry:food_cache" = 2
+"backcountry:sled" = 4
+"backcountry:smoker" = 4
+"backcountry:stone_fireplace" = 2
+"minecraft:bamboo_raft" = 2
+
+[work.carving]
+"backcountry:heavy_hunting_bow" = 4
+"backcountry:light_hunting_bow" = 2
+"backcountry:moose_call" = 1
+"backcountry:snowshoes" = 2
+
+[work.knotting]
+"backcountry:gill_net" = 4
+
+[work.sewing]
+"backcountry:fur_hat" = 2
+"backcountry:fur_mittens" = 1
+"backcountry:fur_parka" = 8
+"backcountry:hide_coat" = 4
+"backcountry:hide_hat" = 2
+"backcountry:hide_mittens" = 1
+"backcountry:hide_pack" = 4
+"backcountry:hide_pants" = 4
+"backcountry:hide_poncho" = 2
+"sleeping_bags:brown_sleeping_bag" = 4
 
 [world]
 across_blocks = 6144

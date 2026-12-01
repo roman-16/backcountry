@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -24,6 +25,15 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 @EventBusSubscriber(modid = Backcountry.MODID)
 public final class Wood {
     private Wood() {}
+
+    private static boolean sawn(Container grid) {
+        for (int slot = 0; slot < grid.getContainerSize(); slot++) {
+            if (grid.getItem(slot).is(Things.BOW_SAW.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     @SubscribeEvent
     static void stripped(BlockEvent.BlockToolModificationEvent event) {
@@ -41,7 +51,8 @@ public final class Wood {
     @SubscribeEvent
     static void split(PlayerEvent.ItemCraftedEvent event) {
         if ((event.getCrafting().getItem() instanceof FirewoodItem || event.getCrafting().is(ItemTags.PLANKS)) && !event.getEntity().level().isClientSide) {
-            Metabolism.effortMinutes(event.getEntity(), Activity.SPLIT, Balance.get().effort().splitMinutes() * Skill.WOODCUTTING.effort(Metabolism.body(event.getEntity())));
+            Metabolism.effortMinutes(event.getEntity(), Activity.SPLIT, Balance.get().effort().splitMinutes() * Skill.WOODCUTTING.effort(Metabolism.body(event.getEntity()))
+                    / (sawn(event.getInventory()) ? Balance.get().kit().bowSawSpeed() : 1));
             if (event.getEntity() instanceof ServerPlayer player) {
                 Skill.WOODCUTTING.use(player, 1);
             }

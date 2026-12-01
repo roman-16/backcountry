@@ -11,6 +11,7 @@ import io.github.roman16.backcountry.body.Skill;
 import io.github.roman16.backcountry.body.Warmth;
 import io.github.roman16.backcountry.client.ClientMessages;
 import io.github.roman16.backcountry.fire.Lighting;
+import io.github.roman16.backcountry.gear.Handwork;
 import io.github.roman16.backcountry.gear.MapSheets;
 import io.github.roman16.backcountry.guide.FieldNotes;
 import io.github.roman16.backcountry.guide.Guide;
@@ -113,6 +114,16 @@ public final class Messages {
 
         @Override
         public Type<FlyOut> type() {
+            return TYPE;
+        }
+    }
+
+    public record StopWork() implements CustomPacketPayload {
+        public static final Type<StopWork> TYPE = new Type<>(Backcountry.id("stop_work"));
+        static final StreamCodec<ByteBuf, StopWork> STREAM_CODEC = StreamCodec.unit(new StopWork());
+
+        @Override
+        public Type<StopWork> type() {
             return TYPE;
         }
     }
@@ -276,6 +287,11 @@ public final class Messages {
         registrar.playToServer(Read.TYPE, Read.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
                 Metabolism.body(player).unread = false;
+            }
+        });
+        registrar.playToServer(StopWork.TYPE, StopWork.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) {
+                Handwork.stop(player, true);
             }
         });
     }

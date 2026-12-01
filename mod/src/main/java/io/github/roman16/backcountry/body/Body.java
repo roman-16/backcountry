@@ -41,6 +41,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
     @Nullable
     public Component gutFrom;
     public double gutOnsetDays;
+    public double handworkHours;
     public double healHours;
     public double kcalBurnedToday;
     public double kcalEaten;
@@ -136,6 +137,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
         frostHours = 0;
         gutFrom = null;
         gutOnsetDays = 0;
+        handworkHours = 0;
         healHours = 0;
         kcalEaten = 0;
         animals.clear();
@@ -238,6 +240,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
             ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), gutFrom).ifSuccess(from -> tag.put("gut_from", from));
         }
         tag.putDouble("gut_onset_days", gutOnsetDays);
+        tag.putDouble("handwork_hours", handworkHours);
         tag.putDouble("heal_hours", healHours);
         tag.putDouble("kcal_burned_today", kcalBurnedToday);
         tag.putDouble("kcal_eaten", kcalEaten);
@@ -321,6 +324,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
         gameModeBeforeEnd = tag.getInt("game_mode_before_end");
         gutFrom = component(provider, tag.get("gut_from"));
         gutOnsetDays = tag.getDouble("gut_onset_days");
+        handworkHours = tag.getDouble("handwork_hours");
         healHours = tag.getDouble("heal_hours");
         kcalBurnedToday = tag.getDouble("kcal_burned_today");
         kcalEaten = tag.getDouble("kcal_eaten");

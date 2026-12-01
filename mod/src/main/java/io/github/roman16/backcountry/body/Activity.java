@@ -7,14 +7,17 @@ public enum Activity {
     BOW_DRILL,
     BUILD,
     BUTCHER,
+    CARVE,
     CHOP,
     CLIMB,
     CRANK,
     DIG,
     FIGHT,
+    KNOT,
     MINE,
     RUN,
     SCRAPE,
+    SEW,
     SPLIT,
     SWIM;
 
