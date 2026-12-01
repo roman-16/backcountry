@@ -66,8 +66,10 @@ public final class Year {
         Balance balance = Balance.get();
         List<Month> climate = climate(biome, pos);
         List<Row> rows = new ArrayList<>();
+        rows.add(row("greens", month -> within(month, balance.forage().greensMonths()) ? FULL : NONE));
         rows.add(row("berries", month -> berries(month)));
         rows.add(row("salmon_run", month -> within(month, balance.fish().runMonths()) ? FULL : NONE));
+        rows.add(row("shellfish", month -> within(month, balance.conditions().shellfishMonths()) ? FULL : NONE));
         List<Integer> bears = Animal.of(BuiltInRegistries.ENTITY_TYPE.get(GRIZZLY)).map(Animal::months).orElse(List.of());
         rows.add(row("bears", month -> bears.size() < 2 || Seasons.within(month, bears.get(0), bears.get(1)) ? FULL : QUIET));
         rows.add(row("moose_rut", month -> within(month, balance.seasons().rutMonths()) ? FULL : NONE));

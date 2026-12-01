@@ -39,11 +39,13 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class IslandTests {
     private static final int JANUARY = 1;
+    private static final int MAY = 5;
     private static final int JUNE = 6;
+    private static final int JULY = 7;
     private static final int DECEMBER = 12;
     private static final int HOMESTEAD_TASKS = 9;
-    private static final List<String> NEW_ANIMALS = List.of("animalgarden_porcupine:porcupine", "cnc:coyote", "cnc:marmot", "fowlplay:crow", "fowlplay:robin",
-            "fowlplay:sparrow", "minecraft:fox", "minecraft:goat");
+    private static final List<String> NEW_ANIMALS = List.of("animalgarden_porcupine:porcupine", "animalgarden_seaotter:seaotter", "clutterbestiary:stoat", "cnc:coyote",
+            "cnc:marmot", "fowlplay:crow", "fowlplay:robin", "fowlplay:sparrow", "minecraft:fox", "minecraft:goat");
 
     private IslandTests() {}
 
@@ -192,6 +194,17 @@ public final class IslandTests {
     @GameTest(template = "empty")
     public static void theHomesteadHasItsTasks(GameTestHelper helper) {
         check(helper, Chapter.HOMESTEAD.tasks().size() == HOMESTEAD_TASKS, "the homestead has " + Chapter.HOMESTEAD.tasks().size() + " tasks");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theYearShowsGreensAndShellfishBlooms(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        List<Year.Row> rows = Year.events(helper.getLevel().getBiome(pos).value(), pos);
+        Year.Row greens = rows.stream().filter(row -> row.id().equals("greens")).findFirst().orElseThrow();
+        Year.Row shellfish = rows.stream().filter(row -> row.id().equals("shellfish")).findFirst().orElseThrow();
+        check(helper, greens.at(MAY) == Year.FULL && greens.at(JANUARY) == Year.NONE, "the greens were not in May alone");
+        check(helper, shellfish.at(JULY) == Year.FULL && shellfish.at(JANUARY) == Year.NONE, "the shellfish bloomed outside the summer");
         helper.succeed();
     }
 }

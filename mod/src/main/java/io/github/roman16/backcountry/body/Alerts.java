@@ -62,6 +62,9 @@ public final class Alerts {
         if (Calendar.monthBegins(day, Balance.get().ice().breakupMonths().getFirst().intValue())) {
             raised |= raise(body, Alert.BREAKUP, now);
         }
+        if (body.arrived && day - body.arrivedDay == Balance.get().year().days()) {
+            raised |= raise(body, Alert.YEAR_LIVED, now);
+        }
         if (weighed(body)) {
             body.alerts.put(Alert.WEIGHT_DROPPED, now);
             raised = true;

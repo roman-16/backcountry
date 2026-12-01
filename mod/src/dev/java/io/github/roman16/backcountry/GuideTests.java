@@ -3,6 +3,7 @@ package io.github.roman16.backcountry;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.food.CacheBlock;
@@ -124,10 +125,10 @@ public final class GuideTests {
     @GameTest(template = "empty")
     public static void theTrackerPassesOverWhatIsOutOfSeason(GameTestHelper helper) {
         List<Integer> steps = Arrays.stream(Task.values()).map(task -> task.ordinal() < Task.EAT_BERRIES.ordinal() ? task.full() : 0).toList();
-        GuideView view = new GuideView(steps, 0, 0, Optional.empty());
+        GuideView view = new GuideView(steps, 0, 0, 0, Optional.empty());
         check(helper, view.following(JUNE).equals(Optional.of(Task.EAT_BERRIES)), "in June the tracker follows " + view.following(JUNE));
         check(helper, view.following(MAY).equals(Optional.of(Task.SPRUCE_TEA)), "in May the tracker follows " + view.following(MAY));
-        GuideView tracked = new GuideView(steps, 0, 0, Optional.of(Task.SMOKE_MEAT));
+        GuideView tracked = new GuideView(steps, 0, 0, 0, Optional.of(Task.SMOKE_MEAT));
         check(helper, tracked.following(JUNE).equals(Optional.of(Task.SMOKE_MEAT)), "the tracked task was not followed");
         helper.succeed();
     }
@@ -210,6 +211,21 @@ public final class GuideTests {
     public static void aCacheBesideTheFireIsInCamp(GameTestHelper helper) {
         FireTests.campfire(helper, new BlockPos(1, 1, 1));
         check(helper, CacheBlock.inCamp(helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 4))), "a cache 3 blocks from the campfire stood out of camp");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aWholeYearIsTheSurvivorsOwn(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        Body body = Metabolism.body(player);
+        int day = Calendar.day(helper.getLevel());
+        int days = Balance.get().year().days();
+        check(helper, !view(helper, player).done(Task.LIVE_YEAR), "a survivor who just arrived had lived a year");
+        body.arrivedDay = day - days;
+        GuideView lived = view(helper, player);
+        check(helper, lived.done(Task.LIVE_YEAR) && lived.daysLived() == days, "a survivor " + lived.daysLived() + " days on the island had not lived a year");
+        body.reset(day, Calendar.year(day));
+        check(helper, !view(helper, player).done(Task.LIVE_YEAR), "a new survivor kept the year of the one before");
         helper.succeed();
     }
 }

@@ -10,12 +10,12 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
 
 public record BodyView(float energy, float water, float waterL, float needL, List<Condition> conditions, float weightKg, float coreC, int comfort, int trend, float wetness,
-        float awakeHours, float kcalEaten, float kcalBurned, float protein, float carbs, float fat, float stomach, float loadKg, float capacityKg, int day, int blackout,
+        float kcalEaten, float kcalBurned, float protein, float carbs, float fat, float stomach, float loadKg, float capacityKg, int day, int blackout,
         boolean fire, boolean sheltered, boolean windy, float clo, List<Alert> alerts, boolean unread, int ration, float storesDays, List<Float> burned, float metresToday,
         List<Integer> skills, int room, float roomC, boolean smoky, float spirits, int spiritCauses, int fattyDays, Map<Condition, Component> from) {
-    public static final BodyView NONE = new BodyView(1, 1, 0, 0, List.of(), 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, false, 0, List.of(), false, 1, 0, List.of(), 0, List.of(1, 1, 1, 1), 0, 0, false, 0.5F, 0, 0, Map.of());
+    public static final BodyView NONE = new BodyView(1, 1, 0, 0, List.of(), 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, false, 0, List.of(), false, 1, 0, List.of(), 0, List.of(1, 1, 1, 1), 0, 0, false, 0.5F, 0, 0, Map.of());
     public static final StreamCodec<RegistryFriendlyByteBuf, BodyView> STREAM_CODEC = StreamCodec.of(BodyView::write, BodyView::read);
-    private static final int FLOATS = 18;
+    private static final int FLOATS = 17;
     private static final float KCAL_A_GRAM_OF_FAT = 9;
 
     public float fatShare() {
@@ -27,7 +27,7 @@ public record BodyView(float energy, float water, float waterL, float needL, Lis
     }
 
     private static void write(RegistryFriendlyByteBuf buffer, BodyView view) {
-        for (float number : new float[] {view.energy, view.water, view.waterL, view.needL, view.weightKg, view.coreC, view.wetness, view.awakeHours, view.kcalEaten,
+        for (float number : new float[] {view.energy, view.water, view.waterL, view.needL, view.weightKg, view.coreC, view.wetness, view.kcalEaten,
                 view.kcalBurned, view.protein, view.carbs, view.fat, view.stomach, view.loadKg, view.capacityKg, view.clo, view.metresToday}) {
             buffer.writeFloat(number);
         }
@@ -108,8 +108,8 @@ public record BodyView(float energy, float water, float waterL, float needL, Lis
         for (int i = 0; i < told; i++) {
             from.put(Condition.values()[buffer.readVarInt()], ComponentSerialization.STREAM_CODEC.decode(buffer));
         }
-        return new BodyView(n[0], n[1], n[2], n[3], List.copyOf(conditions), n[4], n[5], comfort, trend, n[6], n[7], n[8], n[9], n[10], n[11], n[12], n[13], n[14], n[15],
-                day, blackout, fire, sheltered, windy, n[16], List.copyOf(alerts), unread, ration, storesDays, List.copyOf(burned), n[17], List.copyOf(skills), room, roomC, smoky,
+        return new BodyView(n[0], n[1], n[2], n[3], List.copyOf(conditions), n[4], n[5], comfort, trend, n[6], n[7], n[8], n[9], n[10], n[11], n[12], n[13], n[14],
+                day, blackout, fire, sheltered, windy, n[15], List.copyOf(alerts), unread, ration, storesDays, List.copyOf(burned), n[16], List.copyOf(skills), room, roomC, smoky,
                 spirits, spiritCauses, fattyDays, Map.copyOf(from));
     }
 }

@@ -27,7 +27,6 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public boolean arrived;
     public int arrivedDay;
     public double arrivedKg;
-    public long awakeTicks;
     public int blackoutTicks;
     public final double[] burned = new double[Burn.values().length];
     public double carbsToday;
@@ -75,9 +74,9 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public double weightKg;
     public double weightMarkKg;
     public final List<Float> weights = new ArrayList<>();
-    public double wetBlocks;
     public double wetness;
     public int yearSeen;
+    public int yearSent;
 
     public transient double clo;
     public transient Rooms.Kind room = Rooms.Kind.OPEN;
@@ -128,7 +127,6 @@ public final class Body implements INBTSerializable<CompoundTag> {
         numbHours = 0;
         mealItems.clear();
         mealTicks.clear();
-        awakeTicks = 0;
         blackoutTicks = 0;
         conditions.clear();
         coreC = balance.warmth().coreC();
@@ -159,7 +157,6 @@ public final class Body implements INBTSerializable<CompoundTag> {
         weightMarkKg = arrivedKg;
         weights.clear();
         weights.add((float) weightKg);
-        wetBlocks = 0;
         wetness = 0;
         yearSeen = year;
         newDay();
@@ -210,7 +207,6 @@ public final class Body implements INBTSerializable<CompoundTag> {
         tag.putBoolean("arrived", arrived);
         tag.putInt("arrived_day", arrivedDay);
         tag.putDouble("arrived_kg", arrivedKg);
-        tag.putLong("awake_ticks", awakeTicks);
         tag.putInt("blackout_ticks", blackoutTicks);
         CompoundTag burns = new CompoundTag();
         for (Burn burn : Burn.values()) {
@@ -284,7 +280,6 @@ public final class Body implements INBTSerializable<CompoundTag> {
         ListTag curve = new ListTag();
         weights.forEach(weight -> curve.add(FloatTag.valueOf(weight)));
         tag.put("weights", curve);
-        tag.putDouble("wet_blocks", wetBlocks);
         tag.putDouble("wetness", wetness);
         tag.putInt("year_seen", yearSeen);
         return tag;
@@ -303,7 +298,6 @@ public final class Body implements INBTSerializable<CompoundTag> {
         arrived = tag.getBoolean("arrived");
         arrivedDay = tag.getInt("arrived_day");
         arrivedKg = tag.getDouble("arrived_kg");
-        awakeTicks = tag.getLong("awake_ticks");
         blackoutTicks = tag.getInt("blackout_ticks");
         CompoundTag burns = tag.getCompound("burned");
         for (Burn burn : Burn.values()) {
@@ -370,7 +364,6 @@ public final class Body implements INBTSerializable<CompoundTag> {
         weightMarkKg = tag.getDouble("weight_mark_kg");
         weights.clear();
         tag.getList("weights", Tag.TAG_FLOAT).forEach(entry -> weights.add(((FloatTag) entry).getAsFloat()));
-        wetBlocks = tag.getDouble("wet_blocks");
         wetness = tag.getDouble("wetness");
         yearSeen = tag.getInt("year_seen");
     }

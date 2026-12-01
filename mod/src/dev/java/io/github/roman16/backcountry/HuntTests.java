@@ -8,6 +8,7 @@ import io.github.roman16.backcountry.hunt.Bears;
 import io.github.roman16.backcountry.hunt.CarcassBlock;
 import io.github.roman16.backcountry.hunt.CarcassEntity;
 import io.github.roman16.backcountry.hunt.CarcassItem;
+import io.github.roman16.backcountry.hunt.Director;
 import io.github.roman16.backcountry.hunt.Hunting;
 import io.github.roman16.backcountry.hunt.Track;
 import io.github.roman16.backcountry.hunt.TrackBlock;
@@ -24,10 +25,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -345,6 +348,31 @@ public final class HuntTests {
         Animal wolf = Animal.of(BuiltInRegistries.ENTITY_TYPE.get(Wolves.TIMBER_WOLF)).orElseThrow();
         int pieces = wolf.cuts().stream().filter(cut -> cut.item() == BuiltInRegistries.ITEM.get(ResourceLocation.parse("cnc:raw_game"))).mapToInt(Animal.Cut::count).sum();
         check(helper, pieces == 12, "a timber wolf gives " + pieces + " pieces of Raw Game");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void anAnimalWithNoCutsLeavesNoCarcass(GameTestHelper helper) {
+        LivingEntity otter = (LivingEntity) helper.spawn(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("animalgarden_seaotter", "seaotter")),
+                new BlockPos(3, 1, 3));
+        otter.hurt(helper.getLevel().damageSources().generic(), Float.MAX_VALUE);
+        helper.runAfterDelay(2, () -> {
+            check(helper, !otter.isAlive(), "the sea otter lived");
+            check(helper, carcass(helper).isEmpty(), "a sea otter left a carcass");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void stoatsWearTheSeason(GameTestHelper helper) {
+        Entity stoat = helper.spawn(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("clutterbestiary", "stoat")), new BlockPos(3, 1, 3));
+        Director.coat(helper.getLevel(), stoat);
+        String coat = stoat.saveWithoutId(new CompoundTag()).getString("Variant");
+        String expected = "clutterbestiary:" + (Hunting.white(helper.getLevel()) ? "winter" : "summer");
+        check(helper, coat.equals(expected), "a stoat wore " + coat + " where the season calls for " + expected);
+        Entity otter = helper.spawn(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("animalgarden_seaotter", "seaotter")), new BlockPos(5, 1, 5));
+        Director.coat(helper.getLevel(), otter);
+        check(helper, otter.saveWithoutId(new CompoundTag()).getInt("FurColor") == 0, "a sea otter wore a coat but the usual brown");
         helper.succeed();
     }
 }

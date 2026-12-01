@@ -55,6 +55,8 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | [Let's Do] Wilder Nature (his) | Squirrel; none of its items or hazelnut bushes |
 | Fowl Play | Raven, chickadee, Canada goose, gulls, mallard, hawk, robin, sparrow, crow; its bird feeder, registered with no recipe, name or look, is cut |
 | Animal Garden - Porcupine | The porcupine, whose quills punish a bare hand (`systems.md` S8); never tamed |
+| Animal Garden - Sea Otter | The sea otter off the coast, to be seen and never taken (`systems.md` S8); every otter in its usual brown, never tamed or bred, its look redrawn |
+| Clutter: Bestiary | The stoat, brown in summer and white from November to April, caught in the deadfall for its pelt (`systems.md` S8, S9); none of its other creatures or items, never tamed or bred, its look redrawn |
 | Curios API | The worn slots, back, neck and hands, in its own panel on G, drawn on the survivor; their drop rule keeps them on the survivor (`ALWAYS_KEEP`), since the left pack takes them at death or extraction (`systems.md` S1, S10) |
 | River Fishing | Fishing with Alaska's species and the tackle the island makes, one short strike and pull to land a fish, without its journal, angler levels or update check (`systems.md` S9); a fish lies on the ground at vanilla's size whatever its length (`FishIconMixin`); Game Guts are its meat bait, so the mod compiles against it |
 | Sleeping Bags (his) | The Sleeping Bag, sewn from hides; its other colours are cut (`systems.md` S1, S10) |
@@ -79,7 +81,6 @@ Libraries they bring: Architectury, Cloth Config, CoroUtil, CreativeCore, Fzzy C
 | Advanced Chimneys | The Stone Chimney vents the pack's rooms (S6) |
 | Rack It Up | The Drying Rack is the pack's own (S7) |
 | Salt: Renewed | Sea salt boils out of the Camp Pot (S7) |
-| Animal Garden - Sea Otter | Weighed beside the porcupine and left for later |
 | Insanity, sanity and mental-health mods | Spirits are the mod's (S1), and nothing ends at the bottom |
 | Chunky | Distant Horizons 3.3.3 binds to it while the server prepares its spawn, before Chunky is loaded, and the server crashes |
 | Immersive UI | Its trails mark rarity, which the island has none of, and the inventory with its dark rows is the pack's own |

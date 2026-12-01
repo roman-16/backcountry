@@ -1,6 +1,7 @@
 package io.github.roman16.backcountry.survivor;
 
 import io.github.roman16.backcountry.Backcountry;
+import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.Calendar;
@@ -38,12 +39,32 @@ public final class Ending {
 
     public static void tapOut(ServerPlayer player) {
         Body body = Metabolism.body(player);
-        GameType mode = player.gameMode.getGameModeForPlayer();
-        if (!body.arrived || body.ended != null || !player.isAlive() || mode != GameType.SURVIVAL && mode != GameType.ADVENTURE) {
+        if (!body.arrived || body.ended != null || !player.isAlive() || !surviving(player)) {
             return;
         }
         int day = Calendar.dayOfYear(Calendar.day(player.level()));
         leave(player, Summary.Kind.TAPPED_OUT, Component.translatable("message.backcountry.tapped_out", player.getDisplayName(), day));
+    }
+
+    public static int daysLived(ServerPlayer player) {
+        Body body = Metabolism.body(player);
+        return body.arrived && body.ended == null ? Calendar.day(player.level()) - body.arrivedDay : 0;
+    }
+
+    public static boolean yearLived(ServerPlayer player) {
+        return daysLived(player) >= Balance.get().year().days();
+    }
+
+    public static void flyOut(ServerPlayer player) {
+        if (!yearLived(player) || !player.isAlive() || !surviving(player)) {
+            return;
+        }
+        leave(player, Summary.Kind.FLEW_OUT, Component.translatable("message.backcountry.flew_out", player.getDisplayName()));
+    }
+
+    private static boolean surviving(ServerPlayer player) {
+        GameType mode = player.gameMode.getGameModeForPlayer();
+        return mode == GameType.SURVIVAL || mode == GameType.ADVENTURE;
     }
 
     private static void leave(ServerPlayer player, Summary.Kind kind, Component told) {
@@ -61,8 +82,7 @@ public final class Ending {
             return;
         }
         Body body = Metabolism.body(player);
-        GameType mode = player.gameMode.getGameModeForPlayer();
-        if (body.arrived && body.ended == null && (mode == GameType.SURVIVAL || mode == GameType.ADVENTURE)) {
+        if (body.arrived && body.ended == null && surviving(player)) {
             Messages.summary(player, end(player, Summary.Kind.DIED));
         }
     }

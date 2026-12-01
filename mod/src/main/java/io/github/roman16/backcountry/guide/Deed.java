@@ -2,6 +2,7 @@ package io.github.roman16.backcountry.guide;
 
 public enum Deed {
     ATE_BERRIES,
+    ATE_GREENS,
     ATE_COOKED,
     BOTTLE_FROM_POT,
     CACHE_OUT_OF_CAMP,
@@ -26,5 +27,6 @@ public enum Deed {
     STALKED,
     SURVEYED,
     TIP_UP_CATCH,
+    TRAPPED_FOX,
     TRAP_CATCH
 }

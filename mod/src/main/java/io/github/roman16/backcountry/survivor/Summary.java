@@ -12,6 +12,7 @@ public record Summary(Kind kind, int day, double bmi, double weightKg, double ar
     public enum Kind {
         DIED,
         EXTRACTED,
+        FLEW_OUT,
         LIVING,
         TAPPED_OUT,
         YEAR;

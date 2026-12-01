@@ -1354,7 +1354,9 @@ workshop = [
 [mods]
 alexsmobs = ["cooked_moose_ribs", "moose_ribs"]
 animalgarden_porcupine = []
+animalgarden_seaotter = []
 citadel = []
+clutterbestiary = []
 cnc = [
   "cooked_game",
   "cooked_venison",

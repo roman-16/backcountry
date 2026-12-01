@@ -9,8 +9,8 @@ import net.minecraft.world.item.ItemStack;
 
 public enum Kind {
     SMALL_SNARE(List.of("minecraft:rabbit", "wildernature:squirrel", "backcountry:grouse", "backcountry:ptarmigan"), false, false),
-    LARGE_SNARE(List.of("cnc:beaver"), false, false),
-    DEADFALL(List.of("minecraft:rabbit", "wildernature:squirrel"), false, true),
+    LARGE_SNARE(List.of("minecraft:fox", "cnc:beaver"), false, false),
+    DEADFALL(List.of("minecraft:rabbit", "wildernature:squirrel", "clutterbestiary:stoat"), false, true),
     MOUSE_TRAP(List.of(), false, true),
     GILL_NET(List.of(), true, false),
     TIP_UP(List.of(), true, false);
@@ -42,7 +42,7 @@ public enum Kind {
     }
 
     public Item bait() {
-        return this == TIP_UP ? Things.GAME_GUTS.get() : Things.CRICKET.get();
+        return this == TIP_UP || this == LARGE_SNARE ? Things.GAME_GUTS.get() : Things.CRICKET.get();
     }
 
     public boolean takes(ItemStack stack) {

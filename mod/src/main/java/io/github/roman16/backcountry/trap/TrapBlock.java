@@ -7,7 +7,9 @@ import io.github.roman16.backcountry.guide.FieldNotes;
 import io.github.roman16.backcountry.guide.Guide;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -45,6 +47,8 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 8, 14);
     private static final int WATER_REACH = 2;
+    private static final ResourceLocation FOX = ResourceLocation.withDefaultNamespace("fox");
+    private static final ResourceLocation ICE_HOLE = ResourceLocation.fromNamespaceAndPath("riverfishing", "ice_hole");
     private final Kind kind;
 
     public TrapBlock(Properties properties, Kind kind) {
@@ -92,8 +96,7 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
         BlockPos below = pos.below();
         return switch (kind) {
             case GILL_NET -> level.getFluidState(pos).is(FluidTags.WATER) && level.getFluidState(pos).isSource();
-            case TIP_UP -> level.getFluidState(below).is(FluidTags.WATER) && Direction.Plane.HORIZONTAL.stream().anyMatch(side -> level.getBlockState(below.relative(side)).is(BlockTags.ICE));
-            case LARGE_SNARE -> sturdy(level, below) && nearWater(level, pos);
+            case TIP_UP -> hole(level, below) && Direction.Plane.HORIZONTAL.stream().anyMatch(side -> level.getBlockState(below.relative(side)).is(BlockTags.ICE));
             default -> sturdy(level, below) && level.getFluidState(pos).isEmpty();
         };
     }
@@ -102,7 +105,12 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
         return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
     }
 
-    private static boolean nearWater(LevelReader level, BlockPos pos) {
+    private static boolean hole(LevelReader level, BlockPos at) {
+        return level.getFluidState(at).is(FluidTags.WATER) || BuiltInRegistries.BLOCK.getKey(level.getBlockState(at).getBlock()).equals(ICE_HOLE)
+                && level.getFluidState(at.below()).is(FluidTags.WATER);
+    }
+
+    public static boolean nearWater(LevelReader level, BlockPos pos) {
         for (BlockPos at : BlockPos.betweenClosed(pos.offset(-WATER_REACH, -1, -WATER_REACH), pos.offset(WATER_REACH, 0, WATER_REACH))) {
             if (level.getFluidState(at).is(FluidTags.WATER)) {
                 return true;
@@ -151,6 +159,9 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
                 player.displayClientMessage(Component.translatable("message.backcountry.trap_took", taken.getHoverName()), true);
                 if (player instanceof ServerPlayer server) {
                     Guide.did(server, kind == Kind.TIP_UP ? Deed.TIP_UP_CATCH : Deed.TRAP_CATCH);
+                    if (FOX.equals(taken.get(Things.ANIMAL_TYPE.get()))) {
+                        Guide.did(server, Deed.TRAPPED_FOX);
+                    }
                     FieldNotes.caught(server, taken);
                 }
                 if (!player.getInventory().add(taken)) {

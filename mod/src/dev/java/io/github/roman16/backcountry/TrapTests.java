@@ -7,6 +7,7 @@ import io.github.roman16.backcountry.food.Fish;
 import io.github.roman16.backcountry.hunt.CarcassItem;
 import io.github.roman16.backcountry.hunt.Track;
 import io.github.roman16.backcountry.hunt.Tracks;
+import io.github.roman16.backcountry.trap.Kind;
 import io.github.roman16.backcountry.trap.TrapBlock;
 import io.github.roman16.backcountry.trap.TrapEntity;
 import java.lang.reflect.Method;
@@ -39,6 +40,10 @@ public final class TrapTests {
     private static final int PIKE_GRAMS = 3900;
     private static final double PIKE_KCAL = 1879.8;
     private static final double CLOSE = 0.5;
+    private static final int CATCHES = 8;
+    private static final double AN_HOUR = 1;
+    private static final int STOAT_TRIES = 4096;
+    private static final int FREEZE_TICKS = 64;
 
     private TrapTests() {}
 
@@ -155,6 +160,71 @@ public final class TrapTests {
         ItemStack made = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, helper.getLevel())
                 .map(recipe -> recipe.value().assemble(grid, helper.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
         check(helper, made.is(Things.SNARE_WIRE.get()), "two iron nuggets made " + made);
+        helper.succeed();
+    }
+
+    private static BlockPos taiga(GameTestHelper helper, BlockPos pos) {
+        BlockPos at = helper.absolutePos(pos);
+        var server = helper.getLevel().getServer();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput().withLevel(helper.getLevel()),
+                "fillbiome %d %d %d %d %d %d minecraft:taiga".formatted(at.getX() - 4, at.getY() - 4, at.getZ() - 4, at.getX() + 4, at.getY() + 4, at.getZ() + 4));
+        return at;
+    }
+
+    @GameTest(template = "empty")
+    public static void aLargeSnareTakesFoxesAndBeaversByWater(GameTestHelper helper) {
+        check(helper, Kind.LARGE_SNARE.takes(new ItemStack(Things.GAME_GUTS.get())) && !Kind.LARGE_SNARE.takes(new ItemStack(Things.CRICKET.get())),
+                "the Large Snare does not take Game Guts as its bait");
+        BlockPos dry = new BlockPos(2, 1, 2);
+        helper.setBlock(dry.below(), Blocks.GRASS_BLOCK);
+        helper.setBlock(dry, Things.LARGE_SNARE.get().defaultBlockState());
+        check(helper, helper.getBlockState(dry).is(Things.LARGE_SNARE.get()), "a Large Snare could not be set away from water");
+        taiga(helper, dry);
+        for (int i = 0; i < CATCHES; i++) {
+            TrapEntity snare = trap(helper, dry);
+            snare.watch(helper.getLevel(), LONG_WAIT_HOURS);
+            check(helper, snare.caught().is(Things.CARCASS_ITEM.get()), "a Large Snare set " + LONG_WAIT_HOURS + " h in the taiga caught " + snare.caught());
+            check(helper, CarcassItem.animal(snare.caught()) == EntityType.FOX, "a Large Snare away from water caught " + CarcassItem.animal(snare.caught()));
+            snare.take();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aDeadfallTakesStoats(GameTestHelper helper) {
+        check(helper, Kind.DEADFALL.animals().contains(ResourceLocation.fromNamespaceAndPath("clutterbestiary", "stoat")), "the Deadfall takes no stoats");
+        BlockPos pos = new BlockPos(2, 1, 2);
+        helper.setBlock(pos.below(), Blocks.GRASS_BLOCK);
+        helper.setBlock(pos, Things.DEADFALL.get().defaultBlockState());
+        taiga(helper, pos);
+        boolean stoat = false;
+        for (int i = 0; i < STOAT_TRIES && !stoat; i++) {
+            TrapEntity deadfall = trap(helper, pos);
+            deadfall.watch(helper.getLevel(), AN_HOUR);
+            stoat = !deadfall.caught().isEmpty() && BuiltInRegistries.ENTITY_TYPE.getKey(CarcassItem.animal(deadfall.caught())).getPath().equals("stoat");
+            deadfall.take();
+        }
+        check(helper, stoat, "a Deadfall never caught a stoat");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aTipUpKeepsItsHoleOpen(GameTestHelper helper) {
+        BlockPos hole = new BlockPos(3, 2, 3);
+        for (BlockPos at : BlockPos.betweenClosed(new BlockPos(1, 1, 1), new BlockPos(5, 1, 5))) {
+            helper.setBlock(at, Blocks.WATER);
+        }
+        for (BlockPos at : BlockPos.betweenClosed(new BlockPos(1, 2, 1), new BlockPos(5, 2, 5))) {
+            helper.setBlock(at, Blocks.ICE);
+        }
+        helper.setBlock(hole, BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("riverfishing", "ice_hole")));
+        helper.setBlock(hole.above(), Things.TIP_UP.get().defaultBlockState());
+        check(helper, helper.getBlockState(hole.above()).canSurvive(helper.getLevel(), helper.absolutePos(hole.above())), "a Tip-Up cannot stand on an auger's hole");
+        BlockPos at = helper.absolutePos(hole);
+        for (int i = 0; i < FREEZE_TICKS; i++) {
+            helper.getLevel().getBlockState(at).randomTick(helper.getLevel(), at, helper.getLevel().random);
+        }
+        check(helper, BuiltInRegistries.BLOCK.getKey(helper.getBlockState(hole).getBlock()).getPath().equals("ice_hole"), "the hole under a Tip-Up froze over");
         helper.succeed();
     }
 }

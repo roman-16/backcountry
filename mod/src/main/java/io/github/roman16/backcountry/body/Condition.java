@@ -19,9 +19,7 @@ public enum Condition {
     RABBIT_STARVATION(false, false),
     SHELLFISH_POISONING(false, false),
     NUMB_HANDS(false, false),
-    EXHAUSTED(false, false),
-    FROSTNIP(false, false),
-    BLISTERS(true, true);
+    FROSTNIP(false, false);
 
     private final boolean bandaged;
     private final boolean medKit;

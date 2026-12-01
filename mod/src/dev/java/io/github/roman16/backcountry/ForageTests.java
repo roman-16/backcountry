@@ -5,6 +5,7 @@ import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.fire.FirewoodItem;
 import io.github.roman16.backcountry.food.BirchTapBlock;
+import io.github.roman16.backcountry.food.FireweedBlock;
 import io.github.roman16.backcountry.food.Fish;
 import io.github.roman16.backcountry.food.Seasons;
 import io.github.roman16.backcountry.food.Spoilage;
@@ -12,6 +13,7 @@ import io.github.roman16.backcountry.food.StewRecipe;
 import io.github.roman16.backcountry.gear.CampPotEntity;
 import io.github.roman16.backcountry.gear.Water;
 import io.github.roman16.backcountry.gear.WaterVesselItem;
+import io.github.roman16.backcountry.trap.Wilds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,6 +24,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +41,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(Backcountry.MODID)
 @PrefixGameTestTemplate(false)
 public final class ForageTests {
+    private static final int JANUARY = 1;
+    private static final int MAY = 5;
+    private static final int JUNE = 6;
+    private static final int JULY = 7;
+    private static final int AUGUST = 8;
+    private static final int SEPTEMBER = 9;
     private static final int TICKS_A_SECOND = 20;
     private static final double CLOSE = 0.01;
     private static final double COLD_C = -20;
@@ -153,6 +162,41 @@ public final class ForageTests {
         var recipe = helper.getLevel().getRecipeManager().byKey(Backcountry.id("softwood_from_dead_spruce")).orElseThrow();
         ItemStack split = recipe.value().getResultItem(helper.getLevel().registryAccess());
         check(helper, FirewoodItem.catches(split) && FirewoodItem.seasoning(split) >= 1, "dead spruce split into " + split + " at " + FirewoodItem.seasoning(split));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void fernsGiveFiddleheadsInSpring(GameTestHelper helper) {
+        RandomSource random = helper.getLevel().random;
+        int fern = Wilds.fiddleheads(Blocks.FERN.defaultBlockState(), MAY, random);
+        int large = Wilds.fiddleheads(Blocks.LARGE_FERN.defaultBlockState(), JUNE, random);
+        check(helper, fern >= 1 && fern <= 2, "a fern in May gave " + fern + " fiddleheads");
+        check(helper, large >= 2 && large <= 4, "a large fern in June gave " + large + " fiddleheads");
+        check(helper, Wilds.fiddleheads(Blocks.FERN.defaultBlockState(), AUGUST, random) == 0, "a fern gave fiddleheads in August");
+        check(helper, Wilds.fiddleheads(Blocks.SHORT_GRASS.defaultBlockState(), MAY, random) == 0, "grass gave fiddleheads");
+        Nutrition raw = Nutrition.of(new ItemStack(Things.FIDDLEHEADS.get())).orElseThrow();
+        Nutrition cooked = Nutrition.of(new ItemStack(Things.COOKED_FIDDLEHEADS.get())).orElseThrow();
+        check(helper, raw.poisoning() > 0 && raw.vitaminC() > 0, "raw fiddleheads neither sicken nor carry vitamin C");
+        check(helper, cooked.poisoning() == 0 && cooked.vitaminC() == 0, "cooked fiddleheads sicken or kept their vitamin C");
+        check(helper, Nutrition.of(new ItemStack(Items.DANDELION)).filter(dandelion -> dandelion.vitaminC() > 0).isPresent(), "a dandelion is no food with vitamin C");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void fireweedGivesShootsInSpring(GameTestHelper helper) {
+        check(helper, FireweedBlock.stage(MAY) == FireweedBlock.Stage.SHOOTS && FireweedBlock.stage(JULY) == FireweedBlock.Stage.FLOWERS
+                && FireweedBlock.stage(SEPTEMBER) == FireweedBlock.Stage.FLUFF && FireweedBlock.stage(JANUARY) == FireweedBlock.Stage.STALK, "fireweed's year is out of step");
+        BlockPos pos = new BlockPos(2, 1, 2);
+        helper.setBlock(pos.below(), Blocks.GRASS_BLOCK);
+        helper.setBlock(pos, Things.FIREWEED.get().defaultBlockState().setValue(FireweedBlock.STAGE, FireweedBlock.Stage.SHOOTS));
+        helper.useBlock(pos);
+        check(helper, helper.getBlockState(pos).getValue(FireweedBlock.STAGE) == FireweedBlock.Stage.PICKED, "picked fireweed kept its shoots");
+        AABB around = new AABB(helper.absolutePos(pos)).inflate(2);
+        check(helper, helper.getLevel().getEntitiesOfClass(ItemEntity.class, around).stream().anyMatch(item -> item.getItem().is(Things.FIREWEED_SHOOTS.get())),
+                "picking fireweed gave no shoots");
+        helper.setBlock(pos, Things.FIREWEED.get().defaultBlockState().setValue(FireweedBlock.STAGE, FireweedBlock.Stage.FLOWERS));
+        helper.useBlock(pos);
+        check(helper, helper.getBlockState(pos).getValue(FireweedBlock.STAGE) == FireweedBlock.Stage.FLOWERS, "flowering fireweed was picked");
         helper.succeed();
     }
 }

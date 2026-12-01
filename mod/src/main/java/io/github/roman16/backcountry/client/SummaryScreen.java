@@ -70,6 +70,7 @@ public class SummaryScreen extends Screen {
         panelTop = titleTop + TITLE_ROOM;
         int buttons = panelTop + PANEL_HEIGHT + EDGE;
         if (summary.kind() == Summary.Kind.YEAR) {
+            Messages.yearSeen();
             addRenderableWidget(Button.builder(Component.translatable("summary.backcountry.go_on", Calendar.year(summary.day()) + 1), button -> onClose())
                     .bounds((width - BUTTON_WIDTH) / 2, buttons, BUTTON_WIDTH, BUTTON_HEIGHT).build());
             return;
@@ -171,7 +172,7 @@ public class SummaryScreen extends Screen {
             graphics.drawString(font, line.name(), x, y, Look.TEXT, false);
             Component note = note(line);
             if (note != null) {
-                graphics.drawString(font, note, x + font.width(line.name()) + 4, y, line.end() == Summary.Kind.LIVING ? Look.TEXT_QUIET : Look.DANGER, false);
+                graphics.drawString(font, note, x + font.width(line.name()) + 4, y, line.end() == Summary.Kind.LIVING || line.end() == Summary.Kind.FLEW_OUT ? Look.TEXT_QUIET : Look.DANGER, false);
             }
             graphics.drawString(font, Component.translatable("summary.backcountry.weights", Words.one(line.fromKg()), Words.one(line.toKg())), x, y + LINE - 2,
                     Look.TEXT_QUIET, false);

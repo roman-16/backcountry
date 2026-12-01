@@ -25,7 +25,7 @@ public sealed interface Check {
 
     record Reach(int month) implements Check {}
 
-    record YearsEnd() implements Check {}
+    record YearLived() implements Check {}
 
     record InCabin() implements Check {}
 

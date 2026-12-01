@@ -86,6 +86,16 @@ final class JeiSources {
         sources.add(new Source(Source.Page.GATHERING, List.of(List.of(new ItemStack(Items.GRASS_BLOCK), new ItemStack(Items.DIRT)), tagged(ItemTags.SHOVELS)),
                 List.of(stack("riverfishing:worm")), Component.translatable("jei.backcountry.gathering.worm", Math.round(balance.bait().dryWormChance() * PERCENT),
                         Math.round(balance.bait().rainWormChance() * PERCENT))));
+        Balance.Forage forage = balance.forage();
+        Component spring = Component.translatable("jei.backcountry.months", Words.month(forage.greensMonths().getFirst().intValue()),
+                Words.month(forage.greensMonths().getLast().intValue()));
+        sources.add(new Source(Source.Page.GATHERING, List.of(List.of(new ItemStack(Items.FERN), new ItemStack(Items.LARGE_FERN))), List.of(new ItemStack(Things.FIDDLEHEADS.get())),
+                Component.translatable("jei.backcountry.gathering.fiddleheads", spring)));
+        sources.add(new Source(Source.Page.GATHERING, List.of(), List.of(new ItemStack(Things.FIREWEED_SHOOTS.get())),
+                Component.translatable("jei.backcountry.gathering.fireweed", spring)));
+        sources.add(new Source(Source.Page.GATHERING, List.of(List.of(new ItemStack(Items.SPRUCE_LEAVES)), tagged(Things.KNIVES)), List.of(new ItemStack(Things.SPRUCE_TIPS.get())),
+                Component.translatable("jei.backcountry.gathering.spruce_tips", spring)));
+        sources.add(new Source(Source.Page.GATHERING, List.of(), List.of(new ItemStack(Items.DANDELION)), Component.translatable("jei.backcountry.gathering.dandelion")));
         sources.add(new Source(Source.Page.GATHERING, List.of(grass), List.of(new ItemStack(Things.CRICKET.get())),
                 Component.translatable("jei.backcountry.gathering.cricket", Math.round(balance.bait().cricketChance() * PERCENT))));
         sources.add(new Source(Source.Page.GATHERING, List.of(List.of(stack("projectvibrantjourneys:natural_cobweb")), tagged(Things.KNIVES)), List.of(new ItemStack(Items.STRING)),
@@ -115,8 +125,9 @@ final class JeiSources {
             int fattest = animal.fat().stream().mapToInt(Integer::intValue).max().orElse(0);
             List<ItemStack> cuts = animal.cuts().stream().map(cut -> new ItemStack(cut.item(), cut.item() == Things.ANIMAL_FAT.get() && fattest > 0 ? fattest : cut.count()))
                     .toList();
-            Component note = animal.kg() >= Balance.get().hunting().carryKg() ? Component.translatable("jei.backcountry.dressing.heavy", Math.round(animal.kg()))
-                    : Component.translatable("jei.backcountry.dressing", Math.round(animal.kg()));
+            String kg = animal.kg() < 1 ? Words.one(animal.kg()) : Long.toString(Math.round(animal.kg()));
+            Component note = animal.kg() >= Balance.get().hunting().carryKg() ? Component.translatable("jei.backcountry.dressing.heavy", kg)
+                    : Component.translatable("jei.backcountry.dressing", kg);
             String habitat = animal.habitat().location().getPath();
             note = note.copy().append(" ").append(Component.translatable("jei.backcountry.dressing.lives", Component.translatable("jei.backcountry.habitat." + habitat),
                     animal.months().equals(List.of(1, 12)) ? Component.translatable("jei.backcountry.all_year")

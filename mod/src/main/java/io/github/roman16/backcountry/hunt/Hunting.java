@@ -232,6 +232,9 @@ public final class Hunting {
             return;
         }
         event.setCanceled(true);
+        if (Animal.of(dead.getType()).get().cuts().isEmpty()) {
+            return;
+        }
         BlockPos at = dead.blockPosition();
         for (int climb = 0; climb < CLIMB && !(level.getBlockState(at).canBeReplaced()); climb++) {
             at = at.above();

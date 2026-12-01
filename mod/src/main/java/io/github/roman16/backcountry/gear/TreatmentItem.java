@@ -38,7 +38,7 @@ public final class TreatmentItem extends Item {
         for (var entry : body.conditions.entrySet()) {
             Condition condition = entry.getKey();
             boolean treated = switch (treatment) {
-                case BANDAGE -> condition == Condition.BLISTERS || condition.takesBandage() && !entry.getValue().bandaged;
+                case BANDAGE -> condition.takesBandage() && !entry.getValue().bandaged;
                 case MED_KIT -> condition.curedByMedKit();
                 case SALVE -> Afflictions.salves(condition);
             };

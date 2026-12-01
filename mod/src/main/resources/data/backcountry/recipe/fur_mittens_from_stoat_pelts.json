@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": {
+      "item": "backcountry:cured_hide"
+    },
+    "S": {
+      "item": "backcountry:stoat_pelt"
+    }
+  },
+  "pattern": [
+    "SLS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "backcountry:fur_mittens"
+  }
+}

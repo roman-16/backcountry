@@ -166,13 +166,11 @@ public final class Metabolism {
         if (asleep) {
             body.energy += hours / energy.sleepHoursToFull() * (bitten ? balance.mosquitoes().sleepShare() : 1) * (body.smoky ? balance.rooms().smokySleep() : 1)
                     * (Spirits.low(body.spirits) ? balance.spirits().lowSleep() : 1);
-            body.awakeTicks = 0;
         } else {
             body.energy -= hours / energy.awakeHoursToEmpty() + (bitten ? hours * balance.mosquitoes().energyPerHour() : 0);
-            body.awakeTicks += ticks;
         }
         body.energy += absorbed / energy.digestKcalToFull();
-        body.energy = Math.max(0, Math.min(body.has(Condition.EXHAUSTED) ? balance.conditions().exhaustedEnergy() : 1, body.energy));
+        body.energy = Math.max(0, Math.min(1, body.energy));
         double thirst = balance.water().needLDay() * days * (body.has(Condition.GUT_INFECTION) ? balance.conditions().gutWater() : 1)
                 * (body.has(Condition.RABBIT_STARVATION) ? balance.conditions().rabbitWater() : 1);
         if (body.coreC > balance.warmth().sweatCoreC()) {
@@ -278,9 +276,6 @@ public final class Metabolism {
             double blocks = Math.sqrt(Math.pow(now.x - body.lastPosition.x, 2) + Math.pow(now.z - body.lastPosition.z, 2));
             if (blocks < TELEPORT_BLOCKS && player.getVehicle() == null) {
                 Exertion.stride(player, body, body.lastPosition, now);
-                if (player.onGround() && !player.isInWater() && body.wetness >= Balance.get().conditions().blistersWetness()) {
-                    body.wetBlocks += blocks;
-                }
             }
         }
         body.lastPosition = now;
@@ -288,7 +283,7 @@ public final class Metabolism {
 
     private static void hold(ServerPlayer player, Body body) {
         Balance.Energy energy = Balance.get().energy();
-        boolean tired = body.energy < energy.sprintBelow() || body.has(Condition.BLISTERS) || body.has(Condition.FROSTBITE) || body.has(Condition.SEVERE_FROSTBITE)
+        boolean tired = body.energy < energy.sprintBelow() || body.has(Condition.FROSTBITE) || body.has(Condition.SEVERE_FROSTBITE)
                 || body.has(Condition.HYPOTHERMIA) || body.has(Condition.SEVERE_HYPOTHERMIA) || body.has(Condition.SHELLFISH_POISONING);
         player.getFoodData().setFoodLevel(tired ? TIRED_FOOD : HELD_FOOD);
         player.getFoodData().setSaturation(0);

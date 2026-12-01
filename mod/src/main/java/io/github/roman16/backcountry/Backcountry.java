@@ -44,6 +44,7 @@ public final class Backcountry {
         });
         bus.addListener(ModifyDefaultComponentsEvent.class, event -> {
             event.modify(Items.BROWN_MUSHROOM, patch -> patch.set(DataComponents.FOOD, EDIBLE));
+            event.modify(Items.DANDELION, patch -> patch.set(DataComponents.FOOD, EDIBLE));
             event.modify(Items.RED_MUSHROOM, patch -> patch.set(DataComponents.FOOD, EDIBLE));
             event.modifyMatching(Fish::is, patch -> patch.set(DataComponents.FOOD, EDIBLE));
         });

@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
+import io.github.roman16.backcountry.food.Seasons;
+import io.github.roman16.backcountry.hunt.Hunting;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -20,8 +22,11 @@ public class SpruceNeedlesModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
-        int most = Balance.get().forage().needlesALeaf();
-        loot.add(new ItemStack(Things.SPRUCE_NEEDLES.get(), 1 + context.getRandom().nextInt(most)));
+        Balance.Forage forage = Balance.get().forage();
+        loot.add(new ItemStack(Things.SPRUCE_NEEDLES.get(), 1 + context.getRandom().nextInt(forage.needlesALeaf())));
+        if (Hunting.months(Seasons.month(context.getLevel()), forage.greensMonths())) {
+            loot.add(new ItemStack(Things.SPRUCE_TIPS.get(), 1 + context.getRandom().nextInt(forage.tipsALeaf())));
+        }
         return loot;
     }
 

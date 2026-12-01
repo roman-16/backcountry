@@ -12,11 +12,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
@@ -39,6 +42,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @EventBusSubscriber(modid = Backcountry.MODID)
 public final class Director {
+    private static final ResourceLocation SEA_OTTER = ResourceLocation.fromNamespaceAndPath("animalgarden_seaotter", "seaotter");
+    private static final ResourceLocation STOAT = ResourceLocation.fromNamespaceAndPath("clutterbestiary", "stoat");
     private static final int TICKS_A_SECOND = 20;
     private static final double SECONDS_A_DAY = 1200;
     private static final double EYE_ABOVE = 1;
@@ -124,9 +129,7 @@ public final class Director {
             at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
             Entity entity = type.spawn(level, at, MobSpawnType.EVENT);
             if (entity != null) {
-                if (entity instanceof Rabbit rabbit) {
-                    rabbit.setVariant(Hunting.white(level) ? Rabbit.Variant.WHITE : Rabbit.Variant.BROWN);
-                }
+                coat(level, entity);
                 if (entity instanceof Mob bear && Bears.is(type)) {
                     if (Bears.salmonRun(level)) {
                         Bears.fishing(bear, spot.get());
@@ -182,5 +185,24 @@ public final class Director {
             }
         }
         return false;
+    }
+
+    public static void coat(ServerLevel level, Entity entity) {
+        boolean white = Hunting.white(level);
+        if (entity instanceof Rabbit rabbit) {
+            rabbit.setVariant(white ? Rabbit.Variant.WHITE : Rabbit.Variant.BROWN);
+        }
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        if (id.equals(STOAT)) {
+            recoat(entity, tag -> tag.putString("Variant", STOAT.getNamespace() + ":" + (white ? "winter" : "summer")));
+        } else if (id.equals(SEA_OTTER)) {
+            recoat(entity, tag -> tag.putInt("FurColor", 0));
+        }
+    }
+
+    private static void recoat(Entity entity, Consumer<CompoundTag> coat) {
+        CompoundTag tag = entity.saveWithoutId(new CompoundTag());
+        coat.accept(tag);
+        entity.load(tag);
     }
 }

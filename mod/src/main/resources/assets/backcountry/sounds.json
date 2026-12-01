@@ -1,4 +1,10 @@
 {
+  "floatplane": {
+    "sounds": [
+      "backcountry:floatplane"
+    ],
+    "subtitle": "subtitles.backcountry.floatplane"
+  },
   "loon": {
     "sounds": [
       "backcountry:loon"

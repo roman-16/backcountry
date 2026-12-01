@@ -59,7 +59,7 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
     public record Coast(double clamChance, double driftwoodPerDay, double galeKmh, double galeShare, int most, double musselsPerDay, int nestMonth, double nestsPerDay,
             int reachBlocks, int tries, int unseenBlocks) {}
 
-    public record Conditions(double bareSkinC, double blistersWetBlocks, double blistersWetness, double burnsDays, double dryWetness, double exhaustedAwakeDays, double exhaustedEnergy, double feverBurn, double frostStageHours, double gutAbsorb, double gutDays, double gutLakeChance, double gutOnsetDays, double gutStreamChance, double gutWater, double hypothermiaCoreC, double infectionChance, double infectionDays, double numbOnsetHours, double parasitesAbsorb, double parasitesChance, double poisoningDays, double rabbitAbsorb, int rabbitCureDays, double rabbitFatShare, int rabbitOnsetDays, double rabbitProteinG, double rabbitWater, double scurvyBurn, double severeHypothermiaCoreC, double shellfishChance, double shellfishHours, List<Double> shellfishMonths, double shellfishSummerChance, double vomitL) {}
+    public record Conditions(double bareSkinC, double burnsDays, double dryWetness, double feverBurn, double frostStageHours, double gutAbsorb, double gutDays, double gutLakeChance, double gutOnsetDays, double gutStreamChance, double gutWater, double hypothermiaCoreC, double infectionChance, double infectionDays, double numbOnsetHours, double parasitesAbsorb, double parasitesChance, double poisoningDays, double rabbitAbsorb, int rabbitCureDays, double rabbitFatShare, int rabbitOnsetDays, double rabbitProteinG, double rabbitWater, double scurvyBurn, double severeHypothermiaCoreC, double shellfishChance, double shellfishHours, List<Double> shellfishMonths, double shellfishSummerChance, double vomitL) {}
 
     public record Cooking(double potL, double servingL, double stewHours) {}
 
@@ -83,7 +83,9 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
 
     public record FishWheel(int most, double othersPerDay, double runPerDay) {}
 
-    public record Forage(int needlesALeaf, double rootsChance, double sapChance, double sapKcalPerL, double sapLPerStep, List<Double> sapMonths, double syrupL, int syrupSeconds, double teaVitaminCMgPerL) {}
+    public record Forage(int fiddleheadsAFern, List<Double> fireweedFlowerMonths, List<Double> fireweedFluffMonths, List<Double> greensMonths, int needlesALeaf, double rootsChance,
+            double sapChance, double sapKcalPerL, double sapLPerStep, List<Double> sapMonths, int shootsAPick, double shootsRegrowChance, double syrupL, int syrupSeconds,
+            double teaVitaminCMgPerL, int tipsALeaf) {}
 
     public record Graphics(List<Integer> farViewChunks, List<String> farViewDetail, List<String> farViewThreads, List<String> heldLight, List<String> profiles,
             List<Integer> renderChunks, List<Integer> simulationChunks) {}

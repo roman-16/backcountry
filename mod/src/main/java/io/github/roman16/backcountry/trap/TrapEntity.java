@@ -95,7 +95,7 @@ public final class TrapEntity extends BlockEntity implements Inspectable {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
             Optional<Animal> animal = Animal.of(type);
             if (animal.isEmpty() || !animal.get().inSeason(Seasons.month(level)) || day - team.lastTaken(id.toString()) < animal.get().restDays()
-                    || !level.getBiome(worldPosition).is(animal.get().habitat())) {
+                    || !level.getBiome(worldPosition).is(animal.get().habitat()) || animal.get().nearWater() && !TrapBlock.nearWater(level, worldPosition)) {
                 continue;
             }
             double run = kind() == Kind.SMALL_SNARE && animal.get().track().map(track -> onRun(level, track)).orElse(false) ? traps.runShare() : 1;

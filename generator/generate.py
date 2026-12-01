@@ -49,6 +49,7 @@ OPPOSITE = {"down": "up", "east": "west", "north": "south", "south": "north", "u
 ENDS = {"x": ("east", "west"), "y": ("down", "up"), "z": ("north", "south")}
 ACROSS = {"x": ("down", "north", "south", "up"), "y": (), "z": ("east", "west")}
 BUSHES = ("baneberry_bush", "blueberry_bush", "highbush_cranberry_bush", "salmonberry_bush")
+FIREWEED_STAGES = ("flowers", "fluff", "picked", "shoots", "stalk")
 PIECE = 4
 PIECES_A_ROW = 4
 BRIGHTEST = 15
@@ -868,6 +869,19 @@ def food():
             ASSETS / f"blockstates/{bush}.json",
             {"variants": {f"age={stage}": {"model": f"backcountry:block/{bush}_stage{stage}"} for stage in range(4)}},
         )
+    for stage in FIREWEED_STAGES:
+        write_json(
+            ASSETS / f"models/block/fireweed_{stage}.json",
+            {
+                "parent": "minecraft:block/cross",
+                "render_type": "minecraft:cutout",
+                "textures": {"cross": f"backcountry:block/fireweed_{stage}"},
+            },
+        )
+    write_json(
+        ASSETS / "blockstates/fireweed.json",
+        {"variants": {f"stage={stage}": {"model": f"backcountry:block/fireweed_{stage}"} for stage in FIREWEED_STAGES}},
+    )
     spile = [8, 8, 16]
     for name, dripping in (("birch_tap", []), ("birch_tap_dripping", [box([7, 5, 10], [8, 6, 11], "#sap")])):
         model(
@@ -1141,9 +1155,19 @@ def traps():
 
 
 def sounds():
-    target = ASSETS / "sounds/loon.ogg"
+    phase = "2*PI*(95*t-8*log(cosh(1.5*(t-3.5))))"
+    buzz = f"(sin({phase})+0.5*sin(2*{phase})+0.33*sin(3*{phase})+0.25*sin(4*{phase}))"
+    drone = f"0.3*{buzz}*(0.8+0.2*sin(2*PI*24*t))*exp(-pow((t-3.5)/2.2,2))*min(1,(7-t)*2)"
+    synthesized = {
+        "floatplane": (drone, 7),
+        "loon": ("0.5*sin(2*PI*(620*t+70*t*t+6*sin(2*PI*5*t)))*min(1,t*4)*min(1,(2.4-t)*2)", 2.4),
+    }
+    for name, (wave, seconds) in synthesized.items():
+        synthesize(ASSETS / f"sounds/{name}.ogg", wave, seconds)
+
+
+def synthesize(target, wave, seconds):
     target.parent.mkdir(parents=True, exist_ok=True)
-    wail = "0.5*sin(2*PI*(620*t+70*t*t+6*sin(2*PI*5*t)))*min(1,t*4)*min(1,(2.4-t)*2)"
     subprocess.run(
         [
             "ffmpeg",
@@ -1153,7 +1177,7 @@ def sounds():
             "-f",
             "lavfi",
             "-i",
-            f"aevalsrc='{wail}':s=22050:d=2.4",
+            f"aevalsrc='{wave}':s=22050:d={seconds}",
             "-ac",
             "1",
             "-c:a",

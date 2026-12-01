@@ -197,6 +197,17 @@
         }
       ]
     },
+    "animalgarden_seaotter:seaotter": {
+      "habitat": "#minecraft:is_ocean",
+      "near_water": true,
+      "group": [
+        1,
+        4
+      ],
+      "per_day": 0.25,
+      "cap": 4,
+      "kg": 30
+    },
     "backcountry:grouse": {
       "habitat": "#minecraft:is_taiga",
       "group": [
@@ -253,6 +264,17 @@
         {
           "item": "minecraft:feather",
           "count": 2
+        }
+      ]
+    },
+    "clutterbestiary:stoat": {
+      "habitat": "#minecraft:is_taiga",
+      "per_day": 0.25,
+      "cap": 2,
+      "kg": 0.2,
+      "cuts": [
+        {
+          "item": "backcountry:stoat_pelt"
         }
       ]
     },

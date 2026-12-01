@@ -33,10 +33,6 @@ public final class Afflictions {
                     }
                     yield affliction.bandaged && affliction.days >= rules.infectionDays();
                 }
-                case BLISTERS -> {
-                    affliction.days = body.wetness < rules.dryWetness() ? affliction.days + days : 0;
-                    yield affliction.days >= 1;
-                }
                 case BURNS -> {
                     affliction.days += affliction.bandaged ? 2 * days : days;
                     yield affliction.days >= rules.burnsDays();
@@ -44,7 +40,6 @@ public final class Afflictions {
                 case GUT_INFECTION -> (affliction.days += days) >= rules.gutDays();
                 case FOOD_POISONING -> (affliction.days += days) >= rules.poisoningDays();
                 case SCURVY -> body.vitaminCMg >= balance.body().vitaminCMgDay();
-                case EXHAUSTED -> body.awakeTicks < rules.exhaustedAwakeDays() * HOURS_A_DAY * 1000;
                 case RABBIT_STARVATION -> body.fattyDays >= rules.rabbitCureDays();
                 case NUMB_HANDS -> body.numbHours <= 0;
                 case SHELLFISH_POISONING -> {
@@ -74,15 +69,8 @@ public final class Afflictions {
                 body.gutFrom = null;
             }
         }
-        if (body.wetBlocks >= rules.blistersWetBlocks()) {
-            body.wetBlocks = 0;
-            body.afflict(Condition.BLISTERS);
-        }
         if (body.vitaminCMg <= 0) {
             body.afflict(Condition.SCURVY);
-        }
-        if (body.awakeTicks >= rules.exhaustedAwakeDays() * HOURS_A_DAY * 1000) {
-            body.afflict(Condition.EXHAUSTED);
         }
         frost(player, body, hours);
         hypothermia(body);
@@ -179,7 +167,7 @@ public final class Afflictions {
         while (afflictions.hasNext()) {
             Map.Entry<Condition, Body.Affliction> entry = afflictions.next();
             Condition condition = entry.getKey();
-            if (medKit && condition.curedByMedKit() || !medKit && condition == Condition.BLISTERS) {
+            if (medKit && condition.curedByMedKit()) {
                 afflictions.remove();
                 treated = true;
             } else if (!medKit && condition.takesBandage() && !entry.getValue().bandaged) {

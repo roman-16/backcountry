@@ -6,6 +6,42 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-01
+
+### Highlights
+
+- **Fly out** - once a survivor has lived a whole year, Fly out… under Live a whole year on the Messenger's Tasks page takes them off the island on a floatplane: the way to win.
+- **Spring greens** - fiddleheads, fireweed shoots, spruce tips and dandelions carry vitamin C through May and June, before the berries ripen.
+- **A winter trapline** - a Large Snare baited with Game Guts catches foxes and a Deadfall stoats, for Fur Mittens and the Fur Hat.
+- **New neighbours** - sea otters float off the coast and stoats turn white in the taiga's winter.
+
+### Added
+
+- Fly out: once a survivor has lived a whole year on the island, Fly out… under Live a whole year on the Messenger's Tasks page takes them off on a floatplane, the run's summary reading "Flew out". The Messenger alerts on the day it becomes possible.
+- Spring greens in May and June: fiddleheads from ferns, which make you sick 1 time in 2 raw and cook on a campfire, fireweed shoots picked from fireweed, and spruce tips from spruce leaves cut with a knife. Dandelions are food all year.
+- Fireweed in the meadows, birch forests and taiga, young shoots in spring and magenta spikes in July and August.
+- The Large Snare catches foxes, so a line of them through the winter gives Fox Pelts. The Winter task Trap a fox leads to Fur Mittens.
+- Sea otters off the coast, and stoats in the taiga, brown in summer and white in winter. A Deadfall catches stoats, and 2 Stoat Pelts and a Cured Hide make Fur Mittens.
+- The Messenger's Year page shows the spring greens and the shellfish blooms from June to August.
+- The Food task Eat spring greens.
+
+### Changed
+
+- The Large Snare sets on any ground and takes Game Guts as bait. Beavers come only to one within 2 blocks of water.
+- The rabbit is the Snowshoe Hare, and a snare's catch the Snowshoe Hare Carcass.
+- The year's task is each survivor's own, Live a whole year, counting their days on the island.
+
+### Removed
+
+- Blisters and Exhausted: wet boots and long days awake no longer stop sprinting or cap energy, and the Body page no longer counts hours awake.
+
+### Fixed
+
+- A Tip-Up stands on a hole cut by the Ice Auger, and the hole stays open under it.
+- The year's summary opens at the next join when the game closed before it showed.
+- Large ferns drop crickets from June to August, as JEI says.
+- A killed whale leaves no empty carcass.
+
 ## [3.6.0] - 2026-11-30
 
 ### Highlights

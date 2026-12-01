@@ -40,6 +40,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.animal.Rabbit;
 import net.minecraft.world.entity.animal.Wolf;
@@ -455,6 +456,20 @@ public final class WildernessTests {
         check(helper, ocean, "the water the drop-off " + shore.toShortString() + " faces is not the ocean");
         check(helper, DropOff.find(level, generator, RandomState.create(settings.value(), access.lookupOrThrow(Registries.NOISE), DROP_OFF_SEED)).equals(found),
                 "seed " + DROP_OFF_SEED + " drew a second drop-off");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void seaOttersAndStoatsFollowNoOne(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        for (String id : List.of("animalgarden_seaotter:seaotter", "clutterbestiary:stoat")) {
+            if (!(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id)).create(helper.getLevel()) instanceof TamableAnimal animal)) {
+                helper.fail(id + " is no tamable animal");
+                return;
+            }
+            animal.tame(player);
+            check(helper, !animal.isTame() && animal.getOwnerUUID() == null, id + " took an owner");
+        }
         helper.succeed();
     }
 }

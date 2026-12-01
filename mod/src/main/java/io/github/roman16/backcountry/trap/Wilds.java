@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
@@ -49,14 +50,37 @@ public final class Wilds {
         BlockState state = event.getState();
         BlockPos pos = event.getPos();
         Balance.Bait bait = Balance.get().bait();
-        if ((state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)) && Hunting.months(Seasons.month(level), bait.cricketMonths())
+        boolean fern = state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN);
+        if ((state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || fern) && Hunting.months(Seasons.month(level), bait.cricketMonths())
                 && level.random.nextDouble() < bait.cricketChance()) {
-            event.getDrops().add(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(Things.CRICKET.get())));
+            drop(event, new ItemStack(Things.CRICKET.get()));
+        }
+        int fiddleheads = fiddleheads(state, Seasons.month(level), level.random);
+        if (fiddleheads > 0) {
+            drop(event, new ItemStack(Things.FIDDLEHEADS.get(), fiddleheads));
         }
         if (state.is(BlockTags.DIRT) && event.getTool().getItem() instanceof ShovelItem && Climate.airC(level, pos, Calendar.day(level)) > 0
                 && level.random.nextDouble() < (rainedLately(level, pos) ? bait.rainWormChance() : bait.dryWormChance())) {
-            event.getDrops().add(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(BuiltInRegistries.ITEM.get(WORM))));
+            drop(event, new ItemStack(BuiltInRegistries.ITEM.get(WORM)));
         }
+    }
+
+    public static int fiddleheads(BlockState state, int month, RandomSource random) {
+        Balance.Forage forage = Balance.get().forage();
+        if (!Hunting.months(month, forage.greensMonths())) {
+            return 0;
+        }
+        int ferns = state.is(Blocks.LARGE_FERN) ? 2 : state.is(Blocks.FERN) ? 1 : 0;
+        int fiddleheads = 0;
+        for (int i = 0; i < ferns; i++) {
+            fiddleheads += 1 + random.nextInt(forage.fiddleheadsAFern());
+        }
+        return fiddleheads;
+    }
+
+    private static void drop(BlockDropsEvent event, ItemStack stack) {
+        BlockPos pos = event.getPos();
+        event.getDrops().add(new ItemEntity(event.getLevel(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack));
     }
 
     private static boolean rainedLately(Level level, BlockPos pos) {

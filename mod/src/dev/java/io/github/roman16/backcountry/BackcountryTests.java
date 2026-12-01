@@ -721,4 +721,34 @@ public final class BackcountryTests {
         check(helper, zombie.isSpawnCancelled(), "a natural zombie spawn went through");
         helper.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void aYearLivedFliesOut(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        player.getInventory().setItem(0, new ItemStack(Items.FLINT, 5));
+        Body body = Metabolism.body(player);
+        Ending.flyOut(player);
+        check(helper, body.ended == null, "a survivor flew out before living a year");
+        body.arrivedDay = Calendar.day(helper.getLevel()) - Balance.get().year().days();
+        check(helper, Ending.yearLived(player), "48 days on the island were not a year");
+        Ending.flyOut(player);
+        check(helper, body.ended != null && body.ended.kind() == Summary.Kind.FLEW_OUT, "a survivor who lived a year did not fly out");
+        check(helper, player.isSpectator(), "the survivor who flew out stayed in the world");
+        Summary first = body.ended;
+        Ending.flyOut(player);
+        check(helper, body.ended == first, "a second fly out ended the run again");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theYearsSummaryCountsOnceItOpened(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        Body body = Metabolism.body(player);
+        body.yearSeen = 1;
+        body.yearSent = 2;
+        check(helper, body.yearSeen == 1, "a summary sent counted as seen");
+        Team.seen(player);
+        check(helper, body.yearSeen == 2, "a summary opened did not count as seen");
+        helper.succeed();
+    }
 }

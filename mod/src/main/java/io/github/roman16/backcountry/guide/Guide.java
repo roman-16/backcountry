@@ -14,6 +14,7 @@ import io.github.roman16.backcountry.gear.Hotbar;
 import io.github.roman16.backcountry.gear.MapSheets;
 import io.github.roman16.backcountry.gear.Worn;
 import io.github.roman16.backcountry.hunt.Animal;
+import io.github.roman16.backcountry.survivor.Ending;
 import io.github.roman16.backcountry.survivor.Team;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -53,6 +54,8 @@ public final class Guide extends SavedData {
     private static final int CHECK_TICKS = 100;
     private static final Thing BERRIES = Thing.any(Thing.of(Things.BLUEBERRIES), Thing.of(Things.HIGHBUSH_CRANBERRIES), Thing.of(Things.SALMONBERRIES),
             Thing.of("minecraft:sweet_berries"));
+    private static final Thing GREENS = Thing.any(Thing.of(Things.COOKED_FIDDLEHEADS), Thing.of(Things.FIDDLEHEADS), Thing.of(Things.FIREWEED_SHOOTS),
+            Thing.of(Things.SPRUCE_TIPS), Thing.of("minecraft:dandelion"));
 
     private final Map<UUID, Set<String>> own = new HashMap<>();
     private final Map<UUID, Task> tracked = new HashMap<>();
@@ -191,18 +194,19 @@ public final class Guide extends SavedData {
 
     public GuideView view(ServerPlayer player) {
         Set<String> ticks = own.getOrDefault(player.getUUID(), Set.of());
+        boolean yearLived = Ending.yearLived(player);
         List<Integer> steps = new ArrayList<>();
         for (Task task : Task.values()) {
             int mask = 0;
             for (int i = 0; i < task.steps().size(); i++) {
                 Step step = task.steps().get(i);
-                boolean done = task.team() ? goals.contains(task) || teamStep(step) : ticks.contains(key(task, step));
+                boolean done = task.team() ? goals.contains(task) || teamStep(step) : step.check() instanceof Check.YearLived ? yearLived : ticks.contains(key(task, step));
                 mask |= done ? 1 << i : 0;
             }
             steps.add(mask);
         }
         Team team = Team.get(player.server);
-        return new GuideView(List.copyOf(steps), (float) team.storesDays(Team.living(player.server)), dryFirewood(),
+        return new GuideView(List.copyOf(steps), (float) team.storesDays(Team.living(player.server)), dryFirewood(), Ending.daysLived(player),
                 Optional.ofNullable(tracked.get(player.getUUID())));
     }
 
@@ -247,6 +251,9 @@ public final class Guide extends SavedData {
         ItemStack eaten = event.getItem();
         if (BERRIES.matches(eaten)) {
             did(player, Deed.ATE_BERRIES);
+        }
+        if (GREENS.matches(eaten)) {
+            did(player, Deed.ATE_GREENS);
         }
         if (Pantry.cookedMeat(eaten)) {
             did(player, Deed.ATE_COOKED);

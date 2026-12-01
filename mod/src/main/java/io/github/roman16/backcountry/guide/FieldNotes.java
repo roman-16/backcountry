@@ -8,6 +8,7 @@ import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Spirits;
 import io.github.roman16.backcountry.food.BerryBushBlock;
+import io.github.roman16.backcountry.food.FireweedBlock;
 import io.github.roman16.backcountry.food.Fish;
 import io.github.roman16.backcountry.hunt.Animal;
 import io.github.roman16.backcountry.net.Messages;
@@ -53,7 +54,8 @@ public final class FieldNotes extends SavedData {
     private static final String NAME = "backcountry_field_notes";
     private static final String SICKENING = "sickening";
     public static final List<String> PLANTS = List.of("backcountry:salmonberries", "backcountry:blueberries", "minecraft:sweet_berries", "backcountry:highbush_cranberries",
-            "backcountry:baneberries", "minecraft:brown_mushroom", "minecraft:red_mushroom", "projectvibrantjourneys:bark_mushroom");
+            "backcountry:baneberries", "backcountry:fireweed_shoots", "backcountry:fiddleheads", "minecraft:brown_mushroom", "minecraft:red_mushroom",
+            "projectvibrantjourneys:bark_mushroom");
 
     private final Map<UUID, Map<String, Note>> notes = new HashMap<>();
     private final Map<UUID, Set<String>> sickening = new HashMap<>();
@@ -117,6 +119,8 @@ public final class FieldNotes extends SavedData {
             item = Items.SWEET_BERRIES;
         } else if (block instanceof BerryBushBlock bush) {
             item = bush.berry().berries();
+        } else if (block instanceof FireweedBlock) {
+            item = Things.FIREWEED_SHOOTS.get();
         }
         String id = BuiltInRegistries.ITEM.getKey(item).toString();
         return PLANTS.contains(id) ? Optional.of(Kind.PLANT.id() + ":" + id) : Optional.empty();
@@ -164,7 +168,7 @@ public final class FieldNotes extends SavedData {
         String what = switch (kind(id)) {
             case ANIMAL -> "animal";
             case FISH -> "fish";
-            case PLANT -> path.contains("berr") ? "berries" : "mushroom";
+            case PLANT -> path.contains("berr") ? "berries" : path.contains("mushroom") ? "mushroom" : "plant";
         };
         return Component.translatable("jade.backcountry.unknown." + what);
     }

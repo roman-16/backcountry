@@ -271,11 +271,16 @@ public final class Team extends SavedData {
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Body body = Metabolism.body(player);
-            if (Metabolism.lives(player) && body.yearSeen < team.year && quiet(player, body)) {
+            if (Metabolism.lives(player) && body.yearSeen < team.year && body.yearSent < team.year && quiet(player, body)) {
                 team.year(team.year - 1).ifPresent(summary -> Messages.summary(player, summary));
-                body.yearSeen = team.year;
+                body.yearSent = team.year;
             }
         }
+    }
+
+    public static void seen(ServerPlayer player) {
+        Body body = Metabolism.body(player);
+        body.yearSeen = Math.max(body.yearSeen, body.yearSent);
     }
 
     public static boolean quiet(ServerPlayer player, Body body) {

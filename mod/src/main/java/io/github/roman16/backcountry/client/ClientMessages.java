@@ -1,5 +1,6 @@
 package io.github.roman16.backcountry.client;
 
+import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.BodyView;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.guide.FieldNotes;
@@ -15,6 +16,7 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 
 public final class ClientMessages {
@@ -63,8 +65,11 @@ public final class ClientMessages {
         Minecraft minecraft = Minecraft.getInstance();
         switch (summary.kind()) {
             case YEAR -> ClientState.year = summary;
-            case EXTRACTED, TAPPED_OUT -> {
+            case EXTRACTED, FLEW_OUT, TAPPED_OUT -> {
                 ClientState.ended = summary;
+                if (summary.kind() == Summary.Kind.FLEW_OUT) {
+                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Things.FLOATPLANE.get(), 1));
+                }
                 minecraft.setScreen(new SummaryScreen(summary));
             }
             default -> {

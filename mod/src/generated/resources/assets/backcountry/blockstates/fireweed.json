@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=flowers": {
+      "model": "backcountry:block/fireweed_flowers"
+    },
+    "stage=fluff": {
+      "model": "backcountry:block/fireweed_fluff"
+    },
+    "stage=picked": {
+      "model": "backcountry:block/fireweed_picked"
+    },
+    "stage=shoots": {
+      "model": "backcountry:block/fireweed_shoots"
+    },
+    "stage=stalk": {
+      "model": "backcountry:block/fireweed_stalk"
+    }
+  }
+}

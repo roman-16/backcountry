@@ -32,6 +32,7 @@ import io.github.roman16.backcountry.food.CookingPotMenu;
 import io.github.roman16.backcountry.food.DryingRackBlock;
 import io.github.roman16.backcountry.food.DryingRackEntity;
 import io.github.roman16.backcountry.food.DryingRackMenu;
+import io.github.roman16.backcountry.food.FireweedBlock;
 import io.github.roman16.backcountry.food.SaltRecipe;
 import io.github.roman16.backcountry.food.SmokerBlock;
 import io.github.roman16.backcountry.food.SmokerEntity;
@@ -280,6 +281,9 @@ public final class Things {
     public static final DeferredBlock<BerryBushBlock> BLUEBERRY_BUSH = bush("blueberry_bush", Berry.BLUEBERRY);
     public static final DeferredBlock<BerryBushBlock> HIGHBUSH_CRANBERRY_BUSH = bush("highbush_cranberry_bush", Berry.HIGHBUSH_CRANBERRY);
     public static final DeferredBlock<BerryBushBlock> SALMONBERRY_BUSH = bush("salmonberry_bush", Berry.SALMONBERRY);
+    public static final DeferredBlock<FireweedBlock> FIREWEED = BLOCKS.registerBlock("fireweed", FireweedBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).randomTicks().noCollission().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<BirchTapBlock> BIRCH_TAP_BLOCK = BLOCKS.registerBlock("birch_tap", BirchTapBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5F).sound(SoundType.WOOD).noOcclusion().randomTicks().pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<RotatedPillarBlock> DEAD_SPRUCE_LOG = BLOCKS.registerBlock("dead_spruce_log", RotatedPillarBlock::new,
@@ -374,6 +378,10 @@ public final class Things {
     public static final DeferredItem<BlockItem> STONE_CHIMNEY_ITEM = ITEMS.registerSimpleBlockItem(STONE_CHIMNEY);
     public static final DeferredItem<BlockItem> STONE_FIREPLACE_ITEM = ITEMS.registerSimpleBlockItem(STONE_FIREPLACE);
     public static final DeferredItem<Item> SPRUCE_NEEDLES = ITEMS.registerSimpleItem("spruce_needles", new Item.Properties());
+    public static final DeferredItem<Item> COOKED_FIDDLEHEADS = food("cooked_fiddleheads");
+    public static final DeferredItem<Item> FIDDLEHEADS = food("fiddleheads");
+    public static final DeferredItem<Item> FIREWEED_SHOOTS = food("fireweed_shoots");
+    public static final DeferredItem<Item> SPRUCE_TIPS = food("spruce_tips");
     public static final DeferredItem<Item> BELT_KNIFE = ITEMS.registerItem("belt_knife", properties -> new SwordItem(Tiers.IRON, properties),
             new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 1, -2.0F)));
     public static final DeferredItem<Item> BLUNT_ARROW = ITEMS.registerItem("blunt_arrow", properties -> new HuntArrowItem(properties, HuntArrowItem.Head.BLUNT));
@@ -402,6 +410,7 @@ public final class Things {
     public static final DeferredItem<BlockItem> FOOD_CACHE_ITEM = ITEMS.registerSimpleBlockItem(FOOD_CACHE);
     public static final DeferredItem<Item> FERRO_ROD = ITEMS.registerSimpleItem("ferro_rod", new Item.Properties().durability(Balance.get().kit().ferroRodStrikes()));
     public static final DeferredItem<Item> FOX_PELT = ITEMS.registerSimpleItem("fox_pelt", new Item.Properties());
+    public static final DeferredItem<Item> STOAT_PELT = ITEMS.registerSimpleItem("stoat_pelt", new Item.Properties());
     public static final DeferredItem<Item> FUR_HAT = ITEMS.registerItem("fur_hat", properties -> new ArmorItem(FUR, ArmorItem.Type.HELMET, properties),
             new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(8)));
     public static final DeferredItem<Item> FUR_PARKA = ITEMS.registerItem("fur_parka", properties -> new ArmorItem(FUR, ArmorItem.Type.CHESTPLATE, properties),
@@ -499,6 +508,7 @@ public final class Things {
     public static final Supplier<EntityType<Bird>> PTARMIGAN = ENTITY_TYPES.register("ptarmigan",
             () -> EntityType.Builder.of(Bird::new, MobCategory.CREATURE).sized(0.5F, 0.6F).clientTrackingRange(10).build("ptarmigan"));
     public static final Supplier<SoundEvent> LOON_CALL = SOUNDS.register("loon", () -> SoundEvent.createVariableRangeEvent(Backcountry.id("loon")));
+    public static final Supplier<SoundEvent> FLOATPLANE = SOUNDS.register("floatplane", () -> SoundEvent.createVariableRangeEvent(Backcountry.id("floatplane")));
 
     public static final Supplier<MenuType<FireMenu>> FIRE_MENU = MENUS.register("campfire", () -> IMenuTypeExtension.create(FireMenu::new));
     public static final Supplier<MenuType<CacheMenu>> FOOD_CACHE_MENU = MENUS.register("food_cache", () -> IMenuTypeExtension.create(CacheMenu::new));

@@ -137,6 +137,11 @@ hash = "1eb349ed9bd37e526a99ec2a8ed1c8a4410d577f8d3bb059b905a7828ecd6dab"
 metafile = true
 
 [[files]]
+file = "mods/animal-garden-sea-otter.pw.toml"
+hash = "6f4c0c2ab5c1e4d7f9ee3caddaead42c4ed41aa9a6dd732708b3d5528cec5437"
+metafile = true
+
+[[files]]
 file = "mods/architectury-api.pw.toml"
 hash = "21347d7f9c96cebacb7238dbef2670e2906a11572606016c8184e9485947dacc"
 metafile = true
@@ -179,6 +184,11 @@ metafile = true
 [[files]]
 file = "mods/cloth-config.pw.toml"
 hash = "75181b55e0407d1fca1e2f346c6501f919f5109545990ddfb66db9cd1b771f8a"
+metafile = true
+
+[[files]]
+file = "mods/clutterbestiary.pw.toml"
+hash = "8a2ce163308d37d7d9a357e0bc5e96a9d3004034f3a2afa3b9d65b4307c1672e"
 metafile = true
 
 [[files]]

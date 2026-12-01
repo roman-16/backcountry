@@ -78,6 +78,8 @@ public enum Task {
     COOK_STEW(Chapter.FOOD, Thing.of(Things.COOKING_POT),
             Step.of("pot", new Placed(Things.COOKING_POT_BLOCK), need(Thing.of("minecraft:iron_ingot"), 5)).shows("cooking_pot"),
             Step.of("served", new Did(Deed.SERVED_STEW), need(Thing.of("minecraft:bowl"), 1))),
+    EAT_GREENS(Chapter.FOOD, Thing.of(Things.FIREWEED_SHOOTS), new Season(5, 6),
+            Step.of("eaten", new Did(Deed.ATE_GREENS))),
     EAT_BERRIES(Chapter.FOOD, Thing.of(Things.SALMONBERRIES), new Season(6, 3),
             Step.of("eaten", new Did(Deed.ATE_BERRIES))),
     SPRUCE_TEA(Chapter.FOOD, Thing.of(Things.SPRUCE_NEEDLES),
@@ -151,10 +153,14 @@ public enum Task {
             Step.of("auger", new Held(Thing.of("riverfishing:ice_auger"), 1), need(Thing.of("minecraft:iron_ingot"), 3), need(Common.STICK, 1)),
             Step.of("tip_up", new Placed(Things.TIP_UP), need(Thing.of(Things.TIP_UP_ITEM), 1)).shows("tip_up"),
             Step.of("catch", new Did(Deed.TIP_UP_CATCH))),
+    TRAP_FOX(Chapter.WINTER, Thing.of(Things.FOX_PELT),
+            Step.of("set", new Placed(Things.LARGE_SNARE), need(Thing.of(Things.ROPE), 1), need(Thing.of(Things.SNARE_WIRE), 2), need(Thing.of(Things.TRAP_STAKES), 1)),
+            Step.of("fox", new Did(Deed.TRAPPED_FOX)),
+            Step.of("mittens", new Made(Things.FUR_MITTENS), need(Thing.of(Things.CURED_HIDE), 1), need(Thing.of(Things.FOX_PELT), 1))),
     REACH_APRIL(Chapter.WINTER, Thing.of("minecraft:snowball"), true,
             Step.of("reached", new Reach(4))),
-    REACH_MAY(Chapter.YEAR, Thing.of("minecraft:dandelion"), true,
-            Step.of("reached", new Check.YearsEnd()));
+    LIVE_YEAR(Chapter.YEAR, Thing.of(Things.SATELLITE_MESSENGER),
+            Step.of("lived", new Check.YearLived()));
 
     public enum Pace {
         ANY_ORDER,

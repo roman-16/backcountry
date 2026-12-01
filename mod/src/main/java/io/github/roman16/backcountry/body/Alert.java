@@ -16,6 +16,7 @@ public enum Alert {
     WOLVERINE_RAID(false),
     CARIBOU_MOVING(false),
     BREAKUP(false),
+    YEAR_LIVED(false),
     BODY_WASTING(false);
 
     private final boolean daily;
@@ -30,7 +31,7 @@ public enum Alert {
 
     public boolean dayLong() {
         return this == WEIGHT_DROPPED || this == MICE_IN_CACHE || this == MOOSE_RUT || this == BEARS_FEEDING || this == BEAR_AT_CACHE || this == WOLVERINE_RAID
-                || this == CARIBOU_MOVING || this == BREAKUP;
+                || this == CARIBOU_MOVING || this == BREAKUP || this == YEAR_LIVED;
     }
 
     public boolean danger() {

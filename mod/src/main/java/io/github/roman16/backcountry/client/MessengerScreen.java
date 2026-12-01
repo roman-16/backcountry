@@ -53,7 +53,6 @@ public final class MessengerScreen extends Screen {
     private static final ResourceLocation SHELTER = Backcountry.id("hud/shelter");
     private static final ResourceLocation LOAD = Backcountry.id("hud/load");
     private static final ResourceLocation ENERGY = Backcountry.id("hud/energy_full");
-    private static final ResourceLocation AWAKE = Backcountry.id("hud/exhausted");
     private static final ResourceLocation WIND = Backcountry.id("hud/wind");
     private static final ResourceLocation FORECAST = Backcountry.id("hud/forecast");
     private static final ResourceLocation ALERT = Backcountry.id("hud/alert");
@@ -106,9 +105,7 @@ public final class MessengerScreen extends Screen {
     private static final float BMI_LOW = 15;
     private static final float BMI_HIGH = 25;
     private static final float CLOTHING_FULL = 6;
-    private static final float AWAKE_FULL_HOURS = 48;
     private static final float LOW_SHARE = 0.25F;
-    private static final float TIRED_SHARE = 0.75F;
     private static final float STORES_LOW_DAYS = 2;
     private static final int BMI_WARNING = 1;
     private static final int BURNS_A_LINE = 3;
@@ -118,10 +115,8 @@ public final class MessengerScreen extends Screen {
     private static final int SOS_TOP = 3;
     private static final int SOS_HEIGHT = 12;
     private static final int MONTHS_BACK = 5;
-    private static final int YEAR_ROWS = 15;
     private static final int LEAST_ROW = 9;
     private static final int BAR = 5;
-    private static final List<String> SOS_LINES = List.of("boat", "pack", "arrival");
     private static Page page = Page.TASKS;
     private static Optional<Task> chosen = Optional.empty();
     private static Optional<Chapter> opened = Optional.empty();
@@ -135,8 +130,27 @@ public final class MessengerScreen extends Screen {
     private int deviceHeight;
     private int line;
     private int meterRow;
-    private boolean asking;
+    private Question asking;
     private Component hover;
+
+    private enum Question {
+        SOS("messenger.backcountry.sos.question", List.of("messenger.backcountry.sos.boat", "messenger.backcountry.ending.pack", "messenger.backcountry.ending.arrival"),
+                "messenger.backcountry.sos.tap_out", Messages::sos),
+        FLY_OUT("messenger.backcountry.fly_out.question", List.of("messenger.backcountry.fly_out.plane", "messenger.backcountry.ending.pack", "messenger.backcountry.ending.arrival"),
+                "messenger.backcountry.fly_out.confirm", Messages::flyOut);
+
+        private final String question;
+        private final List<String> lines;
+        private final String confirm;
+        private final Runnable send;
+
+        Question(String question, List<String> lines, String confirm, Runnable send) {
+            this.question = question;
+            this.lines = lines;
+            this.confirm = confirm;
+            this.send = send;
+        }
+    }
 
     private enum Page {
         TASKS(MessengerScreen.TASKS),
@@ -256,7 +270,7 @@ public final class MessengerScreen extends Screen {
             onClose();
             return true;
         }
-        if (asking) {
+        if (asking != null) {
             return key == GLFW.GLFW_KEY_ESCAPE ? super.keyPressed(key, scan, modifiers) : true;
         }
         boolean back = key == GLFW.GLFW_KEY_LEFT || minecraft.options.keyLeft.matches(key, scan);
@@ -298,7 +312,7 @@ public final class MessengerScreen extends Screen {
                 return true;
             }
         }
-        if (page == Page.GUIDE && !asking && guidePage.clicked(x, y)) {
+        if (page == Page.GUIDE && asking == null && guidePage.clicked(x, y)) {
             return true;
         }
         for (Hit hit : List.copyOf(hits)) {
@@ -326,11 +340,11 @@ public final class MessengerScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        if (page == Page.NOTES && !asking && scrollY != 0) {
+        if (page == Page.NOTES && asking == null && scrollY != 0) {
             notesScroll = Math.max(0, notesScroll - (int) Math.signum(scrollY));
             return true;
         }
-        if (page == Page.GUIDE && !asking && guidePage.scrolled(x, y, scrollY)) {
+        if (page == Page.GUIDE && asking == null && guidePage.scrolled(x, y, scrollY)) {
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);
@@ -338,7 +352,7 @@ public final class MessengerScreen extends Screen {
 
     private static void track(Task task) {
         GuideView guide = ClientState.guide;
-        ClientState.guide = new GuideView(guide.steps(), guide.storesDays(), guide.dryFirewood(), Optional.of(task));
+        ClientState.guide = new GuideView(guide.steps(), guide.storesDays(), guide.dryFirewood(), guide.daysLived(), Optional.of(task));
         Messages.track(Optional.of(task));
     }
 
@@ -357,8 +371,8 @@ public final class MessengerScreen extends Screen {
         tabs(graphics, mouseX, mouseY);
         int y = lcdTop() + CONTENT_Y;
         graphics.enableScissor(lcdLeft(), y, lcdRight(), contentBottom());
-        if (asking) {
-            sos(graphics, y, mouseX, mouseY);
+        if (asking != null) {
+            ask(graphics, asking, y, mouseX, mouseY);
         } else {
             switch (page) {
                 case TASKS -> tasks(graphics, y, mouseX, mouseY);
@@ -402,7 +416,7 @@ public final class MessengerScreen extends Screen {
         graphics.fill(lcdLeft(), lcdTop(), lcdRight(), lcdTop() + 1, Look.LCD_GLARE);
     }
 
-    private boolean canTapOut() {
+    private boolean canEnd() {
         return ClientState.viewed && ClientState.ended == null && minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer() && minecraft.player.isAlive();
     }
 
@@ -413,7 +427,7 @@ public final class MessengerScreen extends Screen {
         int y = top + SOS_TOP;
         int right = x + buttonWidth;
         int bottom = y + SOS_HEIGHT;
-        boolean live = canTapOut();
+        boolean live = canEnd();
         boolean hovered = live && mouseX >= x && mouseX < right && mouseY >= y && mouseY < bottom;
         graphics.fill(x, y, right, bottom, Look.CASE_EDGE);
         boolean glowing = live && Spirits.bottom(ClientState.view.spirits()) && minecraft.gui.getGuiTicks() / GLOW_TICKS % 2 == 0;
@@ -424,26 +438,26 @@ public final class MessengerScreen extends Screen {
         }
         graphics.drawString(font, label, x + (buttonWidth - font.width(label)) / 2, y + 2, live ? Look.TEXT : Look.CASE_LABEL, false);
         if (live) {
-            hits.add(new Hit(x, y, buttonWidth, SOS_HEIGHT, () -> asking = true));
+            hits.add(new Hit(x, y, buttonWidth, SOS_HEIGHT, () -> asking = Question.SOS));
         }
     }
 
-    private void sos(GuiGraphics graphics, int y, int mouseX, int mouseY) {
+    private void ask(GuiGraphics graphics, Question question, int y, int mouseX, int mouseY) {
         int x = x0();
-        graphics.drawString(font, Component.translatable("messenger.backcountry.sos.question"), x, y + 1, Look.LCD_WARN, false);
+        graphics.drawString(font, Component.translatable(question.question), x, y + 1, Look.LCD_WARN, false);
         y += line + GAP;
-        for (String consequence : SOS_LINES) {
-            for (FormattedCharSequence wrapped : font.split(Component.translatable("messenger.backcountry.sos." + consequence), x1() - x)) {
+        for (String consequence : question.lines) {
+            for (FormattedCharSequence wrapped : font.split(Component.translatable(consequence), x1() - x)) {
                 graphics.drawString(font, wrapped, x, y + 1, Look.LCD_TEXT, false);
                 y += line;
             }
         }
         y += GAP + 1;
-        int tapOut = button(graphics, x, y, Component.translatable("messenger.backcountry.sos.tap_out"), Look.LCD_DANGER, false, mouseX, mouseY, () -> {
-            asking = false;
-            Messages.sos();
+        int confirm = button(graphics, x, y, Component.translatable(question.confirm), question == Question.SOS ? Look.LCD_DANGER : Look.LCD_TEXT, false, mouseX, mouseY, () -> {
+            asking = null;
+            question.send.run();
         });
-        button(graphics, x + tapOut + GAP, y, CommonComponents.GUI_CANCEL, Look.LCD_TEXT, false, mouseX, mouseY, () -> asking = false);
+        button(graphics, x + confirm + GAP, y, CommonComponents.GUI_CANCEL, Look.LCD_TEXT, false, mouseX, mouseY, () -> asking = null);
     }
 
     int buttonWidth(Component label) {
@@ -473,7 +487,7 @@ public final class MessengerScreen extends Screen {
         for (Page shown : Page.values()) {
             int tabWidth = iconsOnly ? TAB_PAD + ICON + TAB_PAD : TAB_PAD + ICON + ICON_GAP + font.width(shown.title()) + TAB_PAD;
             boolean hovered = mouseX >= x && mouseX < x + tabWidth && mouseY >= y - 2 && mouseY < y + line - 1;
-            boolean selected = shown == page && !asking;
+            boolean selected = shown == page && asking == null;
             if (selected) {
                 graphics.fill(x, y - 2, x + tabWidth, y + line - 1, Look.LCD_TEXT);
             } else if (hovered) {
@@ -486,7 +500,7 @@ public final class MessengerScreen extends Screen {
                 hover = shown.title();
             }
             hits.add(new Hit(x, y - 2, tabWidth, line + 1, () -> {
-                asking = false;
+                asking = null;
                 show(shown);
             }));
             x += tabWidth + TAB_GAP;
@@ -728,6 +742,11 @@ public final class MessengerScreen extends Screen {
                 }
             }
         }
+        if (task == Task.LIVE_YEAR && guide.done(task) && canEnd()) {
+            y += GAP / 2;
+            button(graphics, x + BOX + ICON_GAP, y + 1, Component.translatable("messenger.backcountry.tasks.fly_out"), Look.LCD_TEXT, false, mouseX, mouseY,
+                    () -> asking = Question.FLY_OUT);
+        }
     }
 
     int needs(GuiGraphics graphics, List<Need> needs, int x, int y, int right, int top, int bottom) {
@@ -781,6 +800,7 @@ public final class MessengerScreen extends Screen {
         return switch (task) {
             case FOOD_STORES -> Optional.of(Component.translatable("messenger.backcountry.tasks.days", Words.one(guide.storesDays()), (int) rules.foodDays()));
             case DRY_FIREWOOD -> Optional.of(Component.translatable("messenger.backcountry.tasks.pieces", guide.dryFirewood(), (int) rules.dryFirewood()));
+            case LIVE_YEAR -> Optional.of(Component.translatable("messenger.backcountry.tasks.days", guide.daysLived(), Balance.get().year().days()));
             default -> Optional.empty();
         };
     }
@@ -840,16 +860,17 @@ public final class MessengerScreen extends Screen {
         List<Year.Month> climate = Year.climate(biome, pos);
         List<Year.Row> events = Year.events(biome, pos);
         int now = month();
-        int rowHeight = Mth.clamp((contentBottom() - y) / YEAR_ROWS, LEAST_ROW, line);
         List<Component> labels = new ArrayList<>(List.of(Component.translatable("messenger.backcountry.year.high"), Component.translatable("messenger.backcountry.year.low"),
                 Component.translatable("messenger.backcountry.year.daylight"), Component.translatable("messenger.backcountry.year.wet_days")));
         events.forEach(row -> labels.add(Component.translatable("messenger.backcountry.year." + row.id())));
+        int rows = labels.size() + 1;
+        int rowHeight = Mth.clamp((contentBottom() - y) / rows, LEAST_ROW, line);
         int labelWidth = labels.stream().mapToInt(font::width).max().orElse(0) + GAP;
         int column = (x1() - x0() - labelWidth) / Year.MONTHS;
         boolean shortNames = column >= font.width("May") + 2;
         int gridLeft = x0() + labelWidth;
         int nowLeft = gridLeft + MONTHS_BACK * column;
-        graphics.fill(nowLeft, y, nowLeft + column, y + YEAR_ROWS * rowHeight + GAP, Look.LCD_TRACK);
+        graphics.fill(nowLeft, y, nowLeft + column, y + rows * rowHeight + GAP, Look.LCD_TRACK);
         graphics.drawString(font, Component.translatable("messenger.backcountry.year.usual"), x0(), y + 1, Look.LCD_DIM, false);
         for (int i = 0; i < Year.MONTHS; i++) {
             int month = shown(now, i);
@@ -1065,9 +1086,6 @@ public final class MessengerScreen extends Screen {
             graphics.drawString(font, font.plainSubstrByWidth(causes.getString(), x1() - x0() - LABEL), x0() + LABEL, y + 1, Look.LCD_DIM, false);
             y += line;
         }
-        float awakeShare = view.awakeHours() / AWAKE_FULL_HOURS;
-        y = row(graphics, y, AWAKE, Component.translatable("messenger.backcountry.awake"), Component.translatable("messenger.backcountry.hours", Math.round(view.awakeHours())),
-                awakeShare > TIRED_SHARE ? Look.LCD_WARN : Look.LCD_TEXT);
         y += GAP;
         if (view.conditions().isEmpty()) {
             graphics.drawString(font, Component.translatable("messenger.backcountry.conditions.none"), x0(), y + 1, Look.LCD_DIM, false);

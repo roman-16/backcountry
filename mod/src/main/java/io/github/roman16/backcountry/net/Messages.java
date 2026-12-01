@@ -107,6 +107,26 @@ public final class Messages {
         }
     }
 
+    public record FlyOut() implements CustomPacketPayload {
+        public static final Type<FlyOut> TYPE = new Type<>(Backcountry.id("fly_out"));
+        static final StreamCodec<ByteBuf, FlyOut> STREAM_CODEC = StreamCodec.unit(new FlyOut());
+
+        @Override
+        public Type<FlyOut> type() {
+            return TYPE;
+        }
+    }
+
+    public record YearSeen() implements CustomPacketPayload {
+        public static final Type<YearSeen> TYPE = new Type<>(Backcountry.id("year_seen"));
+        static final StreamCodec<ByteBuf, YearSeen> STREAM_CODEC = StreamCodec.unit(new YearSeen());
+
+        @Override
+        public Type<YearSeen> type() {
+            return TYPE;
+        }
+    }
+
     public record Arrive() implements CustomPacketPayload {
         public static final Type<Arrive> TYPE = new Type<>(Backcountry.id("arrive"));
         static final StreamCodec<ByteBuf, Arrive> STREAM_CODEC = StreamCodec.unit(new Arrive());
@@ -243,6 +263,16 @@ public final class Messages {
                 Ending.tapOut(player);
             }
         });
+        registrar.playToServer(FlyOut.TYPE, FlyOut.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) {
+                Ending.flyOut(player);
+            }
+        });
+        registrar.playToServer(YearSeen.TYPE, YearSeen.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) {
+                Team.seen(player);
+            }
+        });
         registrar.playToServer(Read.TYPE, Read.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
                 Metabolism.body(player).unread = false;
@@ -264,7 +294,7 @@ public final class Messages {
         Team team = Team.get(player.server);
         BodyView view = new BodyView((float) body.energy, (float) body.waterShare(), (float) body.waterL, (float) balance.water().needLDay(), Metabolism.shown(body),
                 (float) body.weightKg, (float) body.coreC, Warmth.comfort(body), Double.compare(Math.round(body.coreC * 100), Math.round(body.lastCoreC * 100)),
-                (float) body.wetness, body.awakeTicks / 1000F, (float) body.kcalEatenToday, (float) body.kcalBurnedToday, (float) body.proteinToday, (float) body.carbsToday,
+                (float) body.wetness, (float) body.kcalEatenToday, (float) body.kcalBurnedToday, (float) body.proteinToday, (float) body.carbsToday,
                 (float) body.fatToday, (float) body.stomachShare(), (float) body.loadKg, (float) balance.load().capacityKg(), Calendar.day(player.level()), body.blackoutTicks,
                 body.fire, body.sheltered, body.windy, (float) body.clo, Alerts.shown(body), body.unread, team.ration().ordinal(),
                 (float) team.storesDays(Team.living(player.server)), Arrays.stream(body.burned).mapToObj(kcal -> (float) kcal).toList(),
@@ -337,6 +367,14 @@ public final class Messages {
 
     public static void sos() {
         PacketDistributor.sendToServer(new Sos());
+    }
+
+    public static void flyOut() {
+        PacketDistributor.sendToServer(new FlyOut());
+    }
+
+    public static void yearSeen() {
+        PacketDistributor.sendToServer(new YearSeen());
     }
 
     public static void arrive() {

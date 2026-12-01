@@ -7,10 +7,11 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-public record GuideView(List<Integer> steps, float storesDays, int dryFirewood, Optional<Task> tracked) {
-    public static final GuideView NONE = new GuideView(Arrays.stream(Task.values()).map(task -> 0).toList(), 0, 0, Optional.empty());
+public record GuideView(List<Integer> steps, float storesDays, int dryFirewood, int daysLived, Optional<Task> tracked) {
+    public static final GuideView NONE = new GuideView(Arrays.stream(Task.values()).map(task -> 0).toList(), 0, 0, 0, Optional.empty());
     public static final StreamCodec<RegistryFriendlyByteBuf, GuideView> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), GuideView::steps, ByteBufCodecs.FLOAT, GuideView::storesDays, ByteBufCodecs.VAR_INT, GuideView::dryFirewood,
+            ByteBufCodecs.VAR_INT, GuideView::daysLived,
             ByteBufCodecs.optional(ByteBufCodecs.VAR_INT.map(ordinal -> Task.values()[ordinal], Task::ordinal)), GuideView::tracked, GuideView::new);
 
     public boolean done(Task task, Step step) {
@@ -34,11 +35,10 @@ public record GuideView(List<Integer> steps, float storesDays, int dryFirewood, 
     }
 
     public Optional<Task> following(int month) {
-        return tracked.filter(task -> !done(task)).or(() -> Arrays.stream(Task.values()).filter(task -> !done(task) && task.inSeason(month)
-                && task.steps().stream().noneMatch(step -> step.check() instanceof Check.YearsEnd)).findFirst());
+        return tracked.filter(task -> !done(task)).or(() -> Arrays.stream(Task.values()).filter(task -> !done(task) && task.inSeason(month)).findFirst());
     }
 
     public boolean everyTaskDone() {
-        return Arrays.stream(Task.values()).allMatch(task -> done(task) || task.steps().stream().anyMatch(step -> step.check() instanceof Check.YearsEnd));
+        return Arrays.stream(Task.values()).allMatch(this::done);
     }
 }
