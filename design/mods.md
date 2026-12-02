@@ -27,13 +27,13 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | Sounds | Screen, item and block sounds |
 | Reactive Music | Music by place, time and weather, its own tracks |
 | Distant Thunders | Thunder after the flash by the strike's distance |
-| Subtle Effects (no fireflies, waterfall spray or rarity sparkles) | Sparks, dust and smoke, the heartbeat at 3 hearts; breath where the air is 7 °C or colder (`SubtleEffectsBreathMixin`) and a growl while the stomach is empty and the day's eating trails its burn (`SubtleEffectsGrowlMixin`) in place of its biome and hunger checks |
+| Subtle Effects (no fireflies, waterfall spray, rarity sparkles or heartbeat, since health returns slowly and a heartbeat would play for minutes) | Sparks, dust and smoke; breath where the air is 7 °C or colder (`SubtleEffectsBreathMixin`) and a growl while the stomach is empty and the day's eating trails its burn (`SubtleEffectsGrowlMixin`) in place of its biome and hunger checks |
 | Soft Imprints | Footprints in snow layers and sand (`world.md` W5) |
 | The Roads More Travelled | Paths that wear and grow back; sand and leaves never wear and paths give no speed (`world.md` W5) |
 | Wakes Reforged | Wakes behind the Raft and swimmers |
 | Weather Glass | Rain running down windows on the side it reaches; frost, snow on the sill and fog inside on cold nights where the mod's air would snow, since it asks the rain-or-snow choice the mod answers (`systems.md` S3); its drops run straight, its wind following only Particle Rain's, which is left out; its pop-up and chat note offering Alex's Mobs' glass stay off (`pack/config/weatherglass.properties`), since none of it is on the island; client only |
 | LambDynamicLights | Light from what is held, and the headlamp, with the shader on and off; its quality follows the Preset, and the shader's own held light is off so a torch never lights twice |
-| JEI | Recipes, and the pack's own pages for every way the island gives things: gathering, dressing, the pots, the smoker, the rack, salting, the birch tap, the woodpile, traps and the fish wheel (`JeiLink`); it lists only what the island gives (`cuts.toml`) |
+| JEI | Recipes, and the pack's own pages for every way the island gives things: gathering (clay from lake and river beds among it), hunting (each animal's carcass, where and when it lives), dressing, the pots, the smoker, the rack, salting, the birch tap, the woodpile, traps and the fish wheel (`JeiLink`); a carcass, a dried, smoked or salted food and a vessel's water are told apart by what they are, so looking one up shows its own pages; it lists only what the island gives (`cuts.toml`) |
 | Controlling, with Searchables | A search box in Controls |
 | Mouse Tweaks (his), Inventory Sorter (his) | Dragging and scrolling items; a middle click sorts, never into a dark row |
 | InvMove | Walking with a screen open, except the bow-drill game, the summary and JEI's search (`InvMoveLink`) |
@@ -52,7 +52,7 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | 3D Skin Layers, Not Enough Animations, Detailed Animations, Fresh Animations | Survivors and rabbits that move as they look; the two packs through Entity Model Features and Entity Texture Features |
 | Leggings Fix | Leggings closed at the ankle |
 | Alex's Mobs (Unofficial Port) and Citadel (Unofficial Port) | Moose, grizzly, bald eagle, seal, orca, sperm whale; of their items only moose ribs stay; its moose keeps the pack's temper (`hunt/Moose`) |
-| Critters n' Crawlers (his) | Wolverine, beaver, caribou, mouse, black bear, timber wolf, coyote, hoary marmot, goose; of its items only the meats, stews and pemmican stay; its timber wolf and coyote hunt no survivor and keep their distance (`hunt/Wolves`) |
+| Critters n' Crawlers (his) | Wolverine, beaver, caribou, mouse, black bear, timber wolf, coyote, hoary marmot, goose; of its items only the meats, stews and pemmican stay, Raw Game cooking straight to Cooked Game, and its raw game makes a survivor sick only through the body's parasites, never its own poison (`CncRawMeatMixin`); its timber wolf and coyote hunt no survivor and keep their distance (`hunt/Wolves`) |
 | [Let's Do] Wilder Nature (his) | Squirrel; none of its items or hazelnut bushes |
 | Fowl Play | Raven, chickadee, Canada goose, gulls, mallard, hawk, robin, sparrow, crow; its bird feeder, registered with no recipe, name or look, is cut |
 | Animal Garden - Porcupine | The porcupine, whose quills punish a bare hand (`systems.md` S8); never tamed |

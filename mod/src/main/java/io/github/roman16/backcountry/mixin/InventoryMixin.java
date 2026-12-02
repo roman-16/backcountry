@@ -2,7 +2,6 @@ package io.github.roman16.backcountry.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import io.github.roman16.backcountry.body.Capacity;
 import io.github.roman16.backcountry.gear.Hotbar;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -20,28 +19,10 @@ abstract class InventoryMixin {
     @Final
     public Player player;
 
-    @WrapMethod(method = "add(ILnet/minecraft/world/item/ItemStack;)Z")
-    private boolean backcountry$addsWhatFits(int slot, ItemStack stack, Operation<Boolean> original) {
-        int fits = Capacity.fits(player, stack);
-        if (fits >= stack.getCount()) {
-            return original.call(slot, stack);
-        }
-        Capacity.refuse(player);
-        if (fits == 0) {
-            return false;
-        }
-        ItemStack part = stack.split(fits);
-        boolean added = original.call(slot, part);
-        stack.grow(part.getCount());
-        return added;
-    }
-
     @WrapMethod(method = "placeItemBackInInventory(Lnet/minecraft/world/item/ItemStack;Z)V")
-    private void backcountry$placesWhatFits(ItemStack stack, boolean sendPacket, Operation<Void> original) {
-        int fits = Capacity.fits(player, stack);
-        if (fits < stack.getCount()) {
-            Capacity.refuse(player);
-            player.drop(stack.split(stack.getCount() - fits), false);
+    private void backcountry$placesInThePack(ItemStack stack, boolean sendPacket, Operation<Void> original) {
+        if (!player.isCreative()) {
+            Hotbar.stow(player, stack);
         }
         original.call(stack, sendPacket);
     }

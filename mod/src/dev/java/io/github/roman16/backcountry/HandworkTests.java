@@ -40,7 +40,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class HandworkTests {
     private static final double CLOSE = 1e-6;
     private static final int HALF_AN_HOUR = 500;
-    private static final int REPEAT_TICKS = 9;
 
     private HandworkTests() {}
 
@@ -82,17 +81,17 @@ public final class HandworkTests {
     public static void workFinishesIntoTheMadeItemAndBurnsItsKind(GameTestHelper helper) {
         ServerPlayer player = BackcountryTests.survivor(helper);
         Body body = Metabolism.body(player);
-        ItemStack work = unfinished(Things.HIDE_MITTENS.get());
+        ItemStack work = unfinished(Things.HIDE_HAT.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, work);
         double before = body.workKcal;
         boolean finished = Handwork.work(player, work, HALF_AN_HOUR);
         double half = HALF_AN_HOUR / Exertion.TICKS_AN_HOUR;
         double burned = body.workKcal - before;
         double sewing = Exertion.activityKcal(Balance.get().met().get("sew"), body.weightKg, half);
-        check(helper, !finished && Math.abs(work.get(Things.UNFINISHED.get()).share() - half) < CLOSE, "half an hour's sewing left the mittens at " + work);
+        check(helper, !finished && Math.abs(work.get(Things.UNFINISHED.get()).share() - half) < CLOSE, "half an hour's sewing left the hat at " + work);
         check(helper, Math.abs(burned - sewing) < CLOSE, "half an hour's sewing burned " + burned + " kcal, not " + sewing);
         Handwork.work(player, work, HALF_AN_HOUR);
-        check(helper, player.getMainHandItem().is(Things.HIDE_MITTENS.get()), "an hour's sewing left " + player.getMainHandItem() + " in hand");
+        check(helper, player.getMainHandItem().is(Things.HIDE_HAT.get()), "an hour's sewing left " + player.getMainHandItem() + " in hand");
         check(helper, body.skills.getOrDefault(Skill.HANDCRAFT, 0) == 1, "an hour of work counted " + body.skills.get(Skill.HANDCRAFT) + " Handcraft uses");
         helper.succeed();
     }
@@ -113,8 +112,6 @@ public final class HandworkTests {
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
         Handwork.clicked(player);
         check(helper, Handwork.working(player), "a survivor with a torch in hand did not start working");
-        Handwork.clicked(player);
-        check(helper, Handwork.working(player), "holding right-click stopped the work it started");
         Handwork.step(player);
         check(helper, Handwork.working(player), "standing still stopped the work");
         Vec3 at = player.position();
@@ -156,7 +153,6 @@ public final class HandworkTests {
                     helper.assertFalse(Handwork.working(player), "work started in the dark");
                     player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
                 })
-                .thenIdle(REPEAT_TICKS)
                 .thenExecute(() -> {
                     Handwork.clicked(player);
                     helper.assertTrue(Handwork.working(player), "a torch in hand gave no light to work by");

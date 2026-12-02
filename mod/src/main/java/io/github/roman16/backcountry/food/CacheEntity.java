@@ -4,10 +4,12 @@ import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Inspectable;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Nutrition;
+import io.github.roman16.backcountry.body.Rooms;
 import io.github.roman16.backcountry.client.Words;
 import io.github.roman16.backcountry.survivor.Team;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -83,7 +85,16 @@ public final class CacheEntity extends BaseContainerBlockEntity implements Inspe
     public enum Reach {
         GROUND,
         TALL,
-        LADDER
+        LADDER,
+        ROOM;
+
+        public boolean raidable() {
+            return this == GROUND || this == LADDER;
+        }
+
+        public String key() {
+            return "cache.backcountry." + name().toLowerCase(Locale.ROOT);
+        }
     }
 
     public Reach reach() {
@@ -98,10 +109,13 @@ public final class CacheEntity extends BaseContainerBlockEntity implements Inspe
             poles++;
             below = below.below();
         }
-        if (poles < Balance.get().raids().tallPoles()) {
-            return Reach.GROUND;
+        if (poles == Balance.get().raids().tallPoles() && !ladder) {
+            return Reach.TALL;
         }
-        return ladder ? Reach.LADDER : Reach.TALL;
+        if (Rooms.around(level, worldPosition).sealed()) {
+            return Reach.ROOM;
+        }
+        return poles == Balance.get().raids().tallPoles() ? Reach.LADDER : Reach.GROUND;
     }
 
     private boolean ladderBeside(BlockPos pos) {
@@ -113,17 +127,20 @@ public final class CacheEntity extends BaseContainerBlockEntity implements Inspe
         return false;
     }
 
-    public boolean raidedBy(EntityType<?> raider, RandomSource random) {
+    public double raidedBy(EntityType<?> raider, RandomSource random) {
         Balance.Raids raids = Balance.get().raids();
         boolean fouls = raids.fouling().contains(BuiltInRegistries.ENTITY_TYPE.getKey(raider).toString());
         List<ItemStack> meat = new ArrayList<>(items.stream().filter(stack -> Pantry.kcal(stack) > 0 && Pantry.meaty(stack)).toList());
         if (meat.isEmpty()) {
-            return false;
+            return 0;
         }
         double hunger = fouls ? raids.wolverineKcal() : raids.bearKcal();
+        double eaten = 0;
         while (hunger > 0 && !meat.isEmpty()) {
             ItemStack bitten = meat.get(random.nextInt(meat.size()));
-            hunger -= Nutrition.of(bitten).map(Nutrition::kcal).orElse(hunger);
+            double kcal = Nutrition.of(bitten).map(Nutrition::kcal).orElse(hunger);
+            hunger -= kcal;
+            eaten += kcal;
             bitten.shrink(1);
             if (bitten.isEmpty()) {
                 meat.remove(bitten);
@@ -134,7 +151,7 @@ public final class CacheEntity extends BaseContainerBlockEntity implements Inspe
                     .ifPresent(stack -> stack.set(Things.FOULED.get(), Unit.INSTANCE));
         }
         setChanged();
-        return true;
+        return eaten;
     }
 
     public void report() {
@@ -206,11 +223,7 @@ public final class CacheEntity extends BaseContainerBlockEntity implements Inspe
         }
         Team team = Team.get(server.getServer());
         int survivors = Math.max(1, Team.living(server.getServer()));
-        Component reachLine = Component.translatable(switch (reach()) {
-            case TALL -> "cache.backcountry.tall";
-            case LADDER -> "cache.backcountry.ladder";
-            case GROUND -> "cache.backcountry.ground";
-        });
+        Component reachLine = Component.translatable(reach().key());
         return List.of(Component.translatable("cache.backcountry.inspect", Words.kcal(usableKcal()), Words.one(usableKcal() / (team.ration().dayKcal() * survivors)),
                 team.ration().title(), survivors), reachLine);
     }

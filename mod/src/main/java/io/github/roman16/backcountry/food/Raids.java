@@ -22,7 +22,7 @@ public final class Raids {
     public static void check(ServerLevel level, BlockPos pos, CacheEntity cache) {
         Balance.Raids rules = Balance.get().raids();
         long now = level.getGameTime();
-        if (now - cache.raidedAt < rules.raidHours() * TICKS_AN_HOUR || !cache.scented() || cache.reach() == CacheEntity.Reach.TALL) {
+        if (now - cache.raidedAt < rules.raidHours() * TICKS_AN_HOUR || !cache.scented() || !cache.reach().raidable()) {
             return;
         }
         List<LivingEntity> raiders = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(rules.raidBlocks()),
@@ -34,11 +34,11 @@ public final class Raids {
             if (fouls && watched) {
                 continue;
             }
-            double before = cache.usableKcal();
-            if (cache.raidedBy(raider.getType(), level.random)) {
+            double kcal = cache.raidedBy(raider.getType(), level.random);
+            if (kcal > 0) {
                 cache.raidedAt = now;
                 cache.report();
-                String eaten = Words.kcal(Math.max(0, before - cache.usableKcal())) + " kcal";
+                String eaten = Words.kcal(kcal) + " kcal";
                 for (ServerPlayer player : level.players()) {
                     if (Metabolism.lives(player)) {
                         Alerts.announce(player, fouls ? Alert.WOLVERINE_RAID : Alert.BEAR_AT_CACHE);

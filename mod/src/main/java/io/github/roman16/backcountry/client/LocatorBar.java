@@ -20,13 +20,12 @@ import net.minecraft.world.phys.Vec3;
 public final class LocatorBar {
     private static final ResourceLocation BAR = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
     private static final ResourceLocation DOT = Backcountry.id("hud/locator_dot");
-    private static final ResourceLocation DOT_EAST = Backcountry.id("hud/locator_dot_east");
-    private static final ResourceLocation DOT_WEST = Backcountry.id("hud/locator_dot_west");
     private static final ResourceLocation UP = Backcountry.id("hud/locator_arrow_up");
     private static final ResourceLocation DOWN = Backcountry.id("hud/locator_arrow_down");
     private static final int WIDTH = 182;
     private static final int HEIGHT = 5;
     private static final int ICON = 9;
+    private static final int DOT_MARGIN = 1;
     private static final int TOP = 2;
     private static final int BAR_DROP = 6;
     private static final int DOT_RISE = 2;
@@ -72,7 +71,6 @@ public final class LocatorBar {
         int barY = top + BAR_DROP;
         graphics.blitSprite(BAR, left, barY, WIDTH, HEIGHT);
         double half = locator.spanDegrees() / 2;
-        double reach = WIDTH / 2.0 - ICON / 2.0;
         Placed named = null;
         RenderSystem.enableBlend();
         for (Locator.Mark mark : marks) {
@@ -84,7 +82,7 @@ public final class LocatorBar {
             if (Math.abs(relative) <= locator.nameDegrees() && (named == null || Math.abs(relative) < Math.abs(named.relative()))) {
                 named = placed;
             }
-            draw(graphics, placed, left, barY, half, reach, locator);
+            draw(graphics, placed, left, barY, half, locator);
         }
         graphics.setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
@@ -97,17 +95,15 @@ public final class LocatorBar {
         }
     }
 
-    private static void draw(GuiGraphics graphics, Placed placed, int left, int barY, double half, double reach, Balance.Locator locator) {
-        boolean behind = Math.abs(placed.relative()) > half;
+    private static void draw(GuiGraphics graphics, Placed placed, int left, int barY, double half, Balance.Locator locator) {
         double share = Mth.clamp(placed.relative() / half, -1, 1);
-        int centre = left + WIDTH / 2 + (int) Math.round(share * reach);
-        int x = centre - ICON / 2;
+        int x = left - DOT_MARGIN + (int) Math.round((share + 1) / 2 * (WIDTH - ICON + 2 * DOT_MARGIN));
         int y = barY - DOT_RISE;
         int colour = colour(placed.mark().id());
         double fade = Mth.clamp((placed.distance() - locator.fullBlocks()) / (locator.faintBlocks() - locator.fullBlocks()), 0, 1);
         float alpha = (float) (1 - fade * (1 - locator.faintShare()));
         graphics.setColor((colour >> 16 & 0xFF) / 255F, (colour >> 8 & 0xFF) / 255F, (colour & 0xFF) / 255F, alpha);
-        graphics.blitSprite(behind ? share < 0 ? DOT_EAST : DOT_WEST : DOT, x, y, ICON, ICON);
+        graphics.blitSprite(DOT, x, y, ICON, ICON);
         if (placed.dy() >= locator.elevationBlocks()) {
             graphics.blitSprite(UP, x, y - ARROW_STEP, ICON, ICON);
         } else if (placed.dy() <= -locator.elevationBlocks()) {

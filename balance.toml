@@ -477,16 +477,17 @@ torch_hours = 36
 [load]
 block_kg = 1.0
 canvas_pack_rows = 1
-capacity_kg = 32
 clothing_kg = 1.0
 firewood_kg = 1.0
 food_kg_per_kcal = 0.0005
 hide_pack_rows = 2
 item_kg = 0.25
 log_kg = 2.0
+overload_kg = 32
+slowest_kg = 80
+slowest_speed = 0.25
 stone_kg = 2.0
 tool_kg = 1.0
-warn_seconds = 4
 
 [locator]
 elevation_blocks = 8
@@ -574,6 +575,7 @@ feast_kcal = 2048
 lean_kcal = 1280
 normal_kcal = 1600
 reach_blocks = 64
+vitamin_c_low_share = 0.5
 
 [rooms]
 across_blocks = 16
@@ -594,7 +596,7 @@ warm_hours = 1
 
 [rooms.insulation]
 glass = 0.5
-ground = 1
+ground = 0
 log = 1
 other = 0.75
 planks = 0.75
@@ -828,35 +830,35 @@ wet_wind_kmh = 40
 "riverfishing:line_*" = 0.0625
 
 [work.building]
-"backcountry:canoe" = 8
-"backcountry:drying_rack" = 1
-"backcountry:fish_wheel" = 8
-"backcountry:food_cache" = 2
-"backcountry:sled" = 4
-"backcountry:smoker" = 4
-"backcountry:stone_fireplace" = 2
-"minecraft:bamboo_raft" = 2
+"backcountry:canoe" = 4
+"backcountry:drying_rack" = 0.5
+"backcountry:fish_wheel" = 4
+"backcountry:food_cache" = 1
+"backcountry:sled" = 2
+"backcountry:smoker" = 2
+"backcountry:stone_fireplace" = 1
+"minecraft:bamboo_raft" = 1
 
 [work.carving]
-"backcountry:heavy_hunting_bow" = 4
-"backcountry:light_hunting_bow" = 2
-"backcountry:moose_call" = 1
-"backcountry:snowshoes" = 2
+"backcountry:heavy_hunting_bow" = 2
+"backcountry:light_hunting_bow" = 1
+"backcountry:moose_call" = 0.5
+"backcountry:snowshoes" = 1
 
 [work.knotting]
-"backcountry:gill_net" = 4
+"backcountry:gill_net" = 2
 
 [work.sewing]
-"backcountry:fur_hat" = 2
-"backcountry:fur_mittens" = 1
-"backcountry:fur_parka" = 8
-"backcountry:hide_coat" = 4
-"backcountry:hide_hat" = 2
-"backcountry:hide_mittens" = 1
-"backcountry:hide_pack" = 4
-"backcountry:hide_pants" = 4
-"backcountry:hide_poncho" = 2
-"sleeping_bags:brown_sleeping_bag" = 4
+"backcountry:fur_hat" = 1
+"backcountry:fur_mittens" = 0.5
+"backcountry:fur_parka" = 4
+"backcountry:hide_coat" = 2
+"backcountry:hide_hat" = 1
+"backcountry:hide_mittens" = 0.5
+"backcountry:hide_pack" = 2
+"backcountry:hide_pants" = 2
+"backcountry:hide_poncho" = 1
+"sleeping_bags:brown_sleeping_bag" = 2
 
 [world]
 across_blocks = 6144

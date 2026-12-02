@@ -14,6 +14,7 @@ import io.github.roman16.backcountry.gear.TreatmentItem;
 import io.github.roman16.backcountry.survivor.Team;
 import io.github.roman16.backcountry.weather.Ice;
 import io.github.roman16.backcountry.weather.ThinIceBlock;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -80,6 +81,54 @@ public final class ShelterTests {
         helper.runAfterDelay(LIGHT_TICKS, () -> {
             Rooms.Kind kind = room(helper, new BlockPos(3, 1, 3)).kind();
             check(helper, kind == Rooms.Kind.CELLAR, "a room in the rock was " + kind);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aLiningWithTheGroundBehindItMakesACellar(GameTestHelper helper) {
+        hut(helper, Blocks.STONE.defaultBlockState());
+        for (int x = 2; x <= 4; x++) {
+            for (int y = 1; y < HEIGHT - 1; y++) {
+                for (int z = 2; z <= 4; z++) {
+                    if (x != 3 || z != 3) {
+                        helper.setBlock(new BlockPos(x, y, z), Blocks.COBBLESTONE.defaultBlockState());
+                    }
+                }
+            }
+        }
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            Rooms.Kind kind = room(helper, new BlockPos(3, 1, 3)).kind();
+            check(helper, kind == Rooms.Kind.CELLAR, "a cobblestone-lined room in the rock was " + kind);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aCacheShutInARoomKeepsRaidersOut(GameTestHelper helper) {
+        hut(helper);
+        BlockPos at = new BlockPos(3, 1, 3);
+        helper.setBlock(at, Things.FOOD_CACHE.get().defaultBlockState());
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(at)) instanceof CacheEntity cache)) {
+                throw new IllegalStateException("the food cache has no block entity");
+            }
+            check(helper, cache.reach() == CacheEntity.Reach.ROOM && !cache.reach().raidable(), "a cache shut in a hut was " + cache.reach());
+            Team.get(helper.getLevel().getServer()).emptied(helper.absolutePos(at));
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aChimneyRoofsWhatStandsUnderIt(GameTestHelper helper) {
+        BlockPos fire = new BlockPos(3, 1, 3);
+        helper.setBlock(fire, Things.CAMPFIRE.get().defaultBlockState());
+        helper.setBlock(fire.above(2), Things.STONE_CHIMNEY.get().defaultBlockState());
+        helper.setBlock(fire.above(3), Things.STONE_CHIMNEY.get().defaultBlockState());
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            check(helper, !helper.getLevel().canSeeSky(helper.absolutePos(fire.above())), "the sky shows down a chimney");
+            check(helper, Rooms.vent(helper.getLevel(), helper.absolutePos(fire)).equals(Optional.of(helper.absolutePos(fire.above(4)))),
+                    "the fire's smoke leaves at " + Rooms.vent(helper.getLevel(), helper.absolutePos(fire)));
             helper.succeed();
         });
     }

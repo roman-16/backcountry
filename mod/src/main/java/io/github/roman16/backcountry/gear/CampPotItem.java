@@ -36,7 +36,7 @@ public class CampPotItem extends WaterVesselItem {
         }
         if (!level.isClientSide) {
             ItemStack stack = context.getItemInHand();
-            level.setBlockAndUpdate(above, Things.CAMP_POT_BLOCK.get().defaultBlockState());
+            level.setBlockAndUpdate(above, Things.CAMP_POT_BLOCK.get().defaultBlockState().setValue(CampPotBlock.AXIS, context.getHorizontalDirection().getClockWise().getAxis()));
             if (level.getBlockEntity(above) instanceof CampPotEntity pot) {
                 pot.hold(water(stack));
                 Boiling boiling = stack.get(Things.BOILING.get());

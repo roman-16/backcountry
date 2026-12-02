@@ -90,7 +90,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
     @Nullable
     public transient Vec3 lastPosition;
     public transient double loadKg;
-    public transient int loadWarnedAt;
+    public transient boolean overloaded;
     public transient boolean sheltered;
     public transient double snowBlocks;
     public final transient Exertion.Strides strides = new Exertion.Strides();

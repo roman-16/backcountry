@@ -44,7 +44,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
@@ -74,6 +73,7 @@ public final class Metabolism {
     private static final double SINK_PER_TICK = 0.04;
     private static final ResourceLocation SLOW_HANDS = Backcountry.id("tired_hands");
     private static final ResourceLocation LOW_SPIRITS = Backcountry.id("low_spirits");
+    private static final ResourceLocation OVERLOADED = Backcountry.id("overloaded");
     private static final ResourceLocation POISONED_LEGS = Backcountry.id("poisoned_legs");
     private static final ResourceLocation STILL = Backcountry.id("blacked_out");
     private static final ResourceLocation STILL_JUMP = Backcountry.id("blacked_out_jump");
@@ -283,8 +283,13 @@ public final class Metabolism {
 
     private static void hold(ServerPlayer player, Body body) {
         Balance.Energy energy = Balance.get().energy();
+        boolean overloaded = Load.overloaded(body.loadKg);
+        if (overloaded && !body.overloaded) {
+            player.displayClientMessage(Component.translatable("message.backcountry.overloaded", Math.round(body.loadKg)), true);
+        }
+        body.overloaded = overloaded;
         boolean tired = body.energy < energy.sprintBelow() || body.has(Condition.FROSTBITE) || body.has(Condition.SEVERE_FROSTBITE)
-                || body.has(Condition.HYPOTHERMIA) || body.has(Condition.SEVERE_HYPOTHERMIA) || body.has(Condition.SHELLFISH_POISONING);
+                || body.has(Condition.HYPOTHERMIA) || body.has(Condition.SEVERE_HYPOTHERMIA) || body.has(Condition.SHELLFISH_POISONING) || overloaded;
         player.getFoodData().setFoodLevel(tired ? TIRED_FOOD : HELD_FOOD);
         player.getFoodData().setSaturation(0);
         player.getFoodData().setExhaustion(0);
@@ -311,6 +316,7 @@ public final class Metabolism {
         modify(player.getAttribute(Attributes.JUMP_STRENGTH), STILL_JUMP, body.blackoutTicks > 0 ? -1 : 0);
         modify(player.getAttribute(Attributes.MOVEMENT_SPEED), STUMBLE, body.stumbleTicks > 0 ? -energy.slowSpeed() : 0);
         modify(player.getAttribute(Attributes.MOVEMENT_SPEED), POISONED_LEGS, body.has(Condition.SHELLFISH_POISONING) ? -energy.slowSpeed() : 0);
+        modify(player.getAttribute(Attributes.MOVEMENT_SPEED), OVERLOADED, Load.speedShare(body.loadKg) - 1);
         modify(player.getAttribute(Attributes.BLOCK_BREAK_SPEED), LOW_SPIRITS, Spirits.low(body.spirits) ? Balance.get().spirits().lowWorkSpeed() - 1 : 0);
     }
 
@@ -318,7 +324,7 @@ public final class Metabolism {
         for (var attribute : List.of(Attributes.BLOCK_BREAK_SPEED, Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH)) {
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance != null) {
-                for (ResourceLocation id : List.of(SLOW_HANDS, STILL, STILL_JUMP, STUMBLE, POISONED_LEGS, LOW_SPIRITS)) {
+                for (ResourceLocation id : List.of(SLOW_HANDS, STILL, STILL_JUMP, STUMBLE, POISONED_LEGS, OVERLOADED, LOW_SPIRITS)) {
                     instance.removeModifier(id);
                 }
             }
@@ -472,7 +478,7 @@ public final class Metabolism {
         float progress = state.getDestroyProgress(player, event.getLevel(), event.getPos());
         double ticks = progress > 0 ? Math.ceil(1 / progress) : 0;
         Activity activity = state.is(BlockTags.LOGS) ? Activity.CHOP
-                : state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Tags.Blocks.ORES) ? Activity.MINE : Activity.DIG;
+                : state.is(Things.SOLID_ROCK) ? Activity.MINE : Activity.DIG;
         effort(player, activity, ticks / Exertion.TICKS_AN_HOUR);
     }
 

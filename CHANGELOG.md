@@ -6,6 +6,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-12-02
+
+### Highlights
+
+- **Shut the cellar door** - a Food Cache in a room closed on every side is out of bears' and wolverines' reach, and a dug cellar stays cool while you stand in it.
+- **Carry what you find** - nothing stops at 32 kg any more: above it you walk slower the heavier the load, and can't sprint.
+- **Rations that mind the body** - the dawn and dusk rations take fat when the day runs lean and something with vitamin C when it runs low.
+
+### Added
+
+- A cache shut in a room reads "Shut in a room: bears stay out"; bears and wolverines can't raid it, mice still can.
+- Over 32 kg you walk slower, to three quarters at 48 kg, half at 64 kg and a quarter from 80 kg, and can't sprint; the body panel shows "Overloaded · 41 kg".
+- JEI's Hunting page names where and when each animal lives, and its Gathering page where clay lies.
+- Arrows say what each is for: broadheads kill cleanest, bone arrows need no flint, blunt arrows take small game and always come back.
+- Killing an animal that gives nothing says so: "Nothing to take from the Sea Otter".
+
+### Changed
+
+- Rations eat food with vitamin C first while you run low, then fat until the day is a quarter fat, then what spoils soonest.
+- The animals you eat come half as often: moose, caribou, goats, bears, beavers, marmots, porcupines, seals, hares, squirrels, grouse, ptarmigan, ducks, geese and loons.
+- Handwork takes half the hours: a Fur Parka 4, mittens half an hour.
+- A root cellar may be lined with cobblestone, stone bricks, planks or logs where the ground lies right behind them.
+- Calcite, sandstone and dripstone break as slowly as stone; cobblestone stays quick.
+- Raw Game cooks straight to Cooked Game on a fire and in the Smoker, and makes you sick only through parasites.
+- A raid's chat counts all the meat the raider ate.
+- The Camp Pot's crane, the Drying Rack, snares, deadfalls, nets and Tip-Ups turn to face you when set, and a Drying Rack over a fire stands on posts beside it.
+- A teammate off to the side shows as a full dot at the locator bar's end.
+- The heartbeat at low health is gone.
+
+### Fixed
+
+- A cellar no longer warms to 30 °C with two survivors standing in it: the ground takes their heat.
+- The Stone Chimney closes flush with the roof, keeps rain off the fire and you, and lets the smoke out at its top.
+- A stack held on the cursor goes into the pack's rows when the hotbar is full instead of falling to the ground.
+- A carcass weighs what its animal weighs.
+- A kill in water floats its carcass at the surface, and a kill in the air drops it to the ground.
+- Looking up a carcass or a dried, smoked or salted food in JEI shows its own pages only.
+- Holding right-click on unfinished handwork keeps the item still in hand.
+
+### Removed
+
+- Par-cooked Game.
+
 ## [3.8.1] - 2026-12-01
 
 ### Fixed

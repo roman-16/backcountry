@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -225,6 +226,21 @@ public final class Hunting {
         }
     }
 
+    private static BlockPos resting(ServerLevel level, BlockPos death) {
+        BlockPos at = death;
+        for (int climb = 0; climb < CLIMB && !(level.getBlockState(at).canBeReplaced()); climb++) {
+            at = at.above();
+        }
+        while (level.getFluidState(at).is(FluidTags.WATER) && level.getFluidState(at.above()).is(FluidTags.WATER)) {
+            at = at.above();
+        }
+        while (!level.getFluidState(at).is(FluidTags.WATER) && at.getY() > level.getMinBuildHeight() && level.getBlockState(at).canBeReplaced()
+                && level.getBlockState(at.below()).canBeReplaced()) {
+            at = at.below();
+        }
+        return at;
+    }
+
     @SubscribeEvent
     static void died(LivingDropsEvent event) {
         LivingEntity dead = event.getEntity();
@@ -233,12 +249,12 @@ public final class Hunting {
         }
         event.setCanceled(true);
         if (Animal.of(dead.getType()).get().cuts().isEmpty()) {
+            if (event.getSource().getEntity() instanceof ServerPlayer hunter) {
+                hunter.displayClientMessage(Component.translatable("message.backcountry.nothing_to_take", dead.getType().getDescription()), true);
+            }
             return;
         }
-        BlockPos at = dead.blockPosition();
-        for (int climb = 0; climb < CLIMB && !(level.getBlockState(at).canBeReplaced()); climb++) {
-            at = at.above();
-        }
+        BlockPos at = resting(level, dead.blockPosition());
         BlockState carcass = Things.CARCASS.get().defaultBlockState();
         if (level.getBlockState(at).canBeReplaced() && level.setBlockAndUpdate(at, carcass) && level.getBlockEntity(at) instanceof CarcassEntity entity) {
             entity.hold(dead.getType(), dead.getData(Things.WOUND).arrows(), 0);

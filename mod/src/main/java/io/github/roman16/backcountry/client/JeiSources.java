@@ -38,12 +38,14 @@ import net.minecraft.world.level.Level;
 final class JeiSources {
     private static final int PERCENT = 100;
     private static final int OUTPUT_LIMIT = 15;
+    private static final int CLAY_BALLS = 4;
 
     private JeiSources() {}
 
     static List<Source> all(Level level) {
         List<Source> sources = new ArrayList<>();
         gathering(sources);
+        hunting(sources);
         dressing(sources);
         stews(sources, level.getRecipeManager(), level);
         smoking(sources, level.getRecipeManager(), level);
@@ -81,6 +83,8 @@ final class JeiSources {
                 Component.translatable("jei.backcountry.gathering.bark")));
         sources.add(new Source(Source.Page.GATHERING, List.of(List.of(stack("projectvibrantjourneys:ferrous_gravel")), tagged(ItemTags.SHOVELS)),
                 List.of(new ItemStack(Items.RAW_IRON), new ItemStack(Items.GRAVEL)), Component.translatable("jei.backcountry.gathering.iron", Math.round(balance.mining().rawIronChance() * PERCENT))));
+        sources.add(new Source(Source.Page.GATHERING, List.of(List.of(new ItemStack(Items.CLAY)), tagged(ItemTags.SHOVELS)), List.of(new ItemStack(Items.CLAY_BALL, CLAY_BALLS)),
+                Component.translatable("jei.backcountry.gathering.clay")));
         sources.add(new Source(Source.Page.GATHERING, List.of(List.of(new ItemStack(Items.GRAVEL)), tagged(ItemTags.SHOVELS)), List.of(new ItemStack(Items.FLINT)),
                 Component.translatable("jei.backcountry.gathering.flint")));
         sources.add(new Source(Source.Page.GATHERING, List.of(List.of(new ItemStack(Items.GRASS_BLOCK), new ItemStack(Items.DIRT)), tagged(ItemTags.SHOVELS)),
@@ -128,16 +132,35 @@ final class JeiSources {
             String kg = animal.kg() < 1 ? Words.one(animal.kg()) : Long.toString(Math.round(animal.kg()));
             Component note = animal.kg() >= Balance.get().hunting().carryKg() ? Component.translatable("jei.backcountry.dressing.heavy", kg)
                     : Component.translatable("jei.backcountry.dressing", kg);
-            String habitat = animal.habitat().location().getPath();
-            note = note.copy().append(" ").append(Component.translatable("jei.backcountry.dressing.lives", Component.translatable("jei.backcountry.habitat." + habitat),
-                    animal.months().equals(List.of(1, 12)) ? Component.translatable("jei.backcountry.all_year")
-                            : Component.translatable("jei.backcountry.months", Words.month(animal.months().get(0)), Words.month(animal.months().get(1)))));
+            note = note.copy().append(" ").append(Component.translatable("jei.backcountry.dressing.lives", habitat(animal), months(animal)));
             if (fattest > 0) {
                 note = note.copy().append(" ").append(Component.translatable("jei.backcountry.dressing.fat", animal.fat().stream().mapToInt(Integer::intValue).min().orElse(0),
                         fattest));
             }
             sources.add(new Source(Source.Page.DRESSING, List.of(List.of(carcass), tagged(Things.KNIVES)), cuts, note));
         }
+    }
+
+    private static void hunting(List<Source> sources) {
+        for (Map.Entry<ResourceKey<EntityType<?>>, Animal> entry : BuiltInRegistries.ENTITY_TYPE.getDataMap(Things.ANIMAL).entrySet()) {
+            Animal animal = entry.getValue();
+            if (animal.cuts().isEmpty()) {
+                continue;
+            }
+            ItemStack carcass = new ItemStack(Things.CARCASS_ITEM.get());
+            carcass.set(Things.ANIMAL_TYPE.get(), entry.getKey().location());
+            Component name = BuiltInRegistries.ENTITY_TYPE.get(entry.getKey()).getDescription();
+            sources.add(new Source(Source.Page.HUNTING, List.of(), List.of(carcass), Component.translatable("jei.backcountry.hunting", name, habitat(animal), months(animal))));
+        }
+    }
+
+    private static Component habitat(Animal animal) {
+        return Component.translatable("jei.backcountry.habitat." + animal.habitat().location().getPath());
+    }
+
+    private static Component months(Animal animal) {
+        return animal.months().equals(List.of(1, 12)) ? Component.translatable("jei.backcountry.all_year")
+                : Component.translatable("jei.backcountry.months", Words.month(animal.months().get(0)), Words.month(animal.months().get(1)));
     }
 
     private static void stews(List<Source> sources, RecipeManager recipes, Level level) {
@@ -168,7 +191,7 @@ final class JeiSources {
     }
 
     private static void preserving(List<Source> sources) {
-        for (ItemStack raw : tagged(TagKey.create(net.minecraft.core.registries.Registries.ITEM, io.github.roman16.backcountry.Backcountry.id("dryable")))) {
+        for (ItemStack raw : tagged(Things.DRYABLE)) {
             ItemStack dried = raw.copy();
             dried.set(Things.DRIED.get(), net.minecraft.util.Unit.INSTANCE);
             sources.add(new Source(Source.Page.DRYING_RACK, List.of(List.of(raw)), List.of(dried),

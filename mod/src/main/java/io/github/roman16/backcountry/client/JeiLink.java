@@ -4,9 +4,15 @@ import io.github.roman16.backcountry.Backcountry;
 import io.github.roman16.backcountry.Cuts;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.gear.Handwork;
+import io.github.roman16.backcountry.gear.Water;
+import io.github.roman16.backcountry.hunt.CarcassItem;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -14,6 +20,8 @@ import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.handlers.IGlobalGuiHandler;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.category.extensions.IRecipeCategoryDecorator;
@@ -22,15 +30,19 @@ import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -51,6 +63,7 @@ public final class JeiLink implements IModPlugin {
     private static Map<Source.Page, List<ItemStack>> catalysts() {
         return Map.ofEntries(
                 Map.entry(Source.Page.GATHERING, List.of()),
+                Map.entry(Source.Page.HUNTING, List.of(new ItemStack(Things.LIGHT_HUNTING_BOW.get()), new ItemStack(Things.HEAVY_HUNTING_BOW.get()))),
                 Map.entry(Source.Page.DRESSING, List.of(new ItemStack(Things.KNIFE.get()), new ItemStack(Things.BELT_KNIFE.get()))),
                 Map.entry(Source.Page.COOKING_POT, List.of(new ItemStack(Things.COOKING_POT.get()))),
                 Map.entry(Source.Page.SMOKER, List.of(new ItemStack(Things.SMOKER_ITEM.get()))),
@@ -69,6 +82,52 @@ public final class JeiLink implements IModPlugin {
 
     private static ItemStack icon(Source.Page page) {
         return page == Source.Page.GATHERING ? new ItemStack(Things.PLANT_FIBRE.get()) : catalysts().get(page).getFirst();
+    }
+
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        registration.registerSubtypeInterpreter(Things.CARCASS_ITEM.get(), interpreter(stack -> BuiltInRegistries.ENTITY_TYPE.getKey(CarcassItem.animal(stack))));
+        for (Item vessel : List.of(Things.CAMP_POT.get(), Things.WATER_BOTTLE.get())) {
+            registration.registerSubtypeInterpreter(vessel, interpreter(stack -> {
+                Water water = stack.get(Things.WATER.get());
+                return water == null || water.empty() ? null : water.drink();
+            }));
+        }
+        Set<Item> foods = new LinkedHashSet<>();
+        for (TagKey<Item> tag : List.of(Things.MEAT, Things.DRYABLE)) {
+            BuiltInRegistries.ITEM.getTag(tag).ifPresent(set -> set.forEach(holder -> foods.add(holder.value())));
+        }
+        for (Item food : foods) {
+            registration.registerSubtypeInterpreter(food, interpreter(JeiLink::preserved));
+        }
+    }
+
+    @Nullable
+    private static String preserved(ItemStack stack) {
+        List<String> states = new ArrayList<>();
+        for (DataComponentType<Unit> state : List.of(Things.DRIED.get(), Things.SALTED.get(), Things.SMOKED.get())) {
+            if (stack.has(state)) {
+                states.add(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(state).getPath());
+            }
+        }
+        return states.isEmpty() ? null : String.join(",", states);
+    }
+
+    private static ISubtypeInterpreter<ItemStack> interpreter(Function<ItemStack, Object> data) {
+        return new ISubtypeInterpreter<>() {
+            @Override
+            @Nullable
+            public Object getSubtypeData(ItemStack stack, UidContext context) {
+                return data.apply(stack);
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+                Object subtype = data.apply(stack);
+                return subtype == null ? "" : subtype.toString();
+            }
+        };
     }
 
     @Override

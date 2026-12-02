@@ -59,6 +59,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class HuntTests {
     static final ResourceLocation MOOSE = ResourceLocation.fromNamespaceAndPath("alexsmobs", "moose");
+    private static final int WATER_SETTLES = 20;
     private static final int ANIMALS = 16;
     private static final float ARROW_DAMAGE = 2;
     private static final int SCAVENGE_STEP = 40;
@@ -359,6 +360,22 @@ public final class HuntTests {
         helper.runAfterDelay(2, () -> {
             check(helper, !otter.isAlive(), "the sea otter lived");
             check(helper, carcass(helper).isEmpty(), "a sea otter left a carcass");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void aCarcassFloatsUpFromTheWater(GameTestHelper helper) {
+        for (BlockPos pool : BlockPos.betweenClosed(new BlockPos(2, 1, 2), new BlockPos(4, 3, 4))) {
+            helper.setBlock(pool, Blocks.WATER.defaultBlockState());
+        }
+        LivingEntity beaver = (LivingEntity) helper.spawn(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("cnc", "beaver")), new BlockPos(3, 1, 3));
+        beaver.hurt(helper.getLevel().damageSources().generic(), Float.MAX_VALUE);
+        helper.runAfterDelay(WATER_SETTLES, () -> {
+            Optional<CarcassEntity> carcass = carcass(helper);
+            int surface = helper.absolutePos(new BlockPos(3, 3, 3)).getY();
+            check(helper, carcass.isPresent() && carcass.get().getBlockPos().getY() == surface,
+                    "a beaver killed under water left its carcass at " + carcass.map(found -> found.getBlockPos().toShortString()).orElse("nowhere"));
             helper.succeed();
         });
     }

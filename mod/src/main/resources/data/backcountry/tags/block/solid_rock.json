@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#c:ores",
+    "#minecraft:base_stone_overworld",
+    "minecraft:calcite",
+    "minecraft:dripstone_block",
+    "minecraft:red_sandstone",
+    "minecraft:sandstone"
+  ]
+}

@@ -1,0 +1,4 @@
+version = 0
+
+[humanoids.player]
+heartBeatingThreshold = 0

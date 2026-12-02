@@ -5,6 +5,7 @@ import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Condition;
 import io.github.roman16.backcountry.body.Metabolism;
+import io.github.roman16.backcountry.body.Rooms;
 import io.github.roman16.backcountry.gear.CampPotItem;
 import io.github.roman16.backcountry.guide.Deed;
 import io.github.roman16.backcountry.guide.Guide;
@@ -51,6 +52,11 @@ public final class FireBlock extends CampfireBlock {
     private static final int LIT_LIGHT = 15;
     private static final int COALS_LIGHT = 8;
     private static final int COALS_SMOKE_CHANCE = 8;
+    private static final float SMOKE_CHANCE = 0.11F;
+    private static final float FOOD_SMOKE_CHANCE = 0.2F;
+    private static final double FOOD_INSET = 0.3125;
+    private static final int FOOD_PUFFS = 4;
+    private static final double FOOD_RISE = 5.0E-4;
 
     private static final Map<Entity, long[]> TOUCHING = new WeakHashMap<>();
 
@@ -92,7 +98,7 @@ public final class FireBlock extends CampfireBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide) {
-            return state.getValue(LIT) ? createTickerHelper(type, BlockEntityType.CAMPFIRE, CampfireBlockEntity::particleTick) : null;
+            return state.getValue(LIT) ? createTickerHelper(type, BlockEntityType.CAMPFIRE, FireBlock::smoke) : null;
         }
         return createTickerHelper(type, BlockEntityType.CAMPFIRE, (tickLevel, pos, tickState, campfire) -> {
             if (tickState.getValue(LIT)) {
@@ -102,6 +108,32 @@ public final class FireBlock extends CampfireBlock {
             }
             Fire.tick(tickLevel, pos, tickState, campfire);
         });
+    }
+
+    private static void smoke(Level level, BlockPos pos, BlockState state, CampfireBlockEntity campfire) {
+        BlockPos vent = Rooms.vent(level, pos).filter(open -> level.getBlockState(open.below()).is(Things.STONE_CHIMNEY.get())).orElse(null);
+        if (vent == null) {
+            CampfireBlockEntity.particleTick(level, pos, state, campfire);
+            return;
+        }
+        RandomSource random = level.random;
+        if (random.nextFloat() < SMOKE_CHANCE) {
+            for (int puff = 0; puff < random.nextInt(2) + 2; puff++) {
+                CampfireBlock.makeParticles(level, vent, state.getValue(SIGNAL_FIRE), false);
+            }
+        }
+        int facing = state.getValue(FACING).get2DDataValue();
+        for (int slot = 0; slot < campfire.getItems().size(); slot++) {
+            if (campfire.getItems().get(slot).isEmpty() || random.nextFloat() >= FOOD_SMOKE_CHANCE) {
+                continue;
+            }
+            Direction side = Direction.from2DDataValue(Math.floorMod(slot + facing, 4));
+            double x = pos.getX() + 0.5 - side.getStepX() * FOOD_INSET + side.getClockWise().getStepX() * FOOD_INSET;
+            double z = pos.getZ() + 0.5 - side.getStepZ() * FOOD_INSET + side.getClockWise().getStepZ() * FOOD_INSET;
+            for (int puff = 0; puff < FOOD_PUFFS; puff++) {
+                level.addParticle(ParticleTypes.SMOKE, x, pos.getY() + 0.5, z, 0, FOOD_RISE, 0);
+            }
+        }
     }
 
     @Override

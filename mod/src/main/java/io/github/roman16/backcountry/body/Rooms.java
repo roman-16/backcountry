@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -76,6 +77,22 @@ public final class Rooms {
         return room;
     }
 
+    public static Room around(Level level, BlockPos pos) {
+        Room inside = OPEN;
+        for (Direction direction : Direction.values()) {
+            BlockPos next = pos.relative(direction);
+            if (wall(level, next, level.getBlockState(next)) || inside.cells().contains(next)) {
+                continue;
+            }
+            Room room = at(level, next);
+            if (!room.sealed()) {
+                return OPEN;
+            }
+            inside = room;
+        }
+        return inside;
+    }
+
     private static BlockPos start(Level level, BlockPos pos) {
         if (!wall(level, pos, level.getBlockState(pos))) {
             return pos;
@@ -128,7 +145,7 @@ public final class Rooms {
                 }
                 BlockState state = level.getBlockState(next);
                 if (wall(level, next, state)) {
-                    faces.merge(material(state), 1, Integer::sum);
+                    faces.merge(face(level, next, direction, state), 1, Integer::sum);
                     faceCount++;
                     continue;
                 }
@@ -172,6 +189,12 @@ public final class Rooms {
                 || state.isCollisionShapeFullBlock(level, pos);
     }
 
+    private static String face(Level level, BlockPos pos, Direction outward, BlockState state) {
+        String material = material(state);
+        boolean lining = material.equals("stone") || material.equals("planks") || material.equals("log");
+        return lining && material(level.getBlockState(pos.relative(outward))).equals("ground") ? "ground" : material;
+    }
+
     private static String material(BlockState state) {
         if (state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.SNOW) || state.is(Blocks.POWDER_SNOW) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.ICE)) {
             return "snow";
@@ -183,7 +206,7 @@ public final class Rooms {
                 || state.is(BlockTags.WOODEN_STAIRS)) {
             return "planks";
         }
-        if (state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(BlockTags.BASE_STONE_OVERWORLD)) {
+        if (state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Things.SOLID_ROCK)) {
             return "ground";
         }
         if (state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS) || state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES)) {
@@ -211,6 +234,10 @@ public final class Rooms {
     }
 
     private static boolean vented(Level level, BlockPos fire) {
+        return vent(level, fire).isPresent();
+    }
+
+    public static Optional<BlockPos> vent(Level level, BlockPos fire) {
         BlockPos up = fire.above();
         for (int step = 0; step < Balance.get().rooms().chimneyBlocks(); step++) {
             BlockState state = level.getBlockState(up);
@@ -219,14 +246,14 @@ public final class Rooms {
                 continue;
             }
             if (wall(level, up, state)) {
-                return false;
+                return Optional.empty();
             }
             if (level.canSeeSky(up)) {
-                return true;
+                return Optional.of(up);
             }
             up = up.above();
         }
-        return false;
+        return Optional.empty();
     }
 
     private static boolean lit(Level level, BlockPos fire) {

@@ -12,7 +12,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class ChimneyBlock extends Block {
     public static final MapCodec<ChimneyBlock> CODEC = simpleCodec(ChimneyBlock::new);
-    private static final VoxelShape SHAPE = Shapes.join(Block.box(2, 0, 2, 14, 16, 14), Block.box(5, 0, 5, 11, 16, 11), BooleanOp.ONLY_FIRST);
+    private static final VoxelShape SHAPE = Shapes.join(Shapes.block(), Block.box(5, 0, 5, 11, 16, 11), BooleanOp.ONLY_FIRST);
 
     public ChimneyBlock(Properties properties) {
         super(properties);
@@ -30,6 +30,6 @@ public final class ChimneyBlock extends Block {
 
     @Override
     protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
-        return true;
+        return false;
     }
 }

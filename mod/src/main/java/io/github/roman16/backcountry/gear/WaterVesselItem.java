@@ -2,7 +2,6 @@ package io.github.roman16.backcountry.gear;
 
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
-import io.github.roman16.backcountry.body.Capacity;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.guide.Deed;
 import io.github.roman16.backcountry.guide.Guide;
@@ -72,12 +71,8 @@ public class WaterVesselItem extends Item {
             BlockPos at = hit.getBlockPos();
             boolean aimedAtWater = level.getFluidState(at).is(FluidTags.WATER);
             boolean salt = aimedAtWater && level.getBiome(at).is(Things.SALT_WATER);
-            float room = room(player, stack);
-            boolean fills = aimedAtWater && water(stack).litres() < capacity && (!salt || stack.is(Things.CAMP_POT.get()) && water(stack).empty());
-            if (fills && room <= 0) {
-                Capacity.refuse(player);
-                return InteractionResultHolder.fail(stack);
-            }
+            float room = capacity() - water(stack).litres();
+            boolean fills = aimedAtWater && room > 0 && (!salt || stack.is(Things.CAMP_POT.get()) && water(stack).empty());
             if (salt && water(stack).empty() && stack.is(Things.CAMP_POT.get())) {
                 stack.set(Things.WATER.get(), new Water(Water.Drink.SEA_WATER, false, Water.Source.LAKE, room));
                 level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -116,11 +111,6 @@ public class WaterVesselItem extends Item {
         }
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(stack);
-    }
-
-    private float room(Player player, ItemStack stack) {
-        float empty = capacity() - water(stack).litres();
-        return Capacity.limited(player) ? (float) Math.max(0, Math.min(empty, Capacity.roomKg(player))) : empty;
     }
 
     @Override

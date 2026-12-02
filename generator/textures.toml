@@ -3413,14 +3413,6 @@ rows = [".........", ".........", "....a....", "...aba...", "..abbba..", ".aaaaa
 palette = { a = "3a3a3a", b = "d8d8d8", c = "ffffff", d = "a8a8a8" }
 rows = [".........", "...aaa...", "..abbba..", ".abccbba.", ".abcbbda.", ".abbbdda.", "..addda..", "...aaa...", "........."]
 
-[drawn."backcountry:gui/sprites/hud/locator_dot_east"]
-palette = { a = "3a3a3a", b = "d8d8d8", c = "ffffff", d = "a8a8a8" }
-rows = [".........", "....aa...", "....bba..", "....cbba.", "....bbda.", "....bdda.", "....dda..", "....aa...", "........."]
-
-[drawn."backcountry:gui/sprites/hud/locator_dot_west"]
-palette = { a = "3a3a3a", b = "d8d8d8", c = "ffffff", d = "a8a8a8" }
-rows = [".........", "...aa....", "..abb....", ".abcc....", ".abcb....", ".abbb....", "..add....", "...aa....", "........."]
-
 [drawn."backcountry:gui/sprites/hud/ration"]
 palette = { k = "3c2410", s = "c8823c", S = "a0642a", w = "8b5a2b", W = "6b4220", b = "d0d0d0" }
 rows = [".........", "..b.b.b..", "...b.b...", "kkkkkkkkk", "kssssssSk", ".kwwwwwk.", ".kwwwwWk.", "..kkkkk..", "........."]
@@ -4375,10 +4367,6 @@ rows = [
   "oXBBo...........",
   ".ooo............",
 ]
-
-[recoloured."cnc:item/parcooked_game"]
-base = "cnc:item/raw_game"
-colours = { "470a06" = "3e1a10", "7b1713" = "6e3020", ad1d17 = "9a4430", e03e35 = "b86048", e2534a = "c4705a", e27269 = "d0866e", ea8873 = "dc9c86" }
 
 [recoloured."cnc:item/cooked_game"]
 base = "cnc:item/raw_game"

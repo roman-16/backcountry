@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.Level;
 public final class UnfinishedItem extends Item {
     private static final int BAR_WIDTH = 13;
     private static final int MINUTES_AN_HOUR = 60;
+    private static final int HELD_TICKS = 72000;
 
     public UnfinishedItem(Properties properties) {
         super(properties.stacksTo(1));
@@ -38,7 +40,13 @@ public final class UnfinishedItem extends Item {
         if (player instanceof ServerPlayer survivor) {
             Handwork.clicked(survivor);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        player.startUsingItem(hand);
+        return InteractionResultHolder.consume(stack);
+    }
+
+    @Override
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return HELD_TICKS;
     }
 
     @Override

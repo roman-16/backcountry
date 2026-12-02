@@ -2,10 +2,12 @@ package io.github.roman16.backcountry.food;
 
 import io.github.roman16.backcountry.Backcountry;
 import io.github.roman16.backcountry.Balance;
+import io.github.roman16.backcountry.body.Afflictions;
 import io.github.roman16.backcountry.body.Alert;
 import io.github.roman16.backcountry.body.Alerts;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.Metabolism;
+import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.client.Words;
 import io.github.roman16.backcountry.gear.Hotbar;
 import io.github.roman16.backcountry.gear.Worn;
@@ -16,6 +18,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -86,35 +89,26 @@ public final class Rations {
     }
 
     public static double eat(ServerPlayer player, double meal, boolean dawn) {
-        Metabolism.turnDay(player, Metabolism.body(player));
+        Body body = Metabolism.body(player);
+        Metabolism.turnDay(player, body);
         List<Source> food = cached(player);
         if (food.isEmpty()) {
             food = carried(player);
         }
         food.sort(Comparator.comparingDouble(source -> Spoilage.daysLeft(source.stack(), source.airC()).orElse(Double.MAX_VALUE)));
-        double eaten = 0;
-        boolean full = false;
-        Map<Item, Integer> bites = new LinkedHashMap<>();
-        for (Source source : food) {
-            while (eaten < meal && !source.stack().isEmpty()) {
-                ItemStack bite = source.stack().copyWithCount(1);
-                if (!Metabolism.eat(player, bite)) {
-                    full = true;
-                    break;
-                }
-                eaten += Pantry.kcal(bite);
-                bites.merge(bite.getItem(), 1, Integer::sum);
-                source.stack().shrink(1);
-                source.changed().run();
-                FoodProperties properties = bite.get(DataComponents.FOOD);
-                if (properties != null && properties.usingConvertsTo().isPresent() && !player.getInventory().add(properties.usingConvertsTo().get().copy())) {
-                    player.drop(properties.usingConvertsTo().get().copy(), false);
-                }
-            }
-            if (full || eaten >= meal) {
-                break;
-            }
+        Balance balance = Balance.get();
+        Meal eating = new Meal(player, meal);
+        double fatShare = balance.conditions().rabbitFatShare();
+        double fatKcalWanted = fatShare * (body.kcalEatenToday + meal) - body.fatToday * Afflictions.KCAL_A_GRAM_OF_FAT;
+        if (body.vitaminCMg < balance.body().vitaminCMgDay() * balance.body().vitaminCStoreDays() * balance.rations().vitaminCLowShare()) {
+            eating.from(food.stream().filter(source -> vitaminC(source.stack()) > 0).toList(), () -> eating.vitaminCMg < balance.body().vitaminCMgDay());
         }
+        eating.from(food.stream().filter(source -> fatShare(source) > fatShare).sorted(Comparator.comparingDouble(source -> -fatShare(source))).toList(),
+                () -> eating.fatKcal < fatKcalWanted);
+        eating.from(food, () -> true);
+        double eaten = eating.kcal;
+        boolean full = eating.full;
+        Map<Item, Integer> bites = eating.bites;
         String when = dawn ? "dawn" : "dusk";
         Component told;
         if (eaten <= 0) {
@@ -127,12 +121,64 @@ public final class Rations {
             told = Component.translatable("ration.backcountry." + when, eatenList(bites), Words.kcal(eaten));
         }
         player.sendSystemMessage(told);
-        Body body = Metabolism.body(player);
         if (!body.rationsTold) {
             body.rationsTold = true;
             player.sendSystemMessage(Component.translatable("ration.backcountry.how"));
         }
         return eaten;
+    }
+
+    private static double vitaminC(ItemStack stack) {
+        return Nutrition.of(stack).map(Nutrition::vitaminC).orElse(0.0);
+    }
+
+    private static double fatKcal(ItemStack stack) {
+        return Nutrition.of(stack).map(food -> food.fat() * Afflictions.KCAL_A_GRAM_OF_FAT).orElse(0.0);
+    }
+
+    private static double fatShare(Source source) {
+        double kcal = Pantry.kcal(source.stack().copyWithCount(1));
+        return kcal > 0 ? fatKcal(source.stack()) / kcal : 0;
+    }
+
+    private static final class Meal {
+        private final ServerPlayer player;
+        private final double meal;
+        private final Map<Item, Integer> bites = new LinkedHashMap<>();
+        private double kcal;
+        private double fatKcal;
+        private double vitaminCMg;
+        private boolean full;
+
+        private Meal(ServerPlayer player, double meal) {
+            this.player = player;
+            this.meal = meal;
+        }
+
+        private void from(List<Source> sources, BooleanSupplier wanted) {
+            for (Source source : sources) {
+                while (!full && kcal < meal && wanted.getAsBoolean() && !source.stack().isEmpty()) {
+                    ItemStack bite = source.stack().copyWithCount(1);
+                    if (!Metabolism.eat(player, bite)) {
+                        full = true;
+                        return;
+                    }
+                    kcal += Pantry.kcal(bite);
+                    fatKcal += Rations.fatKcal(bite);
+                    vitaminCMg += vitaminC(bite);
+                    bites.merge(bite.getItem(), 1, Integer::sum);
+                    source.stack().shrink(1);
+                    source.changed().run();
+                    FoodProperties properties = bite.get(DataComponents.FOOD);
+                    if (properties != null && properties.usingConvertsTo().isPresent() && !player.getInventory().add(properties.usingConvertsTo().get().copy())) {
+                        player.drop(properties.usingConvertsTo().get().copy(), false);
+                    }
+                }
+                if (full || kcal >= meal || !wanted.getAsBoolean()) {
+                    return;
+                }
+            }
+        }
     }
 
     private static Component eatenList(Map<Item, Integer> bites) {

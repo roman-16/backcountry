@@ -106,8 +106,8 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
 
     public record Locator(double elevationBlocks, double faintBlocks, double faintShare, double fullBlocks, double nameDegrees, int sendTicks, double spanDegrees) {}
 
-    public record Load(double blockKg, int canvasPackRows, double capacityKg, double clothingKg, double firewoodKg, double foodKgPerKcal, int hidePackRows, double itemKg, double logKg, double stoneKg, double toolKg,
-            int warnSeconds) {}
+    public record Load(double blockKg, int canvasPackRows, double clothingKg, double firewoodKg, double foodKgPerKcal, int hidePackRows, double itemKg, double logKg, double overloadKg,
+            double slowestKg, double slowestSpeed, double stoneKg, double toolKg) {}
 
     public record Mice(double chance, double kcal) {}
 
@@ -127,7 +127,7 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
     public record Raids(double bearKcal, List<String> fouling, double raidBlocks, double raidHours, List<String> raiders, double scareBlocks, int tallPoles,
             double wolverineKcal) {}
 
-    public record Rations(int dawnHour, int duskHour, double feastKcal, double leanKcal, double normalKcal, int reachBlocks) {}
+    public record Rations(int dawnHour, int duskHour, double feastKcal, double leanKcal, double normalKcal, int reachBlocks, double vitaminCLowShare) {}
 
     public record Rooms(int acrossBlocks, double bodyGainC, double bodyVolume, double cellarShare, int chimneyBlocks, double fireGain, double fireVolume, double groundC,
             int highBlocks, Map<String, Double> insulation, double radiantShare, int recheckTicks, int remembered, double smokySleep, double snowShare,

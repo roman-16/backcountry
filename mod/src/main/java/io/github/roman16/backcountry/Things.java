@@ -170,6 +170,7 @@ public final class Things {
     public static final DataMapType<EntityType<?>, Animal> ANIMAL = DataMapType.builder(Backcountry.id("animal"), Registries.ENTITY_TYPE, Animal.CODEC).synced(Animal.CODEC, false).build();
     public static final TagKey<Item> EDGED = TagKey.create(Registries.ITEM, Backcountry.id("edged"));
     public static final TagKey<Item> KNIVES = TagKey.create(Registries.ITEM, Backcountry.id("knives"));
+    public static final TagKey<Item> DRYABLE = TagKey.create(Registries.ITEM, Backcountry.id("dryable"));
     public static final TagKey<Item> MEAT = TagKey.create(Registries.ITEM, Backcountry.id("meat"));
     public static final TagKey<Item> TINDER_FUNGI = TagKey.create(Registries.ITEM, Backcountry.id("tinder_fungi"));
     public static final TagKey<Item> SHELLFISH = TagKey.create(Registries.ITEM, Backcountry.id("shellfish"));
@@ -177,6 +178,7 @@ public final class Things {
     public static final TagKey<Item> STRIKERS = TagKey.create(Registries.ITEM, Backcountry.id("strikers"));
     public static final TagKey<Biome> SALT_WATER = TagKey.create(Registries.BIOME, Backcountry.id("salt_water"));
     public static final TagKey<Fluid> MOVING_WATER = TagKey.create(Registries.FLUID, Backcountry.id("moving_water"));
+    public static final TagKey<Block> SOLID_ROCK = TagKey.create(Registries.BLOCK, Backcountry.id("solid_rock"));
     public static final TagKey<Block> TAKES_PRINTS = TagKey.create(Registries.BLOCK, Backcountry.id("takes_prints"));
     public static final DataMapType<Item, Nutrition> FOOD = DataMapType.builder(Backcountry.id("food"), Registries.ITEM, Nutrition.CODEC).synced(Nutrition.CODEC, true).build();
     public static final DataMapType<Item, Double> PERISHABLE = DataMapType.builder(Backcountry.id("perishable"), Registries.ITEM, Codec.DOUBLE.fieldOf("days").codec())
@@ -274,7 +276,7 @@ public final class Things {
     public static final DeferredBlock<TrackBlock> TRACKS = BLOCKS.registerBlock("tracks", properties -> new TrackBlock(false, properties), sign());
     public static final DeferredBlock<TrackBlock> DROPPINGS = BLOCKS.registerBlock("droppings", properties -> new TrackBlock(true, properties), sign());
     public static final DeferredBlock<CarcassBlock> CARCASS = BLOCKS.registerBlock("carcass", CarcassBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.0F).sound(SoundType.WOOL).noOcclusion().noLootTable());
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.0F).sound(SoundType.WOOL).noOcclusion().forceSolidOn().noLootTable());
     public static final DeferredBlock<TrapBlock> DEADFALL = trap("deadfall", Kind.DEADFALL);
     public static final DeferredBlock<TrapBlock> GILL_NET = trap("gill_net", Kind.GILL_NET);
     public static final DeferredBlock<TrapBlock> LARGE_SNARE = trap("large_snare", Kind.LARGE_SNARE);
@@ -310,7 +312,7 @@ public final class Things {
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(2.0F).sound(SoundType.STONE).lightLevel(FireBlock::light)
                     .noOcclusion());
     public static final DeferredBlock<ChimneyBlock> STONE_CHIMNEY = BLOCKS.registerBlock("stone_chimney", ChimneyBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(2.0F).sound(SoundType.STONE).noOcclusion());
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(2.0F).sound(SoundType.STONE));
     public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.registerBlock("drying_rack", DryingRackBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
     public static final DeferredBlock<BlazeBlock> BLAZE = BLOCKS.registerBlock("blaze", BlazeBlock::new,

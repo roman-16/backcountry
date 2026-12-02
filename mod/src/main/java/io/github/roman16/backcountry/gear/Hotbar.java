@@ -3,7 +3,6 @@ package io.github.roman16.backcountry.gear;
 import io.github.roman16.backcountry.Backcountry;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.body.Body;
-import io.github.roman16.backcountry.body.Capacity;
 import io.github.roman16.backcountry.body.Metabolism;
 import java.util.ArrayList;
 import java.util.List;
@@ -190,16 +189,24 @@ public final class Hotbar {
     @SubscribeEvent
     static void pickUp(ItemEntityPickupEvent.Pre event) {
         Player player = event.getPlayer();
-        ItemStack pack = Worn.BACK.get(player);
         ItemEntity entity = event.getItemEntity();
         ItemStack stack = entity.getItem();
-        if (player.level().isClientSide || player.isCreative() || pack.isEmpty() || stack.getItem() instanceof PackItem || entity.hasPickUpDelay()
-                || entity.getTarget() != null && !entity.getTarget().equals(player.getUUID())) {
+        if (player.level().isClientSide || player.isCreative() || entity.hasPickUpDelay() || entity.getTarget() != null && !entity.getTarget().equals(player.getUUID())) {
             return;
         }
-        int over = Math.min(stack.getCount() - hotbarRoom(player.getInventory(), stack), Capacity.fits(player, stack));
+        if (stow(player, stack)) {
+            entity.setItem(stack);
+        }
+    }
+
+    public static boolean stow(Player player, ItemStack stack) {
+        ItemStack pack = Worn.BACK.get(player);
+        if (player.level().isClientSide || pack.isEmpty() || stack.getItem() instanceof PackItem) {
+            return false;
+        }
+        int over = stack.getCount() - hotbarRoom(player.getInventory(), stack);
         if (over <= 0) {
-            return;
+            return false;
         }
         NonNullList<ItemStack> items = contents(pack);
         int moved = 0;
@@ -215,11 +222,12 @@ public final class Hotbar {
                 moved += count;
             }
         }
-        if (moved > 0) {
-            store(pack, items);
-            stack.shrink(moved);
-            entity.setItem(stack);
+        if (moved == 0) {
+            return false;
         }
+        store(pack, items);
+        stack.shrink(moved);
+        return true;
     }
 
     private static int hotbarRoom(Inventory inventory, ItemStack stack) {

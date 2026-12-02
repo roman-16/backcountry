@@ -1,11 +1,9 @@
 package io.github.roman16.backcountry.client;
 
-import io.github.roman16.backcountry.food.CacheEntity;
 import io.github.roman16.backcountry.food.CacheMenu;
 import io.github.roman16.backcountry.food.Ration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -87,8 +85,8 @@ public final class CacheScreen extends AbstractContainerScreen<CacheMenu> {
         y = line(graphics, "cache.backcountry.fat", Component.translatable("cache.backcountry.fat", Words.kcal(menu.fatKcal())), y, Look.TEXT_QUIET);
         y = line(graphics, "cache.backcountry.spoiling", Component.translatable("cache.backcountry.spoiling", Words.one(menu.spoiling()), Words.degrees(menu.airC())), y,
                 Look.TEXT_QUIET);
-        String reach = "cache.backcountry." + menu.reach().name().toLowerCase(Locale.ROOT);
-        y = line(graphics, reach, Component.translatable(reach), y, menu.reach() == CacheEntity.Reach.TALL ? Look.GOOD : Look.DANGER);
+        String reach = menu.reach().key();
+        y = line(graphics, reach, Component.translatable(reach), y, menu.reach().raidable() ? Look.DANGER : Look.GOOD);
         if (menu.scented()) {
             line(graphics, "cache.backcountry.scent", Component.translatable("cache.backcountry.scent"), y, Look.DANGER);
         }

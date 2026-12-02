@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smoking",
+  "category": "misc",
+  "cookingtime": 100,
+  "ingredient": {
+    "item": "cnc:raw_game"
+  },
+  "result": {
+    "id": "cnc:cooked_game"
+  }
+}

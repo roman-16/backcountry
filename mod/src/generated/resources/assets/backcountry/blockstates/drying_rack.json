@@ -1,7 +1,25 @@
 {
   "variants": {
-    "": {
+    "axis=x,legs=0": {
       "model": "backcountry:block/drying_rack"
+    },
+    "axis=x,legs=1": {
+      "model": "backcountry:block/drying_rack_over_fire"
+    },
+    "axis=x,legs=2": {
+      "model": "backcountry:block/drying_rack_over_fire"
+    },
+    "axis=z,legs=0": {
+      "model": "backcountry:block/drying_rack",
+      "y": 90
+    },
+    "axis=z,legs=1": {
+      "model": "backcountry:block/drying_rack_over_fire",
+      "y": 90
+    },
+    "axis=z,legs=2": {
+      "model": "backcountry:block/drying_rack_over_fire",
+      "y": 90
     }
   }
 }

@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 public record Source(Page page, List<List<ItemStack>> inputs, List<ItemStack> outputs, Component note) {
     public enum Page {
         GATHERING,
+        HUNTING,
         DRESSING,
         COOKING_POT,
         SMOKER,

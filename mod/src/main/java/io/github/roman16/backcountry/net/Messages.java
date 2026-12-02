@@ -311,7 +311,7 @@ public final class Messages {
         BodyView view = new BodyView((float) body.energy, (float) body.waterShare(), (float) body.waterL, (float) balance.water().needLDay(), Metabolism.shown(body),
                 (float) body.weightKg, (float) body.coreC, Warmth.comfort(body), Double.compare(Math.round(body.coreC * 100), Math.round(body.lastCoreC * 100)),
                 (float) body.wetness, (float) body.kcalEatenToday, (float) body.kcalBurnedToday, (float) body.proteinToday, (float) body.carbsToday,
-                (float) body.fatToday, (float) body.stomachShare(), (float) body.loadKg, (float) balance.load().capacityKg(), Calendar.day(player.level()), body.blackoutTicks,
+                (float) body.fatToday, (float) body.stomachShare(), (float) body.loadKg, (float) balance.load().overloadKg(), Calendar.day(player.level()), body.blackoutTicks,
                 body.fire, body.sheltered, body.windy, (float) body.clo, Alerts.shown(body), body.unread, team.ration().ordinal(),
                 (float) team.storesDays(Team.living(player.server)), Arrays.stream(body.burned).mapToObj(kcal -> (float) kcal).toList(),
                 (float) body.metresToday, Skill.levels(body), body.room.ordinal(), (float) body.roomC, body.smoky, (float) body.spirits, body.spiritCauses, body.fattyDays,

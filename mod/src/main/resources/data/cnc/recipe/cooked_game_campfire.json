@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "misc",
+  "cookingtime": 300,
+  "ingredient": {
+    "item": "cnc:raw_game"
+  },
+  "result": {
+    "id": "cnc:cooked_game"
+  }
+}

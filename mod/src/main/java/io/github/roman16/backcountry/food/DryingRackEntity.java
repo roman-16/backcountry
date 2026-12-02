@@ -6,7 +6,6 @@ import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.client.Words;
 import io.github.roman16.backcountry.fire.Fire;
-import io.github.roman16.backcountry.fire.FireBlock;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -33,7 +32,7 @@ public final class DryingRackEntity extends BlockEntity implements Container, In
     private static final int STEP_TICKS = 20;
     private static final double TICKS_AN_HOUR = 1000;
     private static final double HOURS_A_DAY = 24;
-    private static final int FIRE_BELOW = 2;
+    public static final int FIRE_BELOW = 2;
     private static final int PERCENT = 100;
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
     private final double[] dried = new double[SLOTS];
@@ -184,13 +183,8 @@ public final class DryingRackEntity extends BlockEntity implements Container, In
         if (level == null) {
             return false;
         }
-        for (int down = 1; down <= FIRE_BELOW; down++) {
-            BlockPos below = worldPosition.below(down);
-            if (level.getBlockState(below).getBlock() instanceof FireBlock && level.getBlockEntity(below) instanceof CampfireBlockEntity campfire && Fire.of(campfire).lit()) {
-                return true;
-            }
-        }
-        return false;
+        int legs = DryingRackBlock.legs(level, worldPosition);
+        return legs > 0 && level.getBlockEntity(worldPosition.below(legs)) instanceof CampfireBlockEntity campfire && Fire.of(campfire).lit();
     }
 
     public void advance(double hours) {
@@ -239,6 +233,10 @@ public final class DryingRackEntity extends BlockEntity implements Container, In
         }
         if ((level.getGameTime() + pos.asLong()) % STEP_TICKS != 0) {
             return;
+        }
+        int legs = DryingRackBlock.legs(level, pos);
+        if (state.getValue(DryingRackBlock.LEGS) != legs) {
+            level.setBlockAndUpdate(pos, state.setValue(DryingRackBlock.LEGS, legs));
         }
         double hours = Math.max(0, now - rack.clock) / TICKS_AN_HOUR;
         rack.clock = now;

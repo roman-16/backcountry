@@ -288,20 +288,7 @@ def blocks():
         [box([0, 14, 0], [16, 16, 16], "#tarp", cull=("east", "north", "south", "up", "west"))],
     )
     write_json(ASSETS / "models/item/tarp.json", {"parent": "backcountry:block/tarp"})
-    model(
-        "drying_rack",
-        {
-            "end": "minecraft:block/stripped_spruce_log_top",
-            "particle": "minecraft:block/stripped_spruce_log",
-            "wood": "minecraft:block/stripped_spruce_log",
-        },
-        [
-            box([1, 0, 7], [3, 13, 9], "#wood", end="#end", cull=("down",)),
-            box([13, 0, 7], [15, 13, 9], "#wood", end="#end", cull=("down",)),
-            box([0, 13, 7], [16, 15, 9], "#wood", end="#end", along="x", cull=("east", "west")),
-        ],
-    )
-    write_json(ASSETS / "models/item/drying_rack.json", {"parent": "backcountry:block/drying_rack"})
+    drying_rack()
     write_json(
         ASSETS / "models/block/thin_ice.json",
         {
@@ -410,7 +397,7 @@ def blocks():
         ASSETS / "models/item/fish_wheel.json",
         {"parent": "minecraft:item/generated", "textures": {"layer0": "backcountry:block/fish_wheel"}},
     )
-    for name in ("cairn", "drying_rack", "left_pack", "mussel_bed", "overflow", "supply_crate", "tarp"):
+    for name in ("cairn", "left_pack", "mussel_bed", "overflow", "supply_crate", "tarp"):
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": {"model": f"backcountry:block/{name}"}}})
 
 
@@ -674,7 +661,11 @@ def camp_pot():
         ASSETS / "blockstates/camp_pot.json",
         {
             "variants": {
-                f"content={content}": {"model": "backcountry:block/camp_pot" + ("_empty" if content == "empty" else "")}
+                f"axis={axis},content={content}": {
+                    "model": "backcountry:block/camp_pot" + ("_empty" if content == "empty" else "")
+                }
+                | ({"y": turn} if turn else {})
+                for axis, turn in (("x", 90), ("z", 0))
                 for content in ("boiling", "empty", "heating", "water")
             }
         },
@@ -763,16 +754,71 @@ def campfire(jar):
     )
     write_json(ASSETS / "models/item/stone_fireplace.json", {"parent": "backcountry:block/stone_fireplace_off"})
     stone = "minecraft:block/cobblestone"
-    walls = [([2, 0, 2], [14, 16, 5]), ([2, 0, 11], [14, 16, 14]), ([2, 0, 5], [5, 16, 11]), ([11, 0, 5], [14, 16, 11])]
+    walls = [([0, 0, 0], [16, 16, 5]), ([0, 0, 11], [16, 16, 16]), ([0, 0, 5], [5, 16, 11]), ([11, 0, 5], [16, 16, 11])]
     model(
         "stone_chimney",
         {"particle": stone, "stone": stone},
-        [{"from": low, "to": high, "faces": {face: {"texture": "#stone"} for face in FACES}} for low, high in walls],
+        [
+            {"from": low, "to": high, "faces": {face: chimney_face(face, low, high) for face in FACES}}
+            for low, high in walls
+        ],
     )
     write_json(
         ASSETS / "blockstates/stone_chimney.json", {"variants": {"": {"model": "backcountry:block/stone_chimney"}}}
     )
     write_json(ASSETS / "models/item/stone_chimney.json", {"parent": "backcountry:block/stone_chimney"})
+
+
+def drying_rack():
+    wood = {
+        "end": "minecraft:block/stripped_spruce_log_top",
+        "particle": "minecraft:block/stripped_spruce_log",
+        "wood": "minecraft:block/stripped_spruce_log",
+    }
+    model(
+        "drying_rack",
+        wood,
+        [
+            box([1, 0, 7], [3, 13, 9], "#wood", end="#end", cull=("down",)),
+            box([13, 0, 7], [15, 13, 9], "#wood", end="#end", cull=("down",)),
+            box([0, 13, 7], [16, 15, 9], "#wood", end="#end", along="x", cull=("east", "west")),
+        ],
+    )
+    model(
+        "drying_rack_over_fire",
+        wood,
+        [
+            box([-2, -16, 7], [0, 0, 9], "#wood", end="#end"),
+            box([-2, 0, 7], [0, 13, 9], "#wood", end="#end"),
+            box([16, -16, 7], [18, 0, 9], "#wood", end="#end"),
+            box([16, 0, 7], [18, 13, 9], "#wood", end="#end"),
+            box([-2, 13, 7], [18, 15, 9], "#wood", end="#end", along="x"),
+        ],
+    )
+    model(
+        "drying_rack_legs",
+        wood,
+        [box([-2, 0, 7], [0, 16, 9], "#wood", end="#end"), box([16, 0, 7], [18, 16, 9], "#wood", end="#end")],
+    )
+    variants = {}
+    for axis, turn in (("x", 0), ("z", 90)):
+        for legs in range(3):
+            variant = {"model": "backcountry:block/drying_rack" + ("_over_fire" if legs else "")}
+            variants[f"axis={axis},legs={legs}"] = variant | ({"y": turn} if turn else {})
+    write_json(ASSETS / "blockstates/drying_rack.json", {"variants": variants})
+    write_json(ASSETS / "models/item/drying_rack.json", {"parent": "backcountry:block/drying_rack"})
+
+
+def chimney_face(face, low, high):
+    edge = {
+        "down": low[1] == 0,
+        "up": high[1] == 16,
+        "west": low[0] == 0,
+        "east": high[0] == 16,
+        "north": low[2] == 0,
+        "south": high[2] == 16,
+    }
+    return {"texture": "#stone", "cullface": face} if edge[face] else {"texture": "#stone"}
 
 
 def fire_states(block, models):
@@ -1142,8 +1188,10 @@ def traps():
             ASSETS / f"blockstates/{name}.json",
             {
                 "variants": {
-                    "sprung=false": {"model": f"backcountry:block/{name}"},
-                    "sprung=true": {"model": f"backcountry:block/{name}_sprung"},
+                    f"facing={facing},sprung={sprung}": {"model": f"backcountry:block/{name}{state}"}
+                    | ({"y": turn} if turn else {})
+                    for facing, turn in FACINGS.items()
+                    for sprung, state in (("false", ""), ("true", "_sprung"))
                 }
             },
         )

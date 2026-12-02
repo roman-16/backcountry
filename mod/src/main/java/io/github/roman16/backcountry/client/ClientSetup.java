@@ -103,6 +103,11 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    static void rackLegs(ModelEvent.RegisterAdditional event) {
+        event.register(DryingRackRenderer.LEGS);
+    }
+
+    @SubscribeEvent
     static void unfinishedLooksMade(ModelEvent.ModifyBakingResult event) {
         event.getModels().computeIfPresent(ModelResourceLocation.inventory(Backcountry.id("unfinished")), (location, model) -> new BakedModelWrapper<>(model) {
             private final ItemOverrides made = new ItemOverrides() {

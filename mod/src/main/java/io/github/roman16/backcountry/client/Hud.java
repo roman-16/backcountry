@@ -32,6 +32,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 @EventBusSubscriber(modid = Backcountry.MODID, value = Dist.CLIENT)
 public final class Hud {
     private static Rect2i panel = new Rect2i(0, 0, 0, 0);
+    private static final ResourceLocation LOAD = Backcountry.id("hud/load");
     private static final ResourceLocation SMOKY = Backcountry.id("hud/smoky");
     private static final ResourceLocation SPIRITS_HIGH = Backcountry.id("hud/spirits_high");
     private static final ResourceLocation SPIRITS_LOW = Backcountry.id("hud/spirits_low");
@@ -217,6 +218,10 @@ public final class Hud {
         if (view.smoky()) {
             Component smoky = Component.translatable("hud.backcountry.smoky");
             lines.add(new Line(SMOKY, smoky, Look.TEXT, () -> List.of(smoky, Component.translatable("messenger.backcountry.help.smoky").withStyle(ChatFormatting.GRAY))));
+        }
+        if (view.loadKg() > view.overloadKg()) {
+            Component load = Component.translatable("hud.backcountry.overloaded", Math.round(view.loadKg()));
+            lines.add(new Line(LOAD, load, Look.TEXT, () -> List.of(load, Component.translatable("messenger.backcountry.help.load").withStyle(ChatFormatting.GRAY))));
         }
         for (Condition condition : view.conditions()) {
             lines.add(new Line(condition.icon(), condition.title(), condition.deadly() ? Look.DANGER : Look.TEXT, () -> conditionTip(condition, view)));

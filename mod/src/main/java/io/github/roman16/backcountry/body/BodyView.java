@@ -10,7 +10,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
 
 public record BodyView(float energy, float water, float waterL, float needL, List<Condition> conditions, float weightKg, float coreC, int comfort, int trend, float wetness,
-        float kcalEaten, float kcalBurned, float protein, float carbs, float fat, float stomach, float loadKg, float capacityKg, int day, int blackout,
+        float kcalEaten, float kcalBurned, float protein, float carbs, float fat, float stomach, float loadKg, float overloadKg, int day, int blackout,
         boolean fire, boolean sheltered, boolean windy, float clo, List<Alert> alerts, boolean unread, int ration, float storesDays, List<Float> burned, float metresToday,
         List<Integer> skills, int room, float roomC, boolean smoky, float spirits, int spiritCauses, int fattyDays, Map<Condition, Component> from) {
     public static final BodyView NONE = new BodyView(1, 1, 0, 0, List.of(), 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, false, 0, List.of(), false, 1, 0, List.of(), 0, List.of(1, 1, 1, 1, 1), 0, 0, false, 0.5F, 0, 0, Map.of());
@@ -28,7 +28,7 @@ public record BodyView(float energy, float water, float waterL, float needL, Lis
 
     private static void write(RegistryFriendlyByteBuf buffer, BodyView view) {
         for (float number : new float[] {view.energy, view.water, view.waterL, view.needL, view.weightKg, view.coreC, view.wetness, view.kcalEaten,
-                view.kcalBurned, view.protein, view.carbs, view.fat, view.stomach, view.loadKg, view.capacityKg, view.clo, view.metresToday}) {
+                view.kcalBurned, view.protein, view.carbs, view.fat, view.stomach, view.loadKg, view.overloadKg, view.clo, view.metresToday}) {
             buffer.writeFloat(number);
         }
         buffer.writeVarInt(view.conditions.size());

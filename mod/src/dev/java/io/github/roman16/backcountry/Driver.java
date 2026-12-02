@@ -350,7 +350,7 @@ public final class Driver {
         seen.addProperty("core", "%.2f °C, comfort %d".formatted(view.coreC(), view.comfort()));
         seen.addProperty("wetness", Math.round(view.wetness() * 100) + "%");
         seen.addProperty("stomach", Math.round(view.stomach() * 100) + "%");
-        seen.addProperty("load", "%.1f of %.0f kg".formatted(view.loadKg(), view.capacityKg()));
+        seen.addProperty("load", "%.1f kg, slower above %.0f kg".formatted(view.loadKg(), view.overloadKg()));
         WeatherView weather = ClientState.weather;
         String falling = weather.falling().map(kind -> ", " + kind.title(weather.intensity()).getString().toLowerCase(Locale.ROOT) + (weather.now() ? " until " : " from ")
                 + clock(weather.now() ? weather.toHour() : weather.fromHour())).orElse(", none");

@@ -93,6 +93,10 @@ file = "config/streamsreflowing.properties"
 hash = "b9097915efd78d7bf9d12e9f43e23102c9facb08455fdd9b9eac84f646eedf78"
 
 [[files]]
+file = "config/subtle_effects/entities.toml"
+hash = "4159a7f4012e25de16e074e87afb775eb285fec7d94aecde94855dda97599148"
+
+[[files]]
 file = "config/subtle_effects/environment.toml"
 hash = "25925793728ffc4cd0b02dee296bd0b59437fe9fab7a5eccac7645572b2e0172"
 

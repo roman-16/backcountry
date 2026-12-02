@@ -121,6 +121,21 @@ public final class FoodTests {
     }
 
     @GameTest(template = "empty")
+    public static void theRationKeepsFatAndVitaminCUp(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        Metabolism.body(player).vitaminCMg = 0;
+        CacheEntity cache = cache(helper, new BlockPos(3, 1, 3));
+        cache.setItem(0, new ItemStack(Items.COOKED_RABBIT, 4));
+        cache.setItem(1, new ItemStack(Things.RENDERED_FAT.get(), 4));
+        cache.setItem(2, new ItemStack(Things.HIGHBUSH_CRANBERRIES.get(), 16));
+        Rations.eat(player, Balance.get().rations().normalKcal(), true);
+        check(helper, cache.getItem(1).getCount() < 4, "a ration of lean rabbit left the rendered fat");
+        check(helper, cache.getItem(2).getCount() < 16, "a ration for a survivor out of vitamin C left the cranberries");
+        Team.get(helper.getLevel().getServer()).emptied(helper.absolutePos(new BlockPos(3, 1, 3)));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void carriedFoodFeedsTheRationInTheField(GameTestHelper helper) {
         ServerPlayer player = BackcountryTests.survivor(helper);
         player.moveTo(player.getX() + FAR_BLOCKS, player.getY(), player.getZ());

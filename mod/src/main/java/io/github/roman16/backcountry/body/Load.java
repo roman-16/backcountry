@@ -7,10 +7,11 @@ import io.github.roman16.backcountry.gear.ItemRules;
 import io.github.roman16.backcountry.gear.Unfinished;
 import io.github.roman16.backcountry.gear.Water;
 import io.github.roman16.backcountry.gear.Worn;
+import io.github.roman16.backcountry.hunt.Animal;
+import io.github.roman16.backcountry.hunt.CarcassItem;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
@@ -35,6 +36,16 @@ public final class Load {
         return total;
     }
 
+    public static boolean overloaded(double kg) {
+        return kg > Balance.get().load().overloadKg();
+    }
+
+    public static double speedShare(double kg) {
+        Balance.Load load = Balance.get().load();
+        double over = Math.max(0, (kg - load.overloadKg()) / (load.slowestKg() - load.overloadKg()));
+        return Math.max(load.slowestSpeed(), 1 - (1 - load.slowestSpeed()) * over);
+    }
+
     public static double kg(ItemStack stack) {
         if (stack.isEmpty()) {
             return 0;
@@ -49,14 +60,16 @@ public final class Load {
         Optional<Double> weighed = WEIGHTS.find(BuiltInRegistries.ITEM.getKey(stack.getItem()));
         if (weighed.isPresent()) {
             each = weighed.get();
+        } else if (stack.getItem() instanceof CarcassItem) {
+            each = Animal.of(CarcassItem.animal(stack)).map(Animal::kg).orElse(each);
         } else if (nutrition.isPresent()) {
             each = nutrition.get().kcal() * load.foodKgPerKcal() * (stack.has(Things.DRIED.get()) ? Balance.get().drying().weightShare() : 1);
         } else if (stack.getItem() instanceof FirewoodItem) {
             each = load.firewoodKg();
         } else if (stack.is(ItemTags.LOGS)) {
             each = load.logKg();
-        } else if (stack.getItem() instanceof BlockItem block && (block.getBlock().defaultBlockState().is(BlockTags.BASE_STONE_OVERWORLD)
-                || block.getBlock().defaultBlockState().is(Tags.Blocks.ORES) || block.getBlock().defaultBlockState().is(Tags.Blocks.COBBLESTONES))) {
+        } else if (stack.getItem() instanceof BlockItem block && (block.getBlock().defaultBlockState().is(Things.SOLID_ROCK)
+                || block.getBlock().defaultBlockState().is(Tags.Blocks.COBBLESTONES))) {
             each = load.stoneKg();
         } else if (stack.getItem() instanceof BlockItem) {
             each = load.blockKg();

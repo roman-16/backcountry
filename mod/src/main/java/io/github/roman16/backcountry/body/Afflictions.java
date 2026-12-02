@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageType;
 
 public final class Afflictions {
-    private static final double KCAL_A_GRAM_OF_FAT = 9;
+    public static final double KCAL_A_GRAM_OF_FAT = 9;
     private static final double HOURS_A_DAY = 24;
     private static final float DRAIN = 1;
 

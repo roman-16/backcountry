@@ -1,15 +1,31 @@
 {
   "variants": {
-    "content=boiling": {
+    "axis=x,content=boiling": {
+      "model": "backcountry:block/camp_pot",
+      "y": 90
+    },
+    "axis=x,content=empty": {
+      "model": "backcountry:block/camp_pot_empty",
+      "y": 90
+    },
+    "axis=x,content=heating": {
+      "model": "backcountry:block/camp_pot",
+      "y": 90
+    },
+    "axis=x,content=water": {
+      "model": "backcountry:block/camp_pot",
+      "y": 90
+    },
+    "axis=z,content=boiling": {
       "model": "backcountry:block/camp_pot"
     },
-    "content=empty": {
+    "axis=z,content=empty": {
       "model": "backcountry:block/camp_pot_empty"
     },
-    "content=heating": {
+    "axis=z,content=heating": {
       "model": "backcountry:block/camp_pot"
     },
-    "content=water": {
+    "axis=z,content=water": {
       "model": "backcountry:block/camp_pot"
     }
   }

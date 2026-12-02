@@ -1070,10 +1070,10 @@ public final class MessengerScreen extends Screen {
         if (thirsty) {
             y = advice(graphics, y, Component.translatable("messenger.backcountry.help.water"));
         }
-        boolean over = view.loadKg() > view.capacityKg();
+        boolean over = view.loadKg() > view.overloadKg();
         y = row(graphics, y, LOAD, Component.translatable("messenger.backcountry.load"),
-                Component.translatable("messenger.backcountry.kilograms", Words.one(view.loadKg()), Words.one(view.capacityKg())), over ? Look.LCD_DANGER : Look.LCD_TEXT);
-        y = meter(graphics, y, view.loadKg() / view.capacityKg(), over ? Look.LCD_DANGER : Look.LCD_TEXT);
+                Component.translatable("messenger.backcountry.kilograms", Words.one(view.loadKg())), over ? Look.LCD_DANGER : Look.LCD_TEXT);
+        y = meter(graphics, y, view.loadKg() / view.overloadKg(), over ? Look.LCD_DANGER : Look.LCD_TEXT);
         if (over) {
             y = advice(graphics, y, Component.translatable("messenger.backcountry.help.load"));
         }

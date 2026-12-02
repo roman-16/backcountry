@@ -38,13 +38,11 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = Backcountry.MODID)
 public final class Handwork {
     private static final int STEP_TICKS = 20;
-    private static final int REPEAT_TICKS = 8;
     private static final int BAR = 10;
     private static final int QUIET_STEPS = 1;
     private static final double NUMB_SLOWDOWN = 2;
     private static final double STILL_BLOCKS = 0.125;
     private static final Map<UUID, Working> WORKING = new HashMap<>();
-    private static final Map<UUID, Long> CLICKED = new HashMap<>();
 
     public enum Kind {
         BUILDING(Activity.BUILD, Balance.Work::building),
@@ -113,11 +111,6 @@ public final class Handwork {
     }
 
     public static void clicked(ServerPlayer player) {
-        long now = player.level().getGameTime();
-        Long last = CLICKED.put(player.getUUID(), now);
-        if (last != null && now - last <= REPEAT_TICKS) {
-            return;
-        }
         if (working(player)) {
             stop(player, true);
         } else {
@@ -270,7 +263,6 @@ public final class Handwork {
     static void died(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             WORKING.remove(player.getUUID());
-            CLICKED.remove(player.getUUID());
         }
     }
 
@@ -278,7 +270,6 @@ public final class Handwork {
     static void left(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             stop(player, false);
-            CLICKED.remove(player.getUUID());
         }
     }
 }
