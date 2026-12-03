@@ -1,9 +1,11 @@
 package io.github.roman16.backcountry.guide;
 
 public enum Deed {
+    ANSWERED_KNOCK,
     ATE_BERRIES,
     ATE_GREENS,
     ATE_COOKED,
+    BAITED_ARULAAQ,
     BOTTLE_FROM_POT,
     CACHE_OUT_OF_CAMP,
     CHECKED_WIND,
@@ -21,6 +23,11 @@ public enum Deed {
     LANDED_FISH,
     LIT_FIRE,
     READ_SIGN,
+    SAW_ARULAAQ_AGAIN,
+    SAW_ARULAAQ_ANSWER,
+    SAW_ARULAAQ_AT_BAIT,
+    SAW_ARULAAQ_LEAVE,
+    SAW_ARULAAQ_LURED,
     SERVED_STEW,
     SLEPT_IN_CABIN,
     SLEPT_ROOFED,

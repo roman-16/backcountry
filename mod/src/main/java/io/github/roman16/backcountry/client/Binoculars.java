@@ -8,6 +8,7 @@ import io.github.roman16.backcountry.gear.BinocularsItem;
 import io.github.roman16.backcountry.gear.Hotbar;
 import io.github.roman16.backcountry.gear.Worn;
 import io.github.roman16.backcountry.guide.FieldNotes;
+import io.github.roman16.backcountry.hunt.Arulaaq;
 import io.github.roman16.backcountry.net.Messages;
 import java.util.HashSet;
 import java.util.Set;
@@ -127,7 +128,13 @@ public final class Binoculars {
             studyTicks = 0;
             return;
         }
-        if (++studyTicks >= Balance.get().binoculars().studyTicks() && !ClientState.noted(FieldNotes.animal(seen.getType())) && SENT.add(seen.getId())) {
+        if (++studyTicks < Balance.get().binoculars().studyTicks()) {
+            return;
+        }
+        if (Arulaaq.is(seen)) {
+            studyTicks = 0;
+            PacketDistributor.sendToServer(new Messages.Studied(seen.getId()));
+        } else if (!ClientState.noted(FieldNotes.animal(seen.getType())) && SENT.add(seen.getId())) {
             PacketDistributor.sendToServer(new Messages.Studied(seen.getId()));
         }
     }

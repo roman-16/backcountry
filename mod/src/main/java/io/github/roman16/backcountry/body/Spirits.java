@@ -2,7 +2,6 @@ package io.github.roman16.backcountry.body;
 
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.weather.Weather;
-import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -15,7 +14,6 @@ import net.minecraft.world.level.Level;
 public final class Spirits {
     private static final long TICKS_A_DAY = 24000;
     private static final double HOURS_A_DAY = 24;
-    private static final List<Condition> ILLNESSES = List.of(Condition.FOOD_POISONING, Condition.GUT_INFECTION, Condition.INFECTED_WOUND, Condition.SHELLFISH_POISONING);
     private static final double EVENING_HOUR = 18;
     private static final double MORNING_HOUR = 6;
     private static final double SUNNY_CLOUD = 0.5;
@@ -120,7 +118,7 @@ public final class Spirits {
             rate -= rules.smokyPerHour();
             causes |= Cause.SMOKE.bit();
         }
-        if (ILLNESSES.stream().anyMatch(body::has)) {
+        if (!body.conditions.isEmpty()) {
             rate -= rules.illPerHour();
             causes |= Cause.ILL.bit();
         }

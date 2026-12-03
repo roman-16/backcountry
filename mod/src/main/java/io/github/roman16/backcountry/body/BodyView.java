@@ -1,6 +1,7 @@
 package io.github.roman16.backcountry.body;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -12,8 +13,9 @@ import net.minecraft.network.codec.StreamCodec;
 public record BodyView(float energy, float water, float waterL, float needL, List<Condition> conditions, float weightKg, float coreC, int comfort, int trend, float wetness,
         float kcalEaten, float kcalBurned, float protein, float carbs, float fat, float stomach, float loadKg, float overloadKg, int day, int blackout,
         boolean fire, boolean sheltered, boolean windy, float clo, List<Alert> alerts, boolean unread, int ration, float storesDays, List<Float> burned, float metresToday,
-        List<Integer> skills, int room, float roomC, boolean smoky, float spirits, int spiritCauses, int fattyDays, Map<Condition, Component> from) {
-    public static final BodyView NONE = new BodyView(1, 1, 0, 0, List.of(), 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, false, 0, List.of(), false, 1, 0, List.of(), 0, List.of(1, 1, 1, 1, 1), 0, 0, false, 0.5F, 0, 0, Map.of());
+        List<Integer> skills, int room, float roomC, boolean smoky, float spirits, int spiritCauses, int fattyDays, Map<Condition, Component> from,
+        Map<Condition, Component> states) {
+    public static final BodyView NONE = new BodyView(1, 1, 0, 0, List.of(), 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, false, 0, List.of(), false, 1, 0, List.of(), 0, List.of(1, 1, 1, 1, 1), 0, 0, false, 0.5F, 0, 0, Map.of(), Map.of());
     public static final StreamCodec<RegistryFriendlyByteBuf, BodyView> STREAM_CODEC = StreamCodec.of(BodyView::write, BodyView::read);
     private static final int FLOATS = 17;
     private static final float KCAL_A_GRAM_OF_FAT = 9;
@@ -55,11 +57,25 @@ public record BodyView(float energy, float water, float waterL, float needL, Lis
         buffer.writeFloat(view.spirits);
         buffer.writeVarInt(view.spiritCauses);
         buffer.writeVarInt(view.fattyDays);
-        buffer.writeVarInt(view.from.size());
-        view.from.forEach((condition, from) -> {
+        writeConditions(buffer, view.from);
+        writeConditions(buffer, view.states);
+    }
+
+    private static void writeConditions(RegistryFriendlyByteBuf buffer, Map<Condition, Component> lines) {
+        buffer.writeVarInt(lines.size());
+        lines.forEach((condition, line) -> {
             buffer.writeVarInt(condition.ordinal());
-            ComponentSerialization.STREAM_CODEC.encode(buffer, from);
+            ComponentSerialization.STREAM_CODEC.encode(buffer, line);
         });
+    }
+
+    private static Map<Condition, Component> readConditions(RegistryFriendlyByteBuf buffer) {
+        Map<Condition, Component> lines = new EnumMap<>(Condition.class);
+        int count = buffer.readVarInt();
+        for (int i = 0; i < count; i++) {
+            lines.put(Condition.values()[buffer.readVarInt()], ComponentSerialization.STREAM_CODEC.decode(buffer));
+        }
+        return Collections.unmodifiableMap(lines);
     }
 
     private static BodyView read(RegistryFriendlyByteBuf buffer) {
@@ -103,13 +119,10 @@ public record BodyView(float energy, float water, float waterL, float needL, Lis
         float spirits = buffer.readFloat();
         int spiritCauses = buffer.readVarInt();
         int fattyDays = buffer.readVarInt();
-        int told = buffer.readVarInt();
-        Map<Condition, Component> from = new EnumMap<>(Condition.class);
-        for (int i = 0; i < told; i++) {
-            from.put(Condition.values()[buffer.readVarInt()], ComponentSerialization.STREAM_CODEC.decode(buffer));
-        }
+        Map<Condition, Component> from = readConditions(buffer);
+        Map<Condition, Component> states = readConditions(buffer);
         return new BodyView(n[0], n[1], n[2], n[3], List.copyOf(conditions), n[4], n[5], comfort, trend, n[6], n[7], n[8], n[9], n[10], n[11], n[12], n[13], n[14],
                 day, blackout, fire, sheltered, windy, n[15], List.copyOf(alerts), unread, ration, storesDays, List.copyOf(burned), n[16], List.copyOf(skills), room, roomC, smoky,
-                spirits, spiritCauses, fattyDays, Map.copyOf(from));
+                spirits, spiritCauses, fattyDays, from, states);
     }
 }

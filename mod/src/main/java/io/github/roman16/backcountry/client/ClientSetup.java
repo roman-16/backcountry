@@ -15,7 +15,9 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.entity.ChickenRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -80,6 +82,15 @@ public final class ClientSetup {
         event.registerEntityRenderer(Things.SLED_ENTITY.get(), SledRenderer::new);
         event.registerEntityRenderer(Things.CANOE_ENTITY.get(), CanoeRenderer::new);
         event.registerBlockEntityRenderer(Things.DRYING_RACK_ENTITY.get(), DryingRackRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void layers(EntityRenderersEvent.AddLayers event) {
+        for (PlayerSkin.Model skin : event.getSkins()) {
+            if (event.getSkin(skin) instanceof PlayerRenderer player) {
+                player.addLayer(new HoodLayer(player, event.getEntityModels()));
+            }
+        }
     }
 
     @SubscribeEvent

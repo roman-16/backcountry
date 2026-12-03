@@ -232,19 +232,20 @@ public final class Rations {
 
     public static void raid(ServerLevel level) {
         Team team = Team.get(level.getServer());
-        boolean raided = false;
+        double eaten = 0;
         for (BlockPos pos : team.caches()) {
             if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof CacheEntity cache && cache.reach() != CacheEntity.Reach.TALL
                     && level.random.nextDouble() < Balance.get().mice().chance()
                     && !TrapBlock.guards(level, pos, Balance.get().traps().miceBlocks())) {
-                raided |= cache.raid(level.random);
+                eaten += cache.raid(level.random);
                 cache.report();
             }
         }
-        if (raided) {
+        if (eaten > 0) {
             for (ServerPlayer player : level.players()) {
                 if (Metabolism.lives(player)) {
                     Alerts.announce(player, Alert.MICE_IN_CACHE);
+                    player.sendSystemMessage(Component.translatable("message.backcountry.raided_mice", Words.kcal(eaten) + " kcal"));
                 }
             }
         }

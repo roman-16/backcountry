@@ -17,7 +17,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpray, Bears bears, Berries berries, Binoculars binoculars, Body body, BowDrill bowDrill, Map<String, Double> bulk, Cache cache, Canoe canoe, Climate climate, Coast coast,
+public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, Bears bears, Berries berries, Binoculars binoculars, Body body, BowDrill bowDrill, Map<String, Double> bulk, Cache cache, Canoe canoe, Climate climate, Coast coast,
         Conditions conditions, Cooking cooking, Director director, DropOff dropOff, Drying drying, Effort effort, Energy energy, Fire fire, Firewood firewood, Fish fish, FishWheel fishWheel, Forage forage,
         Graphics graphics, Headlamp headlamp, Healing healing, Map<String, Double> heat, Hunting hunting, Ice ice, Map<String, Double> insulation, Kit kit, Lights lights, Load load, Locator locator, Map<String, Double> met, Mice mice,
         Migration migration, Mining mining, MooseCharges moose, Mosquitoes mosquitoes, PlantFibre plantFibre, Raft raft, Raids raids, Rations rations, Rooms rooms, Seasons seasons, Skills skills, Sky sky, Sled sled, Smoker smoker, Snow snow, Spirits spirits, Spoilage spoilage,
@@ -30,9 +30,11 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
     public record Arrows(double bluntAnimals, double bluntBlocks, double bluntDamage, double boneAnimals, double boneBlocks, double boneDamage, double broadheadAnimals,
             double broadheadBlocks, double broadheadDamage) {}
 
-    public record Bait(double cricketChance, List<Double> cricketMonths, double dryWormChance, double rainWormChance, double wormHours) {}
+    public record Arulaaq(int answerSeconds, double baitCampBlocks, double duskHour, double farBlocks, double firstLightHour, double glimpseShare, double goneBlocks,
+            double knockBlocks, double lurePerNight, double nearBlocks, int prints, double signPerDay, double stayHours, double trackBlocks,
+            double vanishBlocks) {}
 
-    public record BearSpray(int blindSeconds, int bursts, double coneDegrees, int fleeSeconds, double pointBlankBlocks, double reachBlocks) {}
+    public record Bait(double cricketChance, List<Double> cricketMonths, double dryWormChance, double rainWormChance, double wormHours) {}
 
     public record Bears(double bluffShare, double bluffStopBlocks, double chargeBlocks, double chargeChance, double cubBlocks, double cubShare, double defendBlocks,
             List<Double> fallMonths, double fleeBlocks, int leftoverGrams, double leftoverHours, int mostCubs, List<Double> springMonths,
@@ -43,7 +45,7 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
 
     public record Binoculars(double magnification, double studyBlocks, int studyTicks) {}
 
-    public record Body(double arrivalKg, double bmrKcalPerKgHour, double digestKcalPerHour, double extractionBmi, double heightM, double kcalPerKg, double sleepKcalPerKgHour,
+    public record Body(double arrivalKg, double bmrKcalPerKgHour, double digestKcalPerHour, double extractionBmi, int growlSeconds, double heightM, double kcalPerKg, double sleepKcalPerKgHour,
             double stomachKcal, double thermicShare, double vitaminCMgDay, double vitaminCStoreDays) {}
 
     public record BowDrill(double blowGlow, double coolingPerSecond, double flamePerSecond, double glowBand, double glowLossPerSecond, double strokeHeat,
@@ -79,7 +81,7 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
     public record Firewood(double catches, double dryPerDay, double freshHardwood, double freshSoftwood, double frozenDrying, int pilePieces) {}
 
     public record Fish(Map<String, Double> baits, double cookedDays, double cookedWaterLPerKg, double fatGPerKg, double frozenC, double frozenDays, double kcalPerKg, double proteinGPerKg, double rawDays,
-            double rawWaterLPerKg, List<Double> runMonths, List<Double> spawnedOutMonths, double vitaminCMgPerKg) {}
+            double rawWaterLPerKg, double rodWait, List<Double> runMonths, List<Double> spawnedOutMonths, double vitaminCMgPerKg) {}
 
     public record FishWheel(int most, double othersPerDay, double runPerDay) {}
 
@@ -94,7 +96,7 @@ public record Balance(Alerts alerts, Arrows arrows, Bait bait, BearSpray bearSpr
 
     public record Healing(double above, double asleepFactor, double hoursPerHeart, double scurvyFactor) {}
 
-    public record Hunting(double bleedHours, double bloodChance, double bloodDays, double carryKg, double dressClicksPerKg, double fatalHours, double heavyChestHit, double heavyPower, double organKg, double quillDamage, double scavengedDays, double strongBmi, double strongEnergy, int wolfKeepOffBlocks, double woundShare) {}
+    public record Hunting(double bleedHours, double bloodChance, double bloodDays, double carryKg, double dressClicksPerKg, double fatalHours, int fleeBlocks, double fleeSpeed, double heavyChestHit, double heavyPower, double organKg, double quillDamage, double scavengedDays, double strongBmi, double strongEnergy, int wolfKeepOffBlocks, double woundShare) {}
 
     public record Ice(List<Double> breakupMonths, double crackChance, double freezeBelowC, double overflowChance, double overflowWetness, double rotChance,
             double thawAboveC, double thickSledKg, double thickenDays, double thinLoadKg) {}

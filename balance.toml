@@ -17,20 +17,29 @@ broadhead_animals = 0.58
 broadhead_blocks = 0.78
 broadhead_damage = 2.5
 
+[arulaaq]
+answer_seconds = 30
+bait_camp_blocks = 64
+dusk_hour = 20
+far_blocks = 96
+first_light_hour = 5
+glimpse_share = 0.25
+gone_blocks = 192
+knock_blocks = 96
+lure_per_night = 0.25
+near_blocks = 64
+prints = 6
+sign_per_day = 0.125
+stay_hours = 1
+track_blocks = 32
+vanish_blocks = 48
+
 [bait]
 cricket_chance = 0.125
 cricket_months = [6, 8]
 dry_worm_chance = 0.125
 rain_worm_chance = 0.5
 worm_hours = 12
-
-[bear_spray]
-blind_seconds = 4
-bursts = 8
-cone_degrees = 32
-flee_seconds = 30
-point_blank_blocks = 1.5
-reach_blocks = 4
 
 [bears]
 bluff_share = 0.75
@@ -66,6 +75,7 @@ arrival_kg = 77.0
 bmr_kcal_per_kg_hour = 1.0
 digest_kcal_per_hour = 256
 extraction_bmi = 17.0
+growl_seconds = 120
 height_m = 1.8
 kcal_per_kg = 7700
 sleep_kcal_per_kg_hour = 0.95
@@ -143,7 +153,6 @@ wet_cooling = 2
 "backcountry:spruce_needles" = 64
 "backcountry:spruce_tips" = 64
 "backcountry:tongue" = 16
-"backcountry:wire_mesh" = 8
 "citadel:*" = 16
 "cnc:*" = 16
 "fowlplay:*" = 16
@@ -351,6 +360,7 @@ kcal_per_kg = 482
 protein_g_per_kg = 200
 raw_days = 2.5
 raw_water_l_per_kg = 0.43
+rod_wait = 4
 run_months = [7, 9]
 spawned_out_months = [9, 10]
 vitamin_c_mg_per_kg = 20
@@ -362,8 +372,8 @@ vitamin_c_mg_per_kg = 20
 
 [fish_wheel]
 most = 4
-others_per_day = 1
-run_per_day = 4
+others_per_day = 0.25
+run_per_day = 1
 
 [forage]
 fiddleheads_a_fern = 2
@@ -394,7 +404,7 @@ simulation_chunks = [6, 10, 12, 12]
 
 [headlamp]
 charge_hours = 8
-crank_hours_per_second = 0.25
+crank_hours_per_second = 0.5
 dark_below = 8
 dim_from_c = -20
 dimmest_c = -40
@@ -421,6 +431,8 @@ blood_days = 1
 carry_kg = 64
 dress_clicks_per_kg = 0.125
 fatal_hours = 1
+flee_blocks = 32
+flee_speed = 1.5
 heavy_chest_hit = 1.5
 heavy_power = 1.25
 organ_kg = 16
@@ -713,7 +725,7 @@ pitch_days = 2
 
 [traps]
 bait_share = 2
-fish_per_day = 4
+fish_per_day = 1
 fish_share = 0.5
 mice_blocks = 8
 run_blocks = 2
@@ -818,16 +830,71 @@ wet_wind_kmh = 40
 
 [weight]
 "backcountry:*_arrow" = 0.03125
+"backcountry:bandage" = 0.03125
+"backcountry:bark_map" = 0.03125
+"backcountry:binoculars" = 0.5
 "backcountry:birch_bark" = 0.0625
+"backcountry:bow_drill" = 0.5
+"backcountry:bow_stave" = 1.0
+"backcountry:bowstring" = 0.03125
+"backcountry:camp_pot" = 1.0
+"backcountry:canoe" = 32.0
+"backcountry:canvas_pack" = 1.0
 "backcountry:cordage" = 0.03125
+"backcountry:cricket" = 0.00390625
+"backcountry:crossbeam" = 1.0
+"backcountry:cured_hide" = 1.0
+"backcountry:ferro_rod" = 0.0625
+"backcountry:fox_pelt" = 0.5
+"backcountry:heavy_hunting_bow" = 1.0
+"backcountry:hide_pack" = 2.0
+"backcountry:light_hunting_bow" = 0.5
+"backcountry:med_kit" = 0.5
+"backcountry:moose_call" = 0.125
+"backcountry:moose_head" = 16.0
+"backcountry:mouse_droppings" = 0.00390625
+"backcountry:pelt" = 2.0
+"backcountry:pitch_salve" = 0.0625
+"backcountry:pitch_tinder" = 0.03125
 "backcountry:plant_fibre" = 0.015625
+"backcountry:rawhide_strips" = 0.0625
+"backcountry:rope" = 0.125
+"backcountry:salt" = 0.0625
+"backcountry:satellite_messenger" = 0.125
+"backcountry:scraped_hide" = 2.0
+"backcountry:seasoned_bow_stave" = 1.0
+"backcountry:sled" = 16.0
+"backcountry:sleeping_pad" = 0.5
+"backcountry:smouldering_fungus" = 0.125
 "backcountry:snare_wire" = 0.015625
+"backcountry:spruce_needles" = 0.015625
+"backcountry:spruce_pitch" = 0.0625
+"backcountry:spruce_roots" = 0.0625
+"backcountry:stoat_pelt" = 0.125
 "backcountry:tarp" = 0.125
 "backcountry:tinder_bundle" = 0.03125
+"backcountry:wolverine_pelt" = 1.0
+"minecraft:bamboo_chest_raft" = 20.0
+"minecraft:bamboo_raft" = 16.0
+"minecraft:bowl" = 0.125
+"minecraft:bucket" = 1.0
+"minecraft:charcoal" = 0.0625
 "minecraft:feather" = 0.00390625
+"minecraft:flint" = 0.0625
+"minecraft:flint_and_steel" = 0.0625
+"minecraft:iron_ingot" = 0.0625
 "minecraft:iron_nugget" = 0.0078125
+"minecraft:rabbit_hide" = 0.125
+"minecraft:raw_iron" = 0.125
+"minecraft:snowball" = 0.125
+"minecraft:stick" = 0.125
+"riverfishing:chicken_liver" = 0.03125
 "riverfishing:hook_*" = 0.00390625
+"riverfishing:ice_auger" = 2.0
 "riverfishing:line_*" = 0.0625
+"riverfishing:livebait" = 0.015625
+"riverfishing:worm" = 0.00390625
+"sleeping_bags:brown_sleeping_bag" = 2.0
 
 [work.building]
 "backcountry:canoe" = 4

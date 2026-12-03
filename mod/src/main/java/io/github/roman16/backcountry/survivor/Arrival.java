@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 @EventBusSubscriber(modid = Backcountry.MODID)
 public final class Arrival {
     private static final int CRATE_NEAREST = 2;
-    private static final int HOTBAR_ISSUED = 3;
+    private static final int HOTBAR_ISSUED = 2;
     private static final int CRATE_FARTHEST = 6;
     private static final int CRATE_DIRECTIONS = 16;
 

@@ -6,6 +6,52 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.10.0] - 2026-12-03
+
+### Highlights
+
+- **The Arula'aq** - big bare tracks that end in nothing, a knock in the night, and now and then a tall shape far off. Glimpse it through the Binoculars and the Messenger's Tasks open "The one that runs away", to lure it with smoked fish or an answered knock and study it from a distance.
+- **A leaner island** - animals to eat come half as often again and fish a quarter as often, and no one carries Bear Spray any more.
+- **Know what you carry** - every tooltip ends with its weight, and gear, materials and blocks say what they are for.
+
+### Added
+
+- The Arula'aq: rare tracks and knocks in the forest, a far glimpse that never fights or dies, and the optional task chapter "The one that runs away".
+- Every item's tooltip ends with its weight: "2 kg" for one, "3 × 2 kg" and "6 kg total" for a stack.
+- Gear, materials and blocks say in their tooltip what they are for; the packs say how many rows they open.
+- The Headlamp shows its charge in a bar on its slot.
+- Mice raiding a cache say in chat what they ate.
+- An infected wound or burns say on the Messenger's Body page and in the health hover how long until they close, and a second bandage says "Already bandaged".
+- The Fur Parka's hood shows over the head while no hat is worn, the Headlamp on top of it.
+
+### Changed
+
+- Animals to eat come half as often again, loons a quarter as often.
+- Fish come a quarter as often: gill nets and tip-ups catch about one every 2 days, the fish wheel a salmon a day in the run and a whitefish or grayling every 4 days otherwise, and a rod waits four times as long for a bite.
+- Birds give more feathers: grouse and ptarmigan 8, ducks 16, geese and loons 32.
+- Rendered Fat needs no water in the Cooking Pot: every 2 Animal Fat give 1.
+- Akutaq holds what goes into it: 960 kcal and 100 g fat.
+- Every condition on the body panel wears spirits down, scurvy and wounds included.
+- The Headlamp winds twice as fast: a full charge in 16 s.
+- The stomach growls at most every 2 minutes.
+- Middle-click sorting orders a container by item, the oldest food first, and comes out the same whoever sorts it.
+- Lying in a bed is always seen in first person.
+- Things weigh their own weight: a fish what it weighs, the Hide Pack 2 kg, a moose head 16 kg, the Sled 16 kg, the canoe 32 kg.
+- The moose rut's alert reads "Moose rut begun: bulls are fat and may charge".
+- Mittens sit on the hands as mitts, and the Fur Parka's icon shows its fur ruff.
+
+### Fixed
+
+- A wounded animal runs from its hunter instead of standing where it was hit.
+- Hopping no longer outpaces walking under an overload.
+- Smoke and pot steam leave at a Stone Chimney's top with a pot or rack between fire and chimney, and a Smoker's smoke does too.
+- A moose head's tooltip says when it spoils.
+
+### Removed
+
+- Bear Spray: it is no longer issued, and cans already carried are gone. Standing still, a tree and the bow answer a charge.
+- Wire Mesh, which nothing used.
+
 ## [3.9.0] - 2026-12-02
 
 ### Highlights

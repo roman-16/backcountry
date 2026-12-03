@@ -2,6 +2,7 @@ package io.github.roman16.backcountry.gear;
 
 import com.mojang.serialization.MapCodec;
 import io.github.roman16.backcountry.Things;
+import io.github.roman16.backcountry.body.Rooms;
 import io.github.roman16.backcountry.guide.Deed;
 import io.github.roman16.backcountry.guide.Guide;
 import java.util.Locale;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -46,6 +48,7 @@ public final class CampPotBlock extends BaseEntityBlock {
     private static final double SURFACE = 0.3;
     private static final int WISP_CHANCE = 4;
     private static final int BUBBLES = 2;
+    private static final double STEAM_RISE = 0.1;
 
     public enum Content implements StringRepresentable {
         EMPTY,
@@ -74,17 +77,18 @@ public final class CampPotBlock extends BaseEntityBlock {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + SURFACE;
         double z = pos.getZ() + 0.5;
+        Vec3 steam = Rooms.chimneyTop(level, pos).map(Vec3::atBottomCenterOf).orElse(new Vec3(x, y + STEAM_RISE, z));
         switch (state.getValue(CONTENT)) {
             case HEATING -> {
                 if (random.nextInt(WISP_CHANCE) == 0) {
-                    level.addParticle(ParticleTypes.WHITE_SMOKE, x + random.nextGaussian() * 0.1, y, z + random.nextGaussian() * 0.1, 0, 0.02, 0);
+                    level.addParticle(ParticleTypes.WHITE_SMOKE, steam.x + random.nextGaussian() * 0.1, steam.y, steam.z + random.nextGaussian() * 0.1, 0, 0.02, 0);
                 }
             }
             case BOILING -> {
                 for (int bubble = 0; bubble < BUBBLES; bubble++) {
                     level.addParticle(ParticleTypes.BUBBLE_POP, x + random.nextGaussian() * 0.12, y, z + random.nextGaussian() * 0.12, 0, 0.02, 0);
                 }
-                level.addParticle(ParticleTypes.CLOUD, x + random.nextGaussian() * 0.1, y + 0.1, z + random.nextGaussian() * 0.1, 0, 0.06, 0);
+                level.addParticle(ParticleTypes.CLOUD, steam.x + random.nextGaussian() * 0.1, steam.y, steam.z + random.nextGaussian() * 0.1, 0, 0.06, 0);
             }
             default -> {}
         }

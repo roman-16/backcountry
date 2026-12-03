@@ -3,6 +3,7 @@ package io.github.roman16.backcountry.food;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Inspectable;
 import io.github.roman16.backcountry.Things;
+import io.github.roman16.backcountry.body.Rooms;
 import io.github.roman16.backcountry.client.Words;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 public final class CookingPotEntity extends BlockEntity implements Container, Inspectable {
     private static final double SPILL = 1e-6;
@@ -133,9 +135,10 @@ public final class CookingPotEntity extends BlockEntity implements Container, In
                     .map(recipe -> Component.translatable("cooking_pot.backcountry.mix_short", recipe.value().result().getHoverName(), takes(recipe.value())))
                     .orElse(Component.translatable("cooking_pot.backcountry.mix"));
         }
-        Component dish = batch.get().recipe().value().result().getHoverName();
+        StewRecipe recipe = batch.get().recipe().value();
+        Component dish = recipe.result().getHoverName();
         Balance.Cooking cooking = Balance.get().cooking();
-        if (waterL < cooking.servingL()) {
+        if (recipe.water() && waterL < cooking.servingL()) {
             return Component.translatable("cooking_pot.backcountry.no_water", dish);
         }
         if (!lit) {
@@ -172,20 +175,26 @@ public final class CookingPotEntity extends BlockEntity implements Container, In
 
     public void cook(double hours) {
         Balance.Cooking cooking = Balance.get().cooking();
-        if (!stew.isEmpty() || waterL < cooking.servingL() || level == null) {
+        if (!stew.isEmpty() || level == null) {
             return;
         }
         Optional<Batch> batch = batch(level, foods);
         if (batch.isEmpty()) {
             return;
         }
+        StewRecipe recipe = batch.get().recipe().value();
+        if (recipe.water() && waterL < cooking.servingL()) {
+            return;
+        }
         cookedHours += hours;
         if (cookedHours >= cooking.stewHours()) {
-            StewRecipe recipe = batch.get().recipe().value();
+            int servings = recipe.servings() * batch.get().batches();
             stew = recipe.assemble(new StewRecipe.Pot(foods), level.registryAccess());
-            stew.setCount(Math.min(recipe.servings() * batch.get().batches(), (int) Math.floor(waterL / cooking.servingL() + SPILL)));
+            stew.setCount(recipe.water() ? Math.min(servings, (int) Math.floor(waterL / cooking.servingL() + SPILL)) : servings);
             foods.clear();
-            waterL = Math.max(0, waterL - cooking.servingL() * stew.getCount());
+            if (recipe.water()) {
+                waterL = Math.max(0, waterL - cooking.servingL() * stew.getCount());
+            }
             cookedHours = 0;
         }
         setChanged();
@@ -219,7 +228,8 @@ public final class CookingPotEntity extends BlockEntity implements Container, In
         boolean lit = pot.lit();
         pot.age(level, pos, hours, lit);
         if (lit && pot.waterL > 0 && level instanceof ServerLevel server) {
-            server.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 1, 0.1, 0.05, 0.1, 0.01);
+            Vec3 steam = Rooms.chimneyTop(level, pos).map(Vec3::atBottomCenterOf).orElse(new Vec3(pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5));
+            server.sendParticles(ParticleTypes.CLOUD, steam.x, steam.y, steam.z, 1, 0.1, 0.05, 0.1, 0.01);
         }
     }
 

@@ -20,6 +20,7 @@ import io.github.roman16.backcountry.guide.Need;
 import io.github.roman16.backcountry.guide.Step;
 import io.github.roman16.backcountry.guide.Task;
 import io.github.roman16.backcountry.guide.Year;
+import io.github.roman16.backcountry.hunt.Arulaaq;
 import io.github.roman16.backcountry.net.Messages;
 import io.github.roman16.backcountry.weather.Kind;
 import io.github.roman16.backcountry.weather.Outlook;
@@ -286,7 +287,10 @@ public final class MessengerScreen extends Screen {
         boolean up = key == GLFW.GLFW_KEY_UP || minecraft.options.keyUp.matches(key, scan);
         if (page == Page.TASKS && (up || key == GLFW.GLFW_KEY_DOWN || minecraft.options.keyDown.matches(key, scan))) {
             Task current = chosenTask(ClientState.guide);
-            Task next = Task.values()[Math.floorMod(current.ordinal() + (up ? -1 : 1), Task.values().length)];
+            Task next = current;
+            do {
+                next = Task.values()[Math.floorMod(next.ordinal() + (up ? -1 : 1), Task.values().length)];
+            } while (!shown(next.chapter()));
             chosen = Optional.of(next);
             opened = Optional.of(next.chapter());
             return true;
@@ -624,6 +628,10 @@ public final class MessengerScreen extends Screen {
         return Component.translatable("messenger.backcountry.wind_value", Math.round(windKmh), Words.compass(from));
     }
 
+    private static boolean shown(Chapter chapter) {
+        return !chapter.optional() || ClientState.noted(Arulaaq.NOTE);
+    }
+
     private Task chosenTask(GuideView guide) {
         return chosen.or(() -> guide.following(month())).orElse(Task.values()[0]);
     }
@@ -639,6 +647,9 @@ public final class MessengerScreen extends Screen {
         int chosenRow = open.ordinal() + 1 + open.tasks().indexOf(task);
         int listY = y - Math.max(0, chosenRow - rows + 1) * line;
         for (Chapter chapter : Chapter.values()) {
+            if (!shown(chapter)) {
+                continue;
+            }
             boolean expanded = chapter == open;
             Component heading = chapter.team() ? Component.translatable("messenger.backcountry.tasks.team", chapter.title()) : chapter.title();
             Component count = Component.translatable("messenger.backcountry.tasks.count", guide.done(chapter), chapter.tasks().size());
@@ -923,7 +934,10 @@ public final class MessengerScreen extends Screen {
     }
 
     private void notes(GuiGraphics graphics, int y) {
-        List<String> catalogue = FieldNotes.catalogue();
+        List<String> catalogue = new ArrayList<>(FieldNotes.catalogue());
+        if (ClientState.noted(Arulaaq.NOTE)) {
+            catalogue.add(Arulaaq.NOTE);
+        }
         long found = catalogue.stream().filter(ClientState::noted).count();
         graphics.drawString(font, Component.translatable("messenger.backcountry.notes.title"), x0(), y + 1, Look.LCD_TEXT, false);
         Component count = Component.translatable("messenger.backcountry.notes.count", found, catalogue.size());
@@ -1096,7 +1110,7 @@ public final class MessengerScreen extends Screen {
             graphics.blitSprite(condition.icon(), x0(), y, ICON, ICON);
             graphics.drawString(font, condition.title(), x0() + LABEL, y + 1, condition.deadly() ? Look.LCD_DANGER : Look.LCD_WARN, false);
             int cureLeft = x0() + LABEL + font.width(condition.title()) + GAP;
-            String cure = font.plainSubstrByWidth(Hud.cure(condition, view).getString(), x1() - cureLeft);
+            String cure = font.plainSubstrByWidth(view.states().getOrDefault(condition, Hud.cure(condition, view)).getString(), x1() - cureLeft);
             graphics.drawString(font, cure, cureLeft, y + 1, Look.LCD_DIM, false);
             y += line;
         }

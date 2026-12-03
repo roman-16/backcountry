@@ -14,6 +14,7 @@ import io.github.roman16.backcountry.gear.TreatmentItem;
 import io.github.roman16.backcountry.survivor.Team;
 import io.github.roman16.backcountry.weather.Ice;
 import io.github.roman16.backcountry.weather.ThinIceBlock;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -129,6 +130,27 @@ public final class ShelterTests {
             check(helper, !helper.getLevel().canSeeSky(helper.absolutePos(fire.above())), "the sky shows down a chimney");
             check(helper, Rooms.vent(helper.getLevel(), helper.absolutePos(fire)).equals(Optional.of(helper.absolutePos(fire.above(4)))),
                     "the fire's smoke leaves at " + Rooms.vent(helper.getLevel(), helper.absolutePos(fire)));
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aChimneyCarriesSmokeAndSteamPastAPot(GameTestHelper helper) {
+        BlockPos fire = new BlockPos(2, 1, 3);
+        BlockPos smoker = new BlockPos(4, 1, 3);
+        helper.setBlock(fire, Things.STONE_FIREPLACE.get().defaultBlockState());
+        helper.setBlock(fire.above(), Things.CAMP_POT_BLOCK.get().defaultBlockState());
+        helper.setBlock(smoker, Things.SMOKER.get().defaultBlockState());
+        for (BlockPos under : List.of(fire.above(), smoker)) {
+            helper.setBlock(under.above(), Things.STONE_CHIMNEY.get().defaultBlockState());
+            helper.setBlock(under.above(2), Things.STONE_CHIMNEY.get().defaultBlockState());
+        }
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            Optional<BlockPos> top = Optional.of(helper.absolutePos(fire.above(4)));
+            check(helper, Rooms.chimneyTop(helper.getLevel(), helper.absolutePos(fire)).equals(top), "the fire's smoke leaves at " + Rooms.vent(helper.getLevel(), helper.absolutePos(fire)));
+            check(helper, Rooms.chimneyTop(helper.getLevel(), helper.absolutePos(fire.above())).equals(top), "the pot's steam leaves at " + Rooms.vent(helper.getLevel(), helper.absolutePos(fire.above())));
+            check(helper, Rooms.chimneyTop(helper.getLevel(), helper.absolutePos(smoker)).equals(Optional.of(helper.absolutePos(smoker.above(3)))),
+                    "the smoker's smoke leaves at " + Rooms.vent(helper.getLevel(), helper.absolutePos(smoker)));
             helper.succeed();
         });
     }

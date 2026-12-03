@@ -2,6 +2,7 @@ package io.github.roman16.backcountry.net;
 
 import io.github.roman16.backcountry.Backcountry;
 import io.github.roman16.backcountry.Balance;
+import io.github.roman16.backcountry.body.Afflictions;
 import io.github.roman16.backcountry.body.Alerts;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.BodyView;
@@ -315,7 +316,7 @@ public final class Messages {
                 body.fire, body.sheltered, body.windy, (float) body.clo, Alerts.shown(body), body.unread, team.ration().ordinal(),
                 (float) team.storesDays(Team.living(player.server)), Arrays.stream(body.burned).mapToObj(kcal -> (float) kcal).toList(),
                 (float) body.metresToday, Skill.levels(body), body.room.ordinal(), (float) body.roomC, body.smoky, (float) body.spirits, body.spiritCauses, body.fattyDays,
-                Metabolism.causes(body));
+                Metabolism.causes(body), Afflictions.states(body));
         if (!(player instanceof FakePlayer) && player.connection.hasChannel(View.TYPE)) {
             PacketDistributor.sendToPlayer(player, new View(view, Forecast.view(player, body), Guide.get(player.server).view(player)));
         }

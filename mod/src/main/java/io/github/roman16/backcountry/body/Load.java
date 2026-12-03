@@ -3,6 +3,7 @@ package io.github.roman16.backcountry.body;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.fire.FirewoodItem;
+import io.github.roman16.backcountry.food.Fish;
 import io.github.roman16.backcountry.gear.ItemRules;
 import io.github.roman16.backcountry.gear.Unfinished;
 import io.github.roman16.backcountry.gear.Water;
@@ -58,12 +59,16 @@ public final class Load {
         double each = load.itemKg();
         var nutrition = Nutrition.of(stack);
         Optional<Double> weighed = WEIGHTS.find(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+        Optional<Double> fish = Fish.kg(stack);
+        double dried = stack.has(Things.DRIED.get()) ? Balance.get().drying().weightShare() : 1;
         if (weighed.isPresent()) {
             each = weighed.get();
         } else if (stack.getItem() instanceof CarcassItem) {
             each = Animal.of(CarcassItem.animal(stack)).map(Animal::kg).orElse(each);
+        } else if (fish.isPresent()) {
+            each = fish.get() * dried;
         } else if (nutrition.isPresent()) {
-            each = nutrition.get().kcal() * load.foodKgPerKcal() * (stack.has(Things.DRIED.get()) ? Balance.get().drying().weightShare() : 1);
+            each = nutrition.get().kcal() * load.foodKgPerKcal() * dried;
         } else if (stack.getItem() instanceof FirewoodItem) {
             each = load.firewoodKg();
         } else if (stack.is(ItemTags.LOGS)) {

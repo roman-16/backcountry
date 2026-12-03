@@ -150,7 +150,7 @@ public final class FoodTests {
         CacheEntity cache = cache(helper, new BlockPos(3, 1, 3));
         cache.setItem(0, new ItemStack(Items.COOKED_RABBIT, 4));
         double before = Pantry.usableKcal(cache.stacks());
-        check(helper, cache.raid(helper.getLevel().random), "the mice found no food");
+        check(helper, cache.raid(helper.getLevel().random) > 0, "the mice found no food");
         check(helper, Pantry.usableKcal(cache.stacks()) < before, "the mice ate nothing");
         check(helper, cache.stacks().stream().anyMatch(stack -> stack.is(Things.MOUSE_DROPPINGS.get())), "the mice left no droppings");
         check(helper, cache.stacks().stream().anyMatch(stack -> stack.has(Things.CONTAMINATED.get())), "the mice contaminated nothing");

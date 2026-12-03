@@ -5,13 +5,16 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.riverfishing.fishing.FishingManager;
 import com.riverfishing.fishing.FishingSession;
+import io.github.roman16.backcountry.Balance;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FishingManager.class)
@@ -43,5 +46,10 @@ abstract class FishingManagerMixin {
     @ModifyReturnValue(method = "pullOutRod", at = @At("RETURN"))
     private static boolean backcountry$pullThroughTheIce(boolean pull, FishingSession session) {
         return pull || session.iceFishing;
+    }
+
+    @ModifyConstant(method = "startIceFishing", constant = {@Constant(doubleValue = 80.0), @Constant(doubleValue = 800.0)}, require = 2)
+    private static double backcountry$waitsLongerThroughTheIce(double boundTicks) {
+        return boundTicks * Balance.get().fish().rodWait();
     }
 }

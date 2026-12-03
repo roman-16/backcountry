@@ -14,6 +14,7 @@ import io.github.roman16.backcountry.gear.Hotbar;
 import io.github.roman16.backcountry.gear.MapSheets;
 import io.github.roman16.backcountry.gear.Worn;
 import io.github.roman16.backcountry.hunt.Animal;
+import io.github.roman16.backcountry.hunt.Arulaaq;
 import io.github.roman16.backcountry.survivor.Ending;
 import io.github.roman16.backcountry.survivor.Team;
 import java.util.ArrayList;
@@ -318,7 +319,7 @@ public final class Guide extends SavedData {
             case Check.WarmCabin ignored -> Metabolism.body(player).room == Rooms.Kind.CABIN && Metabolism.body(player).fire;
             case Check.TallCache ignored -> tallCache(player);
             case Check.Surveys surveys -> carried.stream().anyMatch(stack -> stack.is(Things.BARK_MAP.get()) && MapSheets.surveys(player.serverLevel(), stack) >= surveys.count());
-            case Check.Noted noted -> FieldNotes.get(player.server).of(player).size() >= noted.count();
+            case Check.Noted noted -> FieldNotes.get(player.server).of(player).stream().filter(note -> !note.id().equals(Arulaaq.NOTE)).count() >= noted.count();
             default -> false;
         });
     }

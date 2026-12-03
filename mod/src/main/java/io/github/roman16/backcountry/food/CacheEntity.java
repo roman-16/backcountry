@@ -160,15 +160,18 @@ public final class CacheEntity extends BaseContainerBlockEntity implements Inspe
         }
     }
 
-    public boolean raid(RandomSource random) {
+    public double raid(RandomSource random) {
         List<ItemStack> food = new ArrayList<>(items.stream().filter(stack -> Pantry.kcal(stack) > 0).toList());
         if (food.isEmpty()) {
-            return false;
+            return 0;
         }
         double hunger = Balance.get().mice().kcal();
+        double eaten = 0;
         while (hunger > 0 && !food.isEmpty()) {
             ItemStack bitten = food.get(random.nextInt(food.size()));
-            hunger -= Nutrition.of(bitten).map(Nutrition::kcal).orElse(hunger);
+            double kcal = Nutrition.of(bitten).map(Nutrition::kcal).orElse(hunger);
+            hunger -= kcal;
+            eaten += kcal;
             bitten.shrink(1);
             if (bitten.isEmpty()) {
                 food.remove(bitten);
@@ -189,7 +192,7 @@ public final class CacheEntity extends BaseContainerBlockEntity implements Inspe
             }
         }
         setChanged();
-        return true;
+        return eaten;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, CacheEntity cache) {

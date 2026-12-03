@@ -4,6 +4,7 @@ import io.github.roman16.backcountry.Backcountry;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.BodyView;
+import io.github.roman16.backcountry.body.Load;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.fire.Lights;
@@ -33,7 +34,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -167,6 +170,25 @@ public final class ClientEvents {
         return "tooltip.backcountry.hint." + (id.getNamespace().equals(Backcountry.MODID) ? id.getPath() : id.getNamespace() + "." + id.getPath());
     }
 
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void weight(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (stack.isEmpty()) {
+            return;
+        }
+        List<Component> lines = event.getToolTip();
+        String mod = ModList.get().getModContainerById(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()).map(container -> container.getModInfo().getDisplayName())
+                .orElse("");
+        int at = lines.size() > 1 && lines.getLast().getString().equals(mod) ? lines.size() - 1 : lines.size();
+        double total = Load.kg(stack);
+        if (stack.getCount() == 1) {
+            lines.add(at, Component.translatable("tooltip.backcountry.weight", Words.weight(total)).withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        lines.add(at, Component.translatable("tooltip.backcountry.weight_total", Words.weight(total)).withStyle(ChatFormatting.GRAY));
+        lines.add(at, Component.translatable("tooltip.backcountry.weight_each", stack.getCount(), Words.weight(Load.kg(stack.copyWithCount(1)))).withStyle(ChatFormatting.GRAY));
+    }
+
     @SubscribeEvent
     static void tooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
@@ -185,13 +207,7 @@ public final class ClientEvents {
             if (stack.is(Things.ANIMAL_FAT.get())) {
                 lines.add(Component.translatable("tooltip.backcountry.render_fat").withStyle(ChatFormatting.GRAY));
             }
-            double air = ClientState.weather.airC();
-            if (Spoilage.spoiled(stack)) {
-                lines.add(Component.translatable("tooltip.backcountry.spoiled").withStyle(ChatFormatting.RED));
-            } else {
-                Spoilage.daysLeft(stack, air).ifPresent(days -> lines.add(Component.translatable("tooltip.backcountry.spoils", Words.days(days), Words.degrees(air))
-                        .withStyle(ChatFormatting.GRAY)));
-            }
+            spoilage(stack).ifPresent(lines::add);
             if (stack.has(Things.SMOKED.get())) {
                 lines.add(Component.translatable("tooltip.backcountry.smoked").withStyle(ChatFormatting.GRAY));
             }
@@ -218,6 +234,17 @@ public final class ClientEvents {
             }
             event.getToolTip().addAll(Math.min(1, event.getToolTip().size()), lines);
         });
+        if (Nutrition.of(stack).isEmpty()) {
+            spoilage(stack).ifPresent(line -> event.getToolTip().add(Math.min(1, event.getToolTip().size()), line));
+        }
+    }
+
+    private static Optional<Component> spoilage(ItemStack stack) {
+        if (Spoilage.spoiled(stack)) {
+            return Optional.of(Component.translatable("tooltip.backcountry.spoiled").withStyle(ChatFormatting.RED));
+        }
+        double air = ClientState.weather.airC();
+        return Spoilage.daysLeft(stack, air).map(days -> Component.translatable("tooltip.backcountry.spoils", Words.days(days), Words.degrees(air)).withStyle(ChatFormatting.GRAY));
     }
 
     @SubscribeEvent

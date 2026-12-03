@@ -23,15 +23,18 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -48,6 +51,7 @@ public final class Hunting {
     private static final int TICKS_A_SECOND = 20;
     private static final int FULL_DRAW_TICKS = 20;
     private static final int CLIMB = 3;
+    private static final int FLEE_HEIGHT = 7;
     private static final ResourceLocation TOUGH = Backcountry.id("tough");
 
     private Hunting() {}
@@ -212,6 +216,9 @@ public final class Hunting {
             return;
         }
         ServerLevel level = (ServerLevel) animal.level();
+        if (animal instanceof PathfinderMob fleeing && fleeing.getTarget() == null && Animal.of(fleeing.getType()).flatMap(Animal::tough).isEmpty()) {
+            wound.hunter().map(level::getEntity).ifPresent(hunter -> flee(fleeing, hunter));
+        }
         if (level.random.nextDouble() < Balance.get().hunting().bloodChance()) {
             BlockPos feet = animal.blockPosition();
             if (level.getBlockState(feet).canBeReplaced() && level.getFluidState(feet).isEmpty() && level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)
@@ -223,6 +230,22 @@ public final class Hunting {
             Entity hunter = wound.hunter().map(level::getEntity).orElse(null);
             DamageSource bledOut = hunter instanceof Player player ? level.damageSources().playerAttack(player) : level.damageSources().generic();
             animal.hurt(bledOut, Float.MAX_VALUE);
+        }
+    }
+
+    private static void flee(PathfinderMob animal, Entity hunter) {
+        Balance.Hunting hunting = Balance.get().hunting();
+        double reach = hunting.fleeBlocks();
+        if (animal.distanceToSqr(hunter) > reach * reach) {
+            return;
+        }
+        BlockPos heading = animal.getNavigation().getTargetPos();
+        if (!animal.getNavigation().isDone() && heading != null && heading.distToCenterSqr(hunter.position()) > animal.distanceToSqr(hunter)) {
+            return;
+        }
+        Vec3 away = DefaultRandomPos.getPosAway(animal, hunting.fleeBlocks() / 2, FLEE_HEIGHT, hunter.position());
+        if (away != null) {
+            animal.getNavigation().moveTo(away.x, away.y, away.z, hunting.fleeSpeed());
         }
     }
 

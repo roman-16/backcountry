@@ -49,11 +49,16 @@ public final class TreatmentItem extends Item {
         return false;
     }
 
+    private boolean bandaged(Body body) {
+        return treatment == Treatment.BANDAGE && body.conditions.entrySet().stream().anyMatch(entry -> entry.getKey().takesBandage() && entry.getValue().bandaged);
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player instanceof ServerPlayer && !treats(Metabolism.body(player))) {
-            player.displayClientMessage(Component.translatable("message.backcountry.nothing_to_treat"), true);
+            player.displayClientMessage(Component.translatable(bandaged(Metabolism.body(player)) ? "message.backcountry.already_bandaged" : "message.backcountry.nothing_to_treat"),
+                    true);
             return InteractionResultHolder.fail(stack);
         }
         player.startUsingItem(hand);

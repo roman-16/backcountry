@@ -1,8 +1,8 @@
 package io.github.roman16.backcountry;
 
 import com.mojang.serialization.Codec;
-import com.riverfishing.item.BaitItem;
 import com.mojang.serialization.MapCodec;
+import com.riverfishing.item.BaitItem;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.coast.ClamModifier;
@@ -40,7 +40,6 @@ import io.github.roman16.backcountry.food.SmokerMenu;
 import io.github.roman16.backcountry.food.StewRecipe;
 import io.github.roman16.backcountry.food.WholeFishRecipe;
 import io.github.roman16.backcountry.gear.BarkMapItem;
-import io.github.roman16.backcountry.gear.BearSprayItem;
 import io.github.roman16.backcountry.gear.BinocularsItem;
 import io.github.roman16.backcountry.gear.Boiling;
 import io.github.roman16.backcountry.gear.BowSawItem;
@@ -72,6 +71,7 @@ import io.github.roman16.backcountry.haul.CanoeItem;
 import io.github.roman16.backcountry.haul.Sled;
 import io.github.roman16.backcountry.haul.SledItem;
 import io.github.roman16.backcountry.hunt.Animal;
+import io.github.roman16.backcountry.hunt.Arulaaq;
 import io.github.roman16.backcountry.hunt.Bird;
 import io.github.roman16.backcountry.hunt.BloodBlock;
 import io.github.roman16.backcountry.hunt.CarcassBlock;
@@ -188,11 +188,12 @@ public final class Things {
     public static final Supplier<AttachmentType<Fire>> FIRE = ATTACHMENTS.register("fire", () -> AttachmentType.serializable(Fire::new).build());
     public static final Supplier<AttachmentType<Long>> FOOD_CLOCK = ATTACHMENTS.register("food_clock",
             () -> AttachmentType.builder(() -> Long.MIN_VALUE).serialize(Codec.LONG).build());
+    public static final Supplier<AttachmentType<Arulaaq.Visit>> VISIT = ATTACHMENTS.register("visit", () -> AttachmentType.builder(() -> Arulaaq.Visit.NONE).build());
+    public static final Supplier<AttachmentType<Boolean>> BAIT = ATTACHMENTS.register("bait", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
     public static final Supplier<AttachmentType<Wound>> WOUND = ATTACHMENTS.register("wound", () -> AttachmentType.builder(() -> Wound.NONE).serialize(Wound.CODEC).build());
     public static final Supplier<AttachmentType<Boolean>> HEAVY_ARROW = ATTACHMENTS.register("heavy_arrow", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
     public static final Supplier<AttachmentType<Long>> FISHING_AT = ATTACHMENTS.register("fishing_at",
             () -> AttachmentType.builder(() -> Long.MIN_VALUE).serialize(Codec.LONG).build());
-    public static final Supplier<AttachmentType<Long>> SPRAYED_UNTIL = ATTACHMENTS.register("sprayed_until", () -> AttachmentType.builder(() -> 0L).build());
     public static final Supplier<AttachmentType<Long>> FLEEING_UNTIL = ATTACHMENTS.register("fleeing_until", () -> AttachmentType.builder(() -> 0L).build());
     public static final Supplier<AttachmentType<Boolean>> ANSWERING = ATTACHMENTS.register("answering", () -> AttachmentType.builder(() -> false).build());
     public static final Supplier<AttachmentType<Tracks.Steps>> STEPS = ATTACHMENTS.register("steps", () -> AttachmentType.builder(Tracks.Steps::new).build());
@@ -365,7 +366,6 @@ public final class Things {
     public static final DeferredItem<Item> ANIMAL_FAT = food("animal_fat");
     public static final DeferredItem<Item> BANDAGE = ITEMS.registerItem("bandage", properties -> new TreatmentItem(properties, TreatmentItem.Treatment.BANDAGE),
             new Item.Properties().stacksTo(16));
-    public static final DeferredItem<Item> BEAR_SPRAY = ITEMS.registerItem("bear_spray", BearSprayItem::new, new Item.Properties().durability(Balance.get().bearSpray().bursts()));
     public static final DeferredItem<Item> BEAVER_TAIL = food("beaver_tail");
     public static final DeferredItem<Item> BINOCULARS = ITEMS.registerItem("binoculars", BinocularsItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BIRCH_BARK = ITEMS.registerSimpleItem("birch_bark", new Item.Properties());
@@ -502,7 +502,6 @@ public final class Things {
     public static final DeferredItem<Item> WATER_BOTTLE = ITEMS.registerItem("water_bottle",
             properties -> new WaterVesselItem(properties, Balance.get().water().bottleL()), new Item.Properties().stacksTo(1));
 
-    public static final DeferredItem<Item> WIRE_MESH = ITEMS.registerSimpleItem("wire_mesh", new Item.Properties());
 
     public static final Supplier<EntityType<Canoe>> CANOE_ENTITY = ENTITY_TYPES.register("canoe",
             () -> EntityType.Builder.<Canoe>of(Canoe::new, MobCategory.MISC).sized(1.375F, 0.5625F).eyeHeight(0.5625F).clientTrackingRange(10).build("canoe"));

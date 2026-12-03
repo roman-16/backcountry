@@ -37,6 +37,7 @@ TRACKS = {
     "wolf": "scat",
     "wolverine": "scat",
     "hare": "pellets",
+    "arulaaq": "scat",
 }
 SNOW_LAYERS = 8
 SNOW_LAYER = 2

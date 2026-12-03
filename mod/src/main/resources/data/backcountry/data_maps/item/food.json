@@ -21,7 +21,7 @@
     "alexsmobs:raw_catfish": {"kcal": 320, "fat": 11, "protein": 52, "carbs": 0, "vitamin_c": 20, "raw": true, "days": 2.5, "water": 0.27},
     "alexsmobs:shrimp_fried_rice": {"kcal": 450, "fat": 12, "protein": 20, "carbs": 65, "days": 2, "water": 0.16},
     "alexsmobs:sopa_de_macaco": {"kcal": 350, "fat": 12, "protein": 30, "carbs": 25, "days": 2, "water": 0.25},
-    "backcountry:akutaq": {"kcal": 640, "fat": 64, "protein": 2, "carbs": 16, "vitamin_c": 8, "days": 8, "water": 0.12},
+    "backcountry:akutaq": {"kcal": 960, "fat": 100, "protein": 1, "carbs": 14, "vitamin_c": 20, "days": 8, "water": 0.12},
     "backcountry:animal_fat": {"kcal": 900, "fat": 100, "protein": 0, "carbs": 0, "raw": true, "days": 8, "water": 0.0},
     "backcountry:baneberries": {"kcal": 10, "fat": 0.1, "protein": 0.2, "carbs": 2, "poisoning": 1, "days": 4, "water": 0.02},
     "backcountry:beaver_tail": {"kcal": 600, "fat": 55, "protein": 20, "carbs": 0, "raw": true, "days": 4, "water": 0.06},

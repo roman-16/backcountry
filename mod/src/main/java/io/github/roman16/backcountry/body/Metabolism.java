@@ -320,6 +320,12 @@ public final class Metabolism {
         modify(player.getAttribute(Attributes.BLOCK_BREAK_SPEED), LOW_SPIRITS, Spirits.low(body.spirits) ? Balance.get().spirits().lowWorkSpeed() - 1 : 0);
     }
 
+    public static double loadedShare(Player player) {
+        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        AttributeModifier overloaded = speed == null ? null : speed.getModifier(OVERLOADED);
+        return overloaded == null ? 1 : 1 + overloaded.amount();
+    }
+
     public static void release(ServerPlayer player) {
         for (var attribute : List.of(Attributes.BLOCK_BREAK_SPEED, Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH)) {
             AttributeInstance instance = player.getAttribute(attribute);

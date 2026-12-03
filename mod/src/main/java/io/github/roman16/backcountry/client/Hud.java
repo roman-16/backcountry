@@ -140,8 +140,10 @@ public final class Hud {
         tip(graphics.guiWidth() / 2 - HOTBAR_HALF, top, ICONS * ICON_STEP + 1, healthBottom - top, () -> {
             float hearts = minecraft.player.getHealth() / 2;
             String shown = hearts == Math.round(hearts) ? String.valueOf(Math.round(hearts)) : Words.one(hearts);
-            return List.of(Component.translatable("hud.backcountry.hover.health", shown, Math.round(minecraft.player.getMaxHealth() / 2)),
-                    Component.translatable("hud.backcountry.hover.health.help").withStyle(ChatFormatting.GRAY));
+            Component why = ClientState.view.states().entrySet().stream().findFirst()
+                    .map(paused -> Component.translatable("hud.backcountry.hover.health.paused", paused.getKey().title(), paused.getValue()))
+                    .orElse(Component.translatable("hud.backcountry.hover.health.help"));
+            return List.of(Component.translatable("hud.backcountry.hover.health", shown, Math.round(minecraft.player.getMaxHealth() / 2)), why.copy().withStyle(ChatFormatting.GRAY));
         });
     }
 
@@ -290,6 +292,10 @@ public final class Hud {
         Component from = view.from().get(condition);
         if (from != null) {
             tip.add(Component.translatable("hud.backcountry.hover.from", from).withStyle(ChatFormatting.GRAY));
+        }
+        Component state = view.states().get(condition);
+        if (state != null) {
+            tip.add(state.copy().withStyle(ChatFormatting.GRAY));
         }
         tip.add(Component.translatable("hud.backcountry.hover.cure", cure(condition, view)).withStyle(ChatFormatting.GRAY));
         return tip;

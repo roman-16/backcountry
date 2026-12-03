@@ -2,6 +2,7 @@ package io.github.roman16.backcountry.food;
 
 import com.mojang.serialization.MapCodec;
 import io.github.roman16.backcountry.Things;
+import io.github.roman16.backcountry.body.Rooms;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -80,10 +82,12 @@ public final class SmokerBlock extends BaseEntityBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (state.getValue(LIT) && random.nextInt(SMOKE_CHANCE) == 0) {
-            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5 + random.nextDouble() / 4, pos.getY() + 1.1, pos.getZ() + 0.5 + random.nextDouble() / 4, 0,
-                    0.04, 0);
+        if (!state.getValue(LIT) || random.nextInt(SMOKE_CHANCE) != 0) {
+            return;
         }
+        Rooms.chimneyTop(level, pos).ifPresentOrElse(top -> CampfireBlock.makeParticles(level, top, false, false),
+                () -> level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5 + random.nextDouble() / 4, pos.getY() + 1.1, pos.getZ() + 0.5 + random.nextDouble() / 4,
+                        0, 0.04, 0));
     }
 
     @Override

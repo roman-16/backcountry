@@ -11,6 +11,7 @@ import io.github.roman16.backcountry.food.BerryBushBlock;
 import io.github.roman16.backcountry.food.FireweedBlock;
 import io.github.roman16.backcountry.food.Fish;
 import io.github.roman16.backcountry.hunt.Animal;
+import io.github.roman16.backcountry.hunt.Arulaaq;
 import io.github.roman16.backcountry.net.Messages;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -127,7 +128,7 @@ public final class FieldNotes extends SavedData {
     }
 
     public static void note(ServerPlayer player, String id) {
-        if (!Metabolism.lives(player) || !catalogue().contains(id)) {
+        if (!Metabolism.lives(player) || !catalogue().contains(id) && !id.equals(Arulaaq.NOTE)) {
             return;
         }
         FieldNotes book = get(player.server);
@@ -158,7 +159,12 @@ public final class FieldNotes extends SavedData {
 
     public static void studied(ServerPlayer player, int entity) {
         Entity seen = player.level().getEntity(entity);
-        if (seen != null && seen.distanceTo(player) <= Balance.get().binoculars().studyBlocks() + 1) {
+        if (seen == null || seen.distanceTo(player) > Balance.get().binoculars().studyBlocks() + 1) {
+            return;
+        }
+        if (Arulaaq.is(seen)) {
+            Arulaaq.sighted(player, seen);
+        } else {
             note(player, seen);
         }
     }

@@ -62,7 +62,7 @@ public enum Kit {
     public static List<ItemStack> issued() {
         ItemStack bottle = new ItemStack(Things.WATER_BOTTLE.get());
         bottle.set(Things.WATER.get(), Water.boiled((float) Balance.get().water().bottleL()));
-        return List.of(new ItemStack(Things.SATELLITE_MESSENGER.get()), new ItemStack(Things.BEAR_SPRAY.get()), bottle, new ItemStack(Things.MED_KIT.get()),
+        return List.of(new ItemStack(Things.SATELLITE_MESSENGER.get()), bottle, new ItemStack(Things.MED_KIT.get()),
                 new ItemStack(Things.HEADLAMP.get()));
     }
 

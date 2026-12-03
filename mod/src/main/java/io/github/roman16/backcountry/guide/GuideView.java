@@ -35,10 +35,11 @@ public record GuideView(List<Integer> steps, float storesDays, int dryFirewood, 
     }
 
     public Optional<Task> following(int month) {
-        return tracked.filter(task -> !done(task)).or(() -> Arrays.stream(Task.values()).filter(task -> !done(task) && task.inSeason(month)).findFirst());
+        return tracked.filter(task -> !done(task))
+                .or(() -> Arrays.stream(Task.values()).filter(task -> !done(task) && task.inSeason(month) && !task.chapter().optional()).findFirst());
     }
 
     public boolean everyTaskDone() {
-        return Arrays.stream(Task.values()).allMatch(this::done);
+        return Arrays.stream(Task.values()).filter(task -> !task.chapter().optional()).allMatch(this::done);
     }
 }

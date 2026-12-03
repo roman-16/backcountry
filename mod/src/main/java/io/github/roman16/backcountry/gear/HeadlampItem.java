@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -34,6 +35,7 @@ public final class HeadlampItem extends ArmorItem {
     private static final double TICKS_AN_HOUR = 1000;
     private static final int MINUTES_AN_HOUR = 60;
     private static final int WINDING = 72000;
+    private static final int BAR_WIDTH = 13;
 
     public HeadlampItem(Holder<ArmorMaterial> material, Properties properties) {
         super(material, Type.HELMET, properties.stacksTo(1).component(Things.CHARGE.get(), (float) Balance.get().headlamp().chargeHours()).component(Things.LIGHT.get(), 0));
@@ -116,6 +118,25 @@ public final class HeadlampItem extends ArmorItem {
         if (wound >= lamp.chargeHours()) {
             player.stopUsingItem();
         }
+    }
+
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return charge(stack) < Balance.get().headlamp().chargeHours();
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        return Math.round(BAR_WIDTH * (float) share(stack));
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        return Mth.hsvToRgb((float) share(stack) / 3, 1, 1);
+    }
+
+    private static double share(ItemStack stack) {
+        return Math.max(0, Math.min(1, charge(stack) / Balance.get().headlamp().chargeHours()));
     }
 
     @Override

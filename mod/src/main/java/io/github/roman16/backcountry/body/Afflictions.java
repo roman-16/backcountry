@@ -1,10 +1,13 @@
 package io.github.roman16.backcountry.body;
 
 import io.github.roman16.backcountry.Balance;
+import io.github.roman16.backcountry.client.Words;
 import io.github.roman16.backcountry.gear.TreatmentItem;
 import io.github.roman16.backcountry.gear.Worn;
+import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.Map;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageType;
@@ -179,6 +182,24 @@ public final class Afflictions {
             }
         }
         return treated;
+    }
+
+    public static Map<Condition, Component> states(Body body) {
+        Balance.Conditions rules = Balance.get().conditions();
+        Map<Condition, Component> states = new EnumMap<>(Condition.class);
+        Body.Affliction wound = body.conditions.get(Condition.INFECTED_WOUND);
+        if (wound != null) {
+            double left = Math.max(0, rules.infectionDays() - wound.days);
+            states.put(Condition.INFECTED_WOUND, wound.bandaged ? Component.translatable("condition.backcountry.infected_wound.bandaged", Words.days(left))
+                    : left > 0 ? Component.translatable("condition.backcountry.infected_wound.open", Words.days(left))
+                    : Component.translatable("condition.backcountry.infected_wound.draining"));
+        }
+        Body.Affliction burns = body.conditions.get(Condition.BURNS);
+        if (burns != null) {
+            double left = Math.max(0, rules.burnsDays() - burns.days) / (burns.bandaged ? 2 : 1);
+            states.put(Condition.BURNS, Component.translatable(burns.bandaged ? "condition.backcountry.burns.bandaged" : "condition.backcountry.burns.open", Words.days(left)));
+        }
+        return states;
     }
 
     private static boolean salve(Body body) {

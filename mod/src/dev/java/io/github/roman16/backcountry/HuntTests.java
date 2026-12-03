@@ -3,7 +3,12 @@ package io.github.roman16.backcountry;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.DeepSnow;
 import io.github.roman16.backcountry.body.Metabolism;
+import io.github.roman16.backcountry.guide.FieldNotes;
+import io.github.roman16.backcountry.guide.Guide;
+import io.github.roman16.backcountry.guide.Step;
+import io.github.roman16.backcountry.guide.Task;
 import io.github.roman16.backcountry.hunt.Animal;
+import io.github.roman16.backcountry.hunt.Arulaaq;
 import io.github.roman16.backcountry.hunt.Bears;
 import io.github.roman16.backcountry.hunt.CarcassBlock;
 import io.github.roman16.backcountry.hunt.CarcassEntity;
@@ -103,6 +108,35 @@ public final class HuntTests {
         }
         bear.setNoAi(true);
         return bear;
+    }
+
+    @GameTest(template = "empty")
+    public static void theArulaaqVanishesWhenHit(GameTestHelper helper) {
+        Entity figure = helper.spawn(arulaaq(), new BlockPos(3, 1, 3));
+        check(helper, figure.hasData(Things.VISIT), "the Arula'aq came without its visit");
+        figure.hurt(helper.getLevel().damageSources().generic(), 1);
+        check(helper, figure.isRemoved(), "the Arula'aq stayed when hit");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aSecondArulaaqTeachesThatItWalksUpright(GameTestHelper helper) {
+        ServerPlayer survivor = BackcountryTests.survivor(helper);
+        Entity first = helper.spawn(arulaaq(), new BlockPos(3, 1, 3));
+        FieldNotes.studied(survivor, first.getId());
+        check(helper, Arulaaq.knows(survivor), "watching the Arula'aq did not note it");
+        FieldNotes.studied(survivor, first.getId());
+        Step upright = Task.STUDY_ARULAAQ.steps().getFirst();
+        check(helper, !Guide.get(helper.getLevel().getServer()).view(survivor).done(Task.STUDY_ARULAAQ, upright), "watching the same Arula'aq again taught that it walks upright");
+        first.discard();
+        Entity second = helper.spawn(arulaaq(), new BlockPos(3, 1, 3));
+        FieldNotes.studied(survivor, second.getId());
+        check(helper, Guide.get(helper.getLevel().getServer()).view(survivor).done(Task.STUDY_ARULAAQ, upright), "a second Arula'aq did not teach that it walks upright");
+        helper.succeed();
+    }
+
+    private static EntityType<?> arulaaq() {
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(Arulaaq.TYPE).orElseThrow(() -> new IllegalStateException("Critters n' Crawlers has no Sasquatch to be the Arula'aq"));
     }
 
     @GameTest(template = "empty", timeoutTicks = 40)

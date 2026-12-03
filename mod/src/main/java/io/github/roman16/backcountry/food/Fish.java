@@ -76,6 +76,11 @@ public final class Fish {
         return cooked;
     }
 
+    public static Optional<Double> kg(ItemStack stack) {
+        CompoundTag data = data(stack);
+        return data.contains("WeightG") ? Optional.of(data.getInt("WeightG") / GRAMS_A_KG) : Optional.empty();
+    }
+
     public static Optional<Nutrition> nutrition(ItemStack stack) {
         CompoundTag data = data(stack);
         if (!data.contains("WeightG")) {

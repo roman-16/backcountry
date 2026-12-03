@@ -11,7 +11,8 @@ public enum Track implements StringRepresentable {
     BEAR,
     WOLF,
     WOLVERINE,
-    HARE;
+    HARE,
+    ARULAAQ;
 
     public static final Codec<Track> CODEC = StringRepresentable.fromEnum(Track::values);
 

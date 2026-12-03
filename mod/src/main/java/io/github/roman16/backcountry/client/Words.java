@@ -11,10 +11,12 @@ import net.minecraft.network.chat.Component;
 public final class Words {
     private static final String[] COMPASS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
     private static final int DAY_START_HOUR = 6;
+    private static final double GRAMS_A_KG = 1000;
     private static final int HOURS = 24;
     private static final int MINUTES_AN_HOUR = 60;
     private static final int SECONDS_A_MINUTE = 60;
     private static final int TICKS_AN_HOUR = 1000;
+    private static final double WHOLE_KG = 10;
 
     private Words() {}
 
@@ -43,6 +45,13 @@ public final class Words {
 
     static String grams(double grams) {
         return Math.abs(grams - Math.round(grams)) < 0.05 ? Long.toString(Math.round(grams)) : one(grams);
+    }
+
+    static String weight(double kg) {
+        if (kg < 1) {
+            return Math.max(1, Math.round(kg * GRAMS_A_KG)) + " g";
+        }
+        return (kg >= WHOLE_KG ? Long.toString(Math.round(kg)) : grams(kg)) + " kg";
     }
 
     static String degrees(double celsius) {
@@ -88,7 +97,7 @@ public final class Words {
         return rest == 0 ? minutes + " min" : minutes + " min " + rest + " s";
     }
 
-    static String days(double days) {
+    public static String days(double days) {
         return days < 10 ? one(days) : Long.toString(Math.round(days));
     }
 

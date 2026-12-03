@@ -111,7 +111,7 @@ public final class FireBlock extends CampfireBlock {
     }
 
     private static void smoke(Level level, BlockPos pos, BlockState state, CampfireBlockEntity campfire) {
-        BlockPos vent = Rooms.vent(level, pos).filter(open -> level.getBlockState(open.below()).is(Things.STONE_CHIMNEY.get())).orElse(null);
+        BlockPos vent = Rooms.chimneyTop(level, pos).orElse(null);
         if (vent == null) {
             CampfireBlockEntity.particleTick(level, pos, state, campfire);
             return;

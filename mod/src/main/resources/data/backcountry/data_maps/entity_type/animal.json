@@ -9,7 +9,7 @@
       "cuts": [
         {
           "item": "minecraft:feather",
-          "count": 3
+          "count": 8
         }
       ]
     },
@@ -26,7 +26,7 @@
         4,
         10
       ],
-      "per_day": 0.0625,
+      "per_day": 0.03125,
       "cap": 1,
       "kg": 300,
       "season": "feeding",
@@ -86,7 +86,7 @@
     },
     "alexsmobs:moose": {
       "habitat": "#minecraft:is_taiga",
-      "per_day": 0.25,
+      "per_day": 0.125,
       "cap": 2,
       "kg": 400,
       "vital": [
@@ -163,7 +163,7 @@
     "alexsmobs:seal": {
       "habitat": "#minecraft:is_beach",
       "near_water": true,
-      "per_day": 0.125,
+      "per_day": 0.0625,
       "cap": 2,
       "kg": 80,
       "cuts": [
@@ -183,7 +183,7 @@
     },
     "animalgarden_porcupine:porcupine": {
       "habitat": "#minecraft:is_taiga",
-      "per_day": 0.125,
+      "per_day": 0.0625,
       "cap": 2,
       "kg": 9,
       "rest_days": 1,
@@ -214,7 +214,7 @@
         1,
         3
       ],
-      "per_day": 1,
+      "per_day": 0.5,
       "cap": 3,
       "kg": 0.5,
       "cuts": [
@@ -223,7 +223,7 @@
         },
         {
           "item": "minecraft:feather",
-          "count": 2
+          "count": 8
         }
       ]
     },
@@ -234,7 +234,7 @@
         5,
         9
       ],
-      "per_day": 0.25,
+      "per_day": 0.0625,
       "cap": 2,
       "kg": 4,
       "cuts": [
@@ -244,7 +244,7 @@
         },
         {
           "item": "minecraft:feather",
-          "count": 3
+          "count": 32
         }
       ]
     },
@@ -254,7 +254,7 @@
         1,
         3
       ],
-      "per_day": 1,
+      "per_day": 0.5,
       "cap": 3,
       "kg": 0.5,
       "cuts": [
@@ -263,7 +263,7 @@
         },
         {
           "item": "minecraft:feather",
-          "count": 2
+          "count": 8
         }
       ]
     },
@@ -281,7 +281,7 @@
     "cnc:beaver": {
       "habitat": "#minecraft:is_taiga",
       "near_water": true,
-      "per_day": 0.25,
+      "per_day": 0.125,
       "cap": 2,
       "kg": 20,
       "rest_days": 0.5,
@@ -307,7 +307,7 @@
         4,
         10
       ],
-      "per_day": 0.125,
+      "per_day": 0.0625,
       "cap": 1,
       "kg": 120,
       "season": "feeding",
@@ -371,7 +371,7 @@
         2,
         5
       ],
-      "per_day": 0.125,
+      "per_day": 0.0625,
       "cap": 6,
       "kg": 120,
       "rest_days": 0.5,
@@ -459,7 +459,7 @@
         1,
         3
       ],
-      "per_day": 0.25,
+      "per_day": 0.125,
       "cap": 4,
       "kg": 6,
       "cuts": [
@@ -543,7 +543,8 @@
       "kg": 0.1,
       "cuts": [
         {
-          "item": "minecraft:feather"
+          "item": "minecraft:feather",
+          "count": 2
         }
       ]
     },
@@ -560,7 +561,7 @@
       "cuts": [
         {
           "item": "minecraft:feather",
-          "count": 2
+          "count": 8
         }
       ]
     },
@@ -575,7 +576,7 @@
         1,
         3
       ],
-      "per_day": 0.25,
+      "per_day": 0.125,
       "cap": 4,
       "kg": 1.2,
       "cuts": [
@@ -584,7 +585,7 @@
         },
         {
           "item": "minecraft:feather",
-          "count": 2
+          "count": 16
         }
       ]
     },
@@ -599,7 +600,7 @@
         2,
         4
       ],
-      "per_day": 0.25,
+      "per_day": 0.125,
       "cap": 6,
       "kg": 4,
       "cuts": [
@@ -609,7 +610,7 @@
         },
         {
           "item": "minecraft:feather",
-          "count": 3
+          "count": 32
         }
       ]
     },
@@ -621,7 +622,7 @@
       "cuts": [
         {
           "item": "minecraft:feather",
-          "count": 2
+          "count": 8
         }
       ]
     },
@@ -633,7 +634,7 @@
       "cuts": [
         {
           "item": "minecraft:feather",
-          "count": 2
+          "count": 8
         }
       ]
     },
@@ -645,7 +646,7 @@
       "cuts": [
         {
           "item": "minecraft:feather",
-          "count": 2
+          "count": 8
         }
       ]
     },
@@ -660,7 +661,8 @@
       "kg": 0.08,
       "cuts": [
         {
-          "item": "minecraft:feather"
+          "item": "minecraft:feather",
+          "count": 2
         }
       ]
     },
@@ -675,7 +677,8 @@
       "kg": 0.03,
       "cuts": [
         {
-          "item": "minecraft:feather"
+          "item": "minecraft:feather",
+          "count": 2
         }
       ]
     },
@@ -700,7 +703,7 @@
         2,
         4
       ],
-      "per_day": 0.125,
+      "per_day": 0.0625,
       "cap": 4,
       "kg": 70,
       "rest_days": 1,
@@ -756,7 +759,7 @@
         1,
         2
       ],
-      "per_day": 2,
+      "per_day": 1,
       "cap": 4,
       "kg": 1.5,
       "cuts": [
@@ -771,7 +774,7 @@
     },
     "wildernature:squirrel": {
       "habitat": "#minecraft:is_taiga",
-      "per_day": 1,
+      "per_day": 0.5,
       "cap": 4,
       "kg": 0.5,
       "cuts": [

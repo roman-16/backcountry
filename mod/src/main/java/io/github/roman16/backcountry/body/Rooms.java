@@ -237,6 +237,10 @@ public final class Rooms {
         return vent(level, fire).isPresent();
     }
 
+    public static Optional<BlockPos> chimneyTop(Level level, BlockPos under) {
+        return vent(level, under).filter(open -> level.getBlockState(open.below()).is(Things.STONE_CHIMNEY.get()));
+    }
+
     public static Optional<BlockPos> vent(Level level, BlockPos fire) {
         BlockPos up = fire.above();
         for (int step = 0; step < Balance.get().rooms().chimneyBlocks(); step++) {

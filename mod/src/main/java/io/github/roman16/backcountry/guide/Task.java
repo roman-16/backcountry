@@ -160,7 +160,15 @@ public enum Task {
     REACH_APRIL(Chapter.WINTER, Thing.of("minecraft:snowball"), true,
             Step.of("reached", new Reach(4))),
     LIVE_YEAR(Chapter.YEAR, Thing.of(Things.SATELLITE_MESSENGER),
-            Step.of("lived", new Check.YearLived()));
+            Step.of("lived", new Check.YearLived())),
+    LURE_ARULAAQ(Chapter.ARULAAQ, Thing.of(Things.BINOCULARS), Pace.IN_ORDER,
+            Step.of("bait", new Did(Deed.BAITED_ARULAAQ)),
+            Step.of("came", new Did(Deed.SAW_ARULAAQ_LURED))),
+    STUDY_ARULAAQ(Chapter.ARULAAQ, Thing.of(Things.BINOCULARS),
+            Step.of("upright", new Did(Deed.SAW_ARULAAQ_AGAIN)),
+            Step.of("fish", new Did(Deed.SAW_ARULAAQ_AT_BAIT)),
+            Step.of("knock", new Did(Deed.SAW_ARULAAQ_ANSWER)),
+            Step.of("dawn", new Did(Deed.SAW_ARULAAQ_LEAVE)));
 
     public enum Pace {
         ANY_ORDER,

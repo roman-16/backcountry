@@ -27,7 +27,7 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | Sounds | Screen, item and block sounds |
 | Reactive Music | Music by place, time and weather, its own tracks |
 | Distant Thunders | Thunder after the flash by the strike's distance |
-| Subtle Effects (no fireflies, waterfall spray, rarity sparkles or heartbeat, since health returns slowly and a heartbeat would play for minutes) | Sparks, dust and smoke; breath where the air is 7 °C or colder (`SubtleEffectsBreathMixin`) and a growl while the stomach is empty and the day's eating trails its burn (`SubtleEffectsGrowlMixin`) in place of its biome and hunger checks |
+| Subtle Effects (no fireflies, waterfall spray, rarity sparkles or heartbeat, since health returns slowly and a heartbeat would play for minutes) | Sparks, dust and smoke; breath where the air is 7 °C or colder (`SubtleEffectsBreathMixin`) and a growl while the stomach is empty and the day's eating trails its burn, at most every 2 minutes (`SubtleEffectsGrowlMixin`), in place of its biome and hunger checks and its own wait |
 | Soft Imprints | Footprints in snow layers and sand (`world.md` W5) |
 | The Roads More Travelled | Paths that wear and grow back; sand and leaves never wear and paths give no speed (`world.md` W5) |
 | Wakes Reforged | Wakes behind the Raft and swimmers |

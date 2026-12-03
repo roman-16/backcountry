@@ -13,10 +13,15 @@ public enum Chapter {
     HOMESTEAD,
     BEFORE_SNOW,
     WINTER,
-    YEAR;
+    YEAR,
+    ARULAAQ;
 
     public List<Task> tasks() {
         return Arrays.stream(Task.values()).filter(task -> task.chapter() == this).toList();
+    }
+
+    public boolean optional() {
+        return this == ARULAAQ;
     }
 
     public boolean team() {

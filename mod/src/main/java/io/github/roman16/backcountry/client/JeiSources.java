@@ -168,7 +168,7 @@ final class JeiSources {
             StewRecipe recipe = holder.value();
             List<List<ItemStack>> inputs = recipe.ingredients().stream().map(ingredient -> Arrays.stream(ingredient.getItems()).filter(stack -> !Cuts.cut(stack)).toList()).toList();
             sources.add(new Source(Source.Page.COOKING_POT, inputs, List.of(recipe.result().copyWithCount(recipe.servings())),
-                    Component.translatable("jei.backcountry.cooking_pot", recipe.servings())));
+                    recipe.water() ? Component.translatable("jei.backcountry.cooking_pot", recipe.servings()) : Component.translatable("jei.backcountry.cooking_pot.dry")));
         }
     }
 
@@ -287,7 +287,7 @@ final class JeiSources {
         sources.add(new Source(Source.Page.TRAPS, List.of(List.of(new ItemStack(Things.FISH_WHEEL_ITEM.get()))),
                 List.of(stack("riverfishing:sockeye_salmon"), stack("riverfishing:coho_salmon"), stack("riverfishing:pink_salmon"), stack("riverfishing:whitefish"),
                         stack("riverfishing:grayling")),
-                Component.translatable("jei.backcountry.traps.fish_wheel", Math.round(wheel.runPerDay()), Math.round(wheel.othersPerDay()))));
+                Component.translatable("jei.backcountry.traps.fish_wheel", Math.round(wheel.runPerDay()), Math.round(1 / wheel.othersPerDay()))));
     }
 
 }
