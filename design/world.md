@@ -35,7 +35,7 @@
 
 - Anything that walks presses footprints into snow layers and sand, which fade (Soft Imprints, drawn on each player's own screen).
 - Grass, dirt, short plants and snow wear into a path where survivors and animals walk often, and grow back when left (The Roads More Travelled): a year at one camp wears a trail to the water and the woodpile. Sand, leaves and berry bushes never wear, sand since a worn beach dips under every step, and a path makes no one faster, since a survivor's speed is the body's (energy, snow, load).
-- **Edge cases:** footprints show in snow layers, not in the snow Ecliptic Seasons draws over the ground's own blocks; a path left alone grows back whether or not anyone is near.
+- **Edge cases:** footprints show in the snow layers the weather lays (`systems.md` S3), not in the snow Ecliptic Seasons draws over the ground's own blocks; a path left alone grows back whether or not anyone is near.
 
 ### W6 The coast and the streams
 

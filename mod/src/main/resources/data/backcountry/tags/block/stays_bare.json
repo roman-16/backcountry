@@ -1,0 +1,27 @@
+{
+  "values": [
+    "#minecraft:ice",
+    "backcountry:cairn",
+    "backcountry:camp_pot",
+    "backcountry:campfire",
+    "backcountry:carcass",
+    "backcountry:cooking_pot",
+    "backcountry:deadfall",
+    "backcountry:drying_rack",
+    "backcountry:fish_wheel",
+    "backcountry:food_cache",
+    "backcountry:gill_net",
+    "backcountry:large_snare",
+    "backcountry:left_pack",
+    "backcountry:mouse_trap",
+    "backcountry:overflow",
+    "backcountry:small_snare",
+    "backcountry:smoker",
+    "backcountry:stone_chimney",
+    "backcountry:stone_fireplace",
+    "backcountry:supply_crate",
+    "backcountry:tarp",
+    "backcountry:thin_ice",
+    "backcountry:tip_up"
+  ]
+}

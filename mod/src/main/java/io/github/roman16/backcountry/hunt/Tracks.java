@@ -10,6 +10,7 @@ import io.github.roman16.backcountry.fire.Fire;
 import io.github.roman16.backcountry.guide.Deed;
 import io.github.roman16.backcountry.guide.Guide;
 import io.github.roman16.backcountry.weather.Day;
+import io.github.roman16.backcountry.weather.Snow;
 import io.github.roman16.backcountry.weather.Weather;
 import java.util.List;
 import java.util.Optional;
@@ -127,6 +128,10 @@ public final class Tracks {
         BlockState here = level.getBlockState(at);
         if (here.isAir() && level.getBlockState(at.below()).is(Blocks.SNOW)) {
             at = at.below();
+            here = level.getBlockState(at);
+        }
+        while (Snow.layers(here) == Snow.LAYERS_A_BLOCK && Snow.layers(level.getBlockState(at.above())) > 0) {
+            at = at.above();
             here = level.getBlockState(at);
         }
         int snow;

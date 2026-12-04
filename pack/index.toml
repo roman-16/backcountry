@@ -58,7 +58,7 @@ hash = "433b2fe663f8ebc3a9b4805dbc2e60d18bfc669591d20459a313e161acea273a"
 
 [[files]]
 file = "config/lithium.properties"
-hash = "5239b07d7ed356bea224df7602f625517930ad3ea732335e1cd24bf3b31f2a7a"
+hash = "80f1630732dd4ce3259d40bb0a47f90fdccd17c2d4e9adef5b94fd5e9ae9221b"
 
 [[files]]
 file = "config/more_darkness.json"

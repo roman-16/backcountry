@@ -19,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Biome.class)
 abstract class LakeIceMixin {
     @Inject(method = "shouldFreeze(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Z)Z", at = @At("HEAD"), cancellable = true)
-    private void backcountry$keptOpenByATipUp(LevelReader reader, BlockPos pos, boolean mustBeAtEdge, CallbackInfoReturnable<Boolean> result) {
-        if (reader.getBlockState(pos.above()).is(Things.TIP_UP.get())) {
+    private void backcountry$keptOpenByATipUpOrSalt(LevelReader reader, BlockPos pos, boolean mustBeAtEdge, CallbackInfoReturnable<Boolean> result) {
+        if (reader.getBlockState(pos.above()).is(Things.TIP_UP.get()) || reader.getBiome(pos).is(Things.SALT_WATER)) {
             result.setReturnValue(false);
         }
     }

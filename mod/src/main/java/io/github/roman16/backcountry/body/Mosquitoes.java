@@ -13,8 +13,6 @@ import org.joml.Vector3f;
 
 public final class Mosquitoes {
     private static final int SCAN_STEP = 2;
-    private static final int HOURS = 24;
-    private static final int MIDNIGHT_OFFSET = 6;
     private static final DustParticleOptions SWARM = new DustParticleOptions(new Vector3f(0.1F, 0.1F, 0.1F), 0.5F);
     private static final int SPECKS = 6;
 
@@ -23,7 +21,7 @@ public final class Mosquitoes {
     public static boolean biting(ServerPlayer player, Body body) {
         Balance.Mosquitoes mosquitoes = Balance.get().mosquitoes();
         Level level = player.level();
-        int hour = (int) ((level.getDayTime() / 1000 + MIDNIGHT_OFFSET) % HOURS);
+        int hour = (int) Climate.clock(level);
         boolean night = hour >= mosquitoes.firstHour() || hour <= mosquitoes.lastHour();
         if (!night || body.fire || level.isRaining() || !Hunting.months(Seasons.month(level), mosquitoes.months())
                 || Weather.day(level, Calendar.day(level)).windKmh() >= mosquitoes.calmKmh()) {

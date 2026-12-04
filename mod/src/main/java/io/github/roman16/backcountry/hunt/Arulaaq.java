@@ -122,14 +122,22 @@ public final class Arulaaq {
     }
 
     private static boolean night(ServerLevel level) {
+        return night(level.getDayTime());
+    }
+
+    public static boolean night(long dayTime) {
         Balance.Arulaaq rules = Balance.get().arulaaq();
-        double hour = Climate.hour(level);
-        return hour >= rules.duskHour() || hour < rules.firstLightHour();
+        double clock = Climate.clock(dayTime);
+        return clock >= rules.duskHour() || clock < rules.firstLightHour();
     }
 
     private static long firstLight(ServerLevel level) {
+        return level.getGameTime() + untilFirstLight(level.getDayTime());
+    }
+
+    public static long untilFirstLight(long dayTime) {
         long day = (long) (HOURS_A_DAY * TICKS_AN_HOUR);
-        return level.getGameTime() + Math.floorMod((long) Math.ceil((Balance.get().arulaaq().firstLightHour() - Climate.hour(level)) * TICKS_AN_HOUR), day);
+        return Math.floorMod((long) Math.ceil((Balance.get().arulaaq().firstLightHour() - Climate.clock(dayTime)) * TICKS_AN_HOUR), day);
     }
 
     private static boolean wild(ServerLevel level, BlockPos pos) {

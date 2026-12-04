@@ -106,7 +106,7 @@ public final class FoodTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "ration")
     public static void aCacheFeedsTheRation(GameTestHelper helper) {
         ServerPlayer player = BackcountryTests.survivor(helper);
         CacheEntity cache = cache(helper, new BlockPos(3, 1, 3));
@@ -120,7 +120,7 @@ public final class FoodTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "ration_fat")
     public static void theRationKeepsFatAndVitaminCUp(GameTestHelper helper) {
         ServerPlayer player = BackcountryTests.survivor(helper);
         Metabolism.body(player).vitaminCMg = 0;

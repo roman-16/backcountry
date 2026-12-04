@@ -1,0 +1,314 @@
+package io.github.roman16.backcountry;
+
+import com.teamtea.eclipticseasons.common.handler.CustomRandomTickHandler;
+import io.github.roman16.backcountry.body.Calendar;
+import io.github.roman16.backcountry.body.Climate;
+import io.github.roman16.backcountry.hunt.Arulaaq;
+import io.github.roman16.backcountry.hunt.Moose;
+import io.github.roman16.backcountry.hunt.Track;
+import io.github.roman16.backcountry.hunt.TrackBlock;
+import io.github.roman16.backcountry.hunt.Tracks;
+import io.github.roman16.backcountry.weather.Day;
+import io.github.roman16.backcountry.weather.Snow;
+import io.github.roman16.backcountry.weather.SnowCover;
+import io.github.roman16.backcountry.weather.Weather;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(Backcountry.MODID)
+@PrefixGameTestTemplate(false)
+public final class SnowTests {
+    private static final int SEEDS = 8;
+    private static final int YEARS = 3;
+    private static final int HOURS = 24;
+    private static final int NOON = 6;
+    private static final int BLOCK = SnowLayerBlock.MAX_HEIGHT;
+    private static final double LAYER = 1.0 / BLOCK;
+    private static final double CLOSE = 1e-6;
+    private static final int LIT = 10;
+    private static final long TICKS_A_DAY = 24000;
+    private static final long TICKS_AN_HOUR = 1000;
+    private static final double CLOCK_AT_TICK_ZERO = 6;
+
+    private SnowTests() {}
+
+    private static void check(GameTestHelper helper, boolean condition, String message) {
+        if (!condition) {
+            helper.fail(message);
+        }
+    }
+
+    private static int layers(ServerLevel level, BlockPos pos) {
+        return Snow.layers(level.getBlockState(pos));
+    }
+
+    private static BlockPos ground(GameTestHelper helper, int x, int z) {
+        BlockPos ground = helper.absolutePos(new BlockPos(x, 1, z));
+        helper.getLevel().setBlockAndUpdate(ground, Blocks.GRASS_BLOCK.defaultBlockState());
+        return ground.above();
+    }
+
+    private static int column(BlockPos pos) {
+        return (pos.getX() & 15) * 16 + (pos.getZ() & 15);
+    }
+
+    private static double month(int month, double localC) {
+        double sum = 0;
+        int count = 0;
+        for (long seed = 1; seed <= SEEDS; seed++) {
+            for (int day = 0; day < YEARS * Balance.get().year().days(); day++) {
+                if (Calendar.date(day).getMonthValue() == month) {
+                    sum += Snow.depth(seed, localC, (long) day * HOURS + NOON);
+                    count++;
+                }
+            }
+        }
+        return sum / count;
+    }
+
+    private static double standing(ServerLevel level, BlockPos pos, LivingEntity walker) {
+        return level.getBlockState(pos).getCollisionShape(level, pos, CollisionContext.of(walker)).max(Direction.Axis.Y);
+    }
+
+    @GameTest(template = "empty", batch = "snow_model")
+    public static void snowLiesOneAndAHalfBlocksDeepInMidwinter(GameTestHelper helper) {
+        double july = month(7, 0);
+        double november = month(11, 0);
+        double january = month(1, 0);
+        double march = month(3, 0);
+        double april = month(4, 0);
+        check(helper, july == 0, "snow lay " + july + " layers deep in July at sea level");
+        check(helper, november >= 2 && november <= 6, "snow lay " + november + " layers deep in November at sea level, not about half a block");
+        check(helper, january >= 10 && january <= 15, "snow lay " + january + " layers deep in January at sea level, not about 1.5 blocks");
+        check(helper, march >= 11 && march <= 16, "snow lay " + march + " layers deep in March at sea level, not about 1.75 blocks");
+        check(helper, april >= 5 && april <= 13, "snow lay " + april + " layers deep in April at sea level, not about a block");
+        check(helper, month(3, -4) > march && month(3, 2) < march, "colder ground did not keep deeper snow");
+        check(helper, month(3, -16) <= Balance.get().snow().deepestLayers(), "snow lay deeper than 3 blocks");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "snow")
+    public static void deepSnowStacksMeltsAndKeepsWhatWasDug(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SnowCover cover = new SnowCover();
+        BlockPos at = ground(helper, 1, 1);
+        Snow.settle(level, cover, 0, at, 12, -1);
+        check(helper, layers(level, at) == BLOCK && layers(level, at.above()) == 4, "12 layers lay as " + layers(level, at) + " and " + layers(level, at.above()));
+        check(helper, Snow.column(level, at.above()) == 12 && Snow.depthAt(level, at.above()) == 12, "the column counted " + Snow.column(level, at.above()) + " layers");
+        level.setBlockAndUpdate(at.above(), Blocks.AIR.defaultBlockState());
+        Snow.settle(level, cover, 0, at, 13, 12);
+        check(helper, layers(level, at.above()) == 1, "a dug-down column took " + layers(level, at.above()) + " layers from one layer of snowfall");
+        Snow.settle(level, cover, 0, at, 5, 13);
+        check(helper, layers(level, at) == 1 && level.getBlockState(at.above()).isAir(), "a thaw of 8 layers left " + layers(level, at) + " and " + level.getBlockState(at.above()));
+        Snow.settle(level, cover, 0, at, 0, 5);
+        check(helper, level.getBlockState(at).isAir(), "the end of the season's snow left " + level.getBlockState(at));
+        check(helper, Snow.underTrees(12) == 6 && Snow.onLeaves(12) == 1 && Snow.open(40) == Balance.get().snow().deepestLayers(), "the trees and the leaves did not take their share");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "snow")
+    public static void buriedPlantsAreBackWhenDugOut(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos bush = ground(helper, 1, 1);
+        BlockState ripe = Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, SweetBerryBushBlock.MAX_AGE);
+        level.setBlockAndUpdate(bush, ripe);
+        Snow.settle(level, level.getChunkAt(bush).getData(Things.SNOW_COVER), column(bush), bush, 12, -1);
+        check(helper, layers(level, bush) == BLOCK, "snow left the berry bush standing");
+        level.destroyBlock(bush.above(), false);
+        level.destroyBlock(bush, false);
+        BlockPos grass = ground(helper, 3, 1);
+        DoublePlantBlock.placeAt(level, Blocks.TALL_GRASS.defaultBlockState(), grass, 3);
+        SnowCover cover = level.getChunkAt(grass).getData(Things.SNOW_COVER);
+        Snow.settle(level, cover, column(grass), grass, 12, -1);
+        check(helper, layers(level, grass) == BLOCK && layers(level, grass.above()) == 4, "tall grass stood through 12 layers");
+        Snow.settle(level, cover, column(grass), grass, 0, 12);
+        BlockPos under = ground(helper, 5, 1);
+        level.setBlockAndUpdate(under, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, BLOCK));
+        level.getBlockState(under.below()).randomTick(level, under.below(), level.random);
+        check(helper, level.getBlockState(under.below()).is(Blocks.GRASS_BLOCK), "grass under a block of snow turned to " + level.getBlockState(under.below()));
+        helper.startSequence().thenExecuteAfter(1, () -> {
+            check(helper, level.getBlockState(bush).equals(ripe), "the dug-out bush came back as " + level.getBlockState(bush));
+            check(helper, level.getBlockState(grass).is(Blocks.TALL_GRASS) && level.getBlockState(grass.above()).getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER,
+                    "the tall grass did not come back whole after the thaw");
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "empty", batch = "snow")
+    public static void deepSnowBuriesSlabsButNotWorkingBlocks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SnowCover cover = new SnowCover();
+        BlockPos slab = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(slab, Blocks.SPRUCE_SLAB.defaultBlockState());
+        Snow.settle(level, cover, 0, slab.above(), 6, -1);
+        check(helper, layers(level, slab.above()) == 0, "snow under a block deep lay on a slab");
+        Snow.settle(level, cover, 0, slab.above(), 12, 6);
+        check(helper, layers(level, slab.above()) == 4, "1.5 blocks of snow left " + layers(level, slab.above()) + " layers over a slab, not the 4 above one block");
+        level.setBlockAndUpdate(slab.above().north(), Blocks.STONE.defaultBlockState());
+        check(helper, layers(level, slab.above()) == 4, "the snow over the slab fell away at a neighbour's change");
+        BlockPos fire = helper.absolutePos(new BlockPos(3, 1, 1));
+        level.setBlockAndUpdate(fire, Things.CAMPFIRE.get().defaultBlockState().setValue(BlockStateProperties.LIT, false));
+        Snow.settle(level, cover, 1, fire.above(), 16, -1);
+        check(helper, layers(level, fire.above()) == 0, "snow buried a campfire");
+        BlockPos onIce = helper.absolutePos(new BlockPos(5, 2, 1));
+        level.setBlockAndUpdate(onIce.below(), Things.THIN_ICE.get().defaultBlockState());
+        Snow.settle(level, cover, 2, onIce, 4, -1);
+        check(helper, layers(level, onIce) == 0, "snow lay on thin ice");
+        BlockPos lit = ground(helper, 4, 4);
+        level.setBlockAndUpdate(lit.east(), Blocks.TORCH.defaultBlockState());
+        helper.startSequence().thenWaitUntil(() -> check(helper, level.getBrightness(LightLayer.BLOCK, lit) >= LIT, "the torch has not lit the ground yet")).thenExecute(() -> {
+            Snow.settle(level, cover, 3, lit, 4, -1);
+            check(helper, layers(level, lit) == 0, "snow lay beside a torch");
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "empty", batch = "snow")
+    public static void printsInSnowMeltWithIt(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SnowCover cover = new SnowCover();
+        BlockPos print = ground(helper, 1, 1);
+        level.setBlockAndUpdate(print, Things.TRACKS.get().defaultBlockState().setValue(TrackBlock.SNOW, 3));
+        check(helper, Snow.depthAt(level, print) == 3, "a print in 3 layers of snow counted " + Snow.depthAt(level, print));
+        Snow.settle(level, cover, 0, print, 1, 3);
+        check(helper, level.getBlockState(print).getBlock() instanceof TrackBlock && level.getBlockState(print).getValue(TrackBlock.SNOW) == 1, "a thaw left the print at " + level.getBlockState(print));
+        Snow.settle(level, cover, 0, print, 0, 1);
+        check(helper, level.getBlockState(print).isAir(), "the print outlasted its snow as " + level.getBlockState(print));
+        BlockPos deep = ground(helper, 3, 1);
+        Snow.settle(level, cover, 1, deep, 12, -1);
+        Tracks.mark(level, deep, Track.MOOSE, Direction.NORTH, 0, false);
+        level.setBlockAndUpdate(deep.above().north(), Blocks.STONE.defaultBlockState());
+        check(helper, layers(level, deep) == BLOCK && level.getBlockState(deep.above()).getBlock() instanceof TrackBlock && Snow.column(level, deep.above()) == 12,
+                "a print in 1.5 blocks of snow left " + level.getBlockState(deep) + " under " + level.getBlockState(deep.above()));
+        check(helper, !Heightmap.Types.MOTION_BLOCKING_NO_LEAVES.isOpaque().test(level.getBlockState(deep.above())), "the snow's sweep takes a print for the ground");
+        BlockPos under = ground(helper, 5, 1);
+        level.setBlockAndUpdate(under, Things.TRACKS.get().defaultBlockState().setValue(TrackBlock.SNOW, BLOCK));
+        Snow.settle(level, cover, 2, under, 12, 8);
+        level.setBlockAndUpdate(under.above().north(), Blocks.STONE.defaultBlockState());
+        check(helper, layers(level, under.above()) == 4, "snowfall on a print a block deep left " + level.getBlockState(under.above()) + " on it");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "snow")
+    public static void placedBlocksPackTheLooseSnow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        BlockPos at = ground(helper, 3, 3);
+        Snow.settle(level, new SnowCover(), 0, at, 12, -1);
+        BlockPos top = at.above();
+        BlockPlaceContext stone = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, new ItemStack(Items.COBBLESTONE), new BlockHitResult(Vec3.atCenterOf(top), Direction.UP, top, false));
+        BlockPlaceContext snow = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, new ItemStack(Items.SNOW), new BlockHitResult(Vec3.atCenterOf(top), Direction.UP, top, false));
+        check(helper, level.getBlockState(top).canBeReplaced(stone), "a block placed on loose snow did not take its place");
+        check(helper, !level.getBlockState(at).canBeReplaced(stone), "a block placed on packed snow took its place");
+        check(helper, level.getBlockState(top).canBeReplaced(snow), "snow placed on snow did not add a layer");
+        check(helper, level.getBlockState(at).isFaceSturdy(level, at, Direction.UP), "packed snow is no firm ground");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "snow")
+    public static void survivorsAndHeavyAnimalsSinkThroughTheWholeDepth(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        BlockPos at = ground(helper, 5, 5);
+        Snow.settle(level, new SnowCover(), 0, at, 12, -1);
+        check(helper, Math.abs(standing(level, at, player) - 6 * LAYER) < CLOSE && level.getBlockState(at.above()).getCollisionShape(level, at.above(), CollisionContext.of(player)).isEmpty(),
+                "an unshod survivor in 1.5 blocks stood " + standing(level, at, player) + " into the lower block");
+        LivingEntity goat = EntityType.GOAT.create(level);
+        LivingEntity hare = EntityType.RABBIT.create(level);
+        check(helper, goat != null && hare != null, "no goat or hare to test with");
+        double goatSinks = Math.floor(EntityType.GOAT.getDimensions().height() * Balance.get().snow().bodySinkShare() * BLOCK);
+        check(helper, Math.abs(standing(level, at, goat) - (12 - goatSinks) * LAYER) < CLOSE, "a goat in 1.5 blocks stood " + standing(level, at, goat) + " into the lower block, not sunk half its height");
+        check(helper, Math.abs(standing(level, at.above(), hare) - 3 * LAYER) < CLOSE, "a hare in 1.5 blocks sank");
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Things.SNOWSHOES.get()));
+        check(helper, Math.abs(standing(level, at.above(), player) - 3 * LAYER) < CLOSE, "snowshoes in 1.5 blocks stood " + standing(level, at.above(), player) + " up, not on top");
+        check(helper, level.getBlockState(at).isPathfindable(PathComputationType.LAND), "animals cannot path through a block of snow");
+        BlockPos mountain = ground(helper, 1, 5);
+        Snow.settle(level, new SnowCover(), 0, mountain, 24, -1);
+        player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+        double survivorSinks = Math.floor(EntityType.PLAYER.getDimensions().height() * Balance.get().snow().bodySinkShare() * BLOCK);
+        check(helper, Math.abs(standing(level, mountain.above(2), player) - (24 - survivorSinks - 2 * BLOCK) * LAYER) < CLOSE && standing(level, mountain.above(), player) == 1,
+                "an unshod survivor in 3 blocks stood " + standing(level, mountain.above(2), player) + " into the top block, not sunk half their height");
+        player.setPos(Vec3.atBottomCenterOf(at).add(0, 0.5, 0));
+        LivingFallEvent fall = NeoForge.EVENT_BUS.post(new LivingFallEvent(player, 8, 1));
+        check(helper, fall.getDamageMultiplier() == 0, "a fall into 1.5 blocks of snow kept " + fall.getDamageMultiplier() + " of its damage");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "snow", timeoutTicks = 200)
+    public static void aWadingMooseWalksWithoutJumping(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SnowCover cover = new SnowCover();
+        BlockPos corner = ground(helper, 1, 1);
+        for (int x = 1; x <= 6; x++) {
+            for (int z = 1; z <= 6; z++) {
+                Snow.settle(level, cover, x * 16 + z, ground(helper, x, z), 12, -1);
+            }
+        }
+        Mob moose = (Mob) helper.spawn(BuiltInRegistries.ENTITY_TYPE.get(Moose.MOOSE), new BlockPos(1, 3, 3));
+        int sinks = (int) Math.floor(moose.getType().getDimensions().height() * Balance.get().snow().bodySinkShare() * BLOCK);
+        double wading = Math.max(12 * (1 - Balance.get().snow().sinkShare()), 12 - sinks) * LAYER;
+        Vec3 far = helper.absoluteVec(new Vec3(6.5, 3, 3.5));
+        double[] highest = {0};
+        helper.startSequence().thenExecuteAfter(20, () -> moose.getNavigation().moveTo(far.x, far.y, far.z, 1))
+                .thenExecuteFor(60, () -> highest[0] = Math.max(highest[0], moose.getY() - corner.getY()))
+                .thenExecute(() -> check(helper, highest[0] < wading + LAYER, "a moose wading in 1.5 blocks rose to " + highest[0] + ", not staying at " + wading))
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty", batch = "snow")
+    public static void theArulaaqKeepsTheNight(GameTestHelper helper) {
+        long nine = Math.round((21 - CLOCK_AT_TICK_ZERO) * TICKS_AN_HOUR);
+        long eight = Math.round((8 - CLOCK_AT_TICK_ZERO) * TICKS_AN_HOUR);
+        long ten = Math.round((22 - CLOCK_AT_TICK_ZERO) * TICKS_AN_HOUR);
+        check(helper, Arulaaq.night(TICKS_A_DAY + nine), "21:00 was not the Arula'aq's night");
+        check(helper, !Arulaaq.night(TICKS_A_DAY + eight), "08:00 was the Arula'aq's night");
+        check(helper, Arulaaq.untilFirstLight(TICKS_A_DAY + ten) == 7 * TICKS_AN_HOUR, "first light came " + Arulaaq.untilFirstLight(TICKS_A_DAY + ten) + " ticks after 22:00, not at 05:00");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "freeze")
+    public static void lakesFreezeInEveryBiome(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos water = helper.absolutePos(new BlockPos(2, 2, 2));
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            level.setBlockAndUpdate(water.relative(side), Blocks.STONE.defaultBlockState());
+        }
+        level.setBlockAndUpdate(water.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        int day = Calendar.day(level);
+        double air = Climate.airC(level, water, day);
+        Weather.set(new Day(day, (float) (Weather.day(level, day).driftC() + 2 * (Balance.get().ice().freezeBelowC() - 16 - air)), 0, 0, 0, Day.DRY, 0, 0, false));
+        boolean freezes = CustomRandomTickHandler.checkExtraFreezeCondition(level, level.getBiome(water), water);
+        Weather.unset(day);
+        check(helper, freezes, "still water in " + level.getBiome(water).getRegisteredName() + " did not freeze in hard cold");
+        helper.succeed();
+    }
+}

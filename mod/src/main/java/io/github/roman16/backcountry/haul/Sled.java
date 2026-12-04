@@ -3,6 +3,7 @@ package io.github.roman16.backcountry.haul;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Load;
+import io.github.roman16.backcountry.weather.Snow;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class Sled extends ChestBoat {
@@ -43,10 +43,8 @@ public final class Sled extends ChestBoat {
 
     public boolean gliding() {
         BlockPos at = blockPosition();
-        BlockState here = level().getBlockState(at);
         BlockState below = level().getBlockState(at.below());
-        return here.getBlock() instanceof SnowLayerBlock || below.is(Blocks.SNOW_BLOCK) || below.is(Blocks.POWDER_SNOW) || below.getBlock() instanceof SnowLayerBlock
-                || below.is(BlockTags.ICE);
+        return Snow.depthAt(level(), at) > 0 || below.is(Blocks.SNOW_BLOCK) || below.is(Blocks.POWDER_SNOW) || below.is(BlockTags.ICE);
     }
 
     public double contentsKg() {

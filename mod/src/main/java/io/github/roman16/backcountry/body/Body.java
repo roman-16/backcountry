@@ -22,6 +22,7 @@ import net.neoforged.neoforge.common.util.INBTSerializable;
 import org.jetbrains.annotations.Nullable;
 
 public final class Body implements INBTSerializable<CompoundTag> {
+    public static final long ARRIVAL_NIGHT = Long.MIN_VALUE;
     public final EnumMap<Alert, Long> alerts = new EnumMap<>(Alert.class);
     public int alertsDay;
     public boolean arrived;
@@ -50,6 +51,8 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public int lastDay;
     public long lastHurt;
     public double metresToday;
+    public double nightHours;
+    public boolean nightJudged;
     public final PackRows packRows = new PackRows();
     public double proteinToday;
     public int leanDays;
@@ -60,6 +63,8 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public final List<String> mealItems = new ArrayList<>();
     public final List<Long> mealTicks = new ArrayList<>();
     public final EnumMap<Skill, Integer> skills = new EnumMap<>(Skill.class);
+    public long sleepNight;
+    public double sleptHours;
     public double stomachCarbs;
     public double stomachFat;
     public double stomachKcal;
@@ -126,6 +131,9 @@ public final class Body implements INBTSerializable<CompoundTag> {
         leanDays = 0;
         fattyDays = 0;
         numbHours = 0;
+        nightHours = 0;
+        sleepNight = ARRIVAL_NIGHT;
+        sleptHours = 0;
         mealItems.clear();
         mealTicks.clear();
         blackoutTicks = 0;
@@ -251,7 +259,11 @@ public final class Body implements INBTSerializable<CompoundTag> {
         tag.putInt("last_day", lastDay);
         tag.putLong("last_hurt", lastHurt);
         tag.putDouble("metres_today", metresToday);
+        tag.putDouble("night_hours", nightHours);
+        tag.putBoolean("night_judged", nightJudged);
         tag.putDouble("protein_today", proteinToday);
+        tag.putLong("sleep_night", sleepNight);
+        tag.putDouble("slept_hours", sleptHours);
         tag.putDouble("spirits", spirits);
         tag.putInt("lean_days", leanDays);
         tag.putInt("fatty_days", fattyDays);
@@ -335,7 +347,11 @@ public final class Body implements INBTSerializable<CompoundTag> {
         lastDay = tag.getInt("last_day");
         lastHurt = tag.getLong("last_hurt");
         metresToday = tag.getDouble("metres_today");
+        nightHours = tag.getDouble("night_hours");
+        nightJudged = tag.getBoolean("night_judged");
         proteinToday = tag.getDouble("protein_today");
+        sleepNight = tag.getLong("sleep_night");
+        sleptHours = tag.getDouble("slept_hours");
         spirits = tag.getDouble("spirits");
         leanDays = tag.getInt("lean_days");
         fattyDays = tag.getInt("fatty_days");

@@ -26,6 +26,14 @@ public final class Climate {
         return (level.getDayTime() % TICKS_A_DAY) / TICKS_AN_HOUR;
     }
 
+    public static double clock(Level level) {
+        return clock(level.getDayTime());
+    }
+
+    public static double clock(long dayTime) {
+        return (Math.floorMod(dayTime, TICKS_A_DAY) / TICKS_AN_HOUR + MIDNIGHT_HOUR_OFFSET) % Weather.HOURS;
+    }
+
     public static double airC(Level level, BlockPos pos, int day) {
         return airC(level, level.getBiome(pos).value(), pos, day, hour(level));
     }
@@ -35,13 +43,17 @@ public final class Climate {
     }
 
     public static double airC(Biome biome, BlockPos pos, int day, double hour, double driftC, double cloud) {
+        return airC(day, hour, driftC, cloud, localC(biome, pos));
+    }
+
+    public static double airC(int day, double hour, double driftC, double cloud, double localC) {
         Balance.Climate climate = Balance.get().climate();
         LocalDate date = Calendar.date(day);
         double high = monthly(climate.highsC(), date);
         double low = monthly(climate.lowsC(), date);
         double clock = (hour + MIDNIGHT_HOUR_OFFSET) % Weather.HOURS;
         double swing = -Math.cos(2 * Math.PI * (clock - climate.coldestHour()) / Weather.HOURS) * (1 - cloud * (1 - Balance.get().weather().cloudySwing()));
-        return (high + low) / 2 + swing * (high - low) / 2 + driftC + localC(biome, pos);
+        return (high + low) / 2 + swing * (high - low) / 2 + driftC + localC;
     }
 
     public static double localC(Biome biome, BlockPos pos) {

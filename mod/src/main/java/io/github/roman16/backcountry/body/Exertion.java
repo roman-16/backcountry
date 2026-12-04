@@ -3,13 +3,13 @@ package io.github.roman16.backcountry.body;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.haul.Sled;
+import io.github.roman16.backcountry.weather.Snow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -83,16 +83,10 @@ public final class Exertion {
         Balance.Walking walking = Balance.get().walking();
         Level level = player.level();
         BlockPos feet = player.blockPosition();
-        BlockState at = level.getBlockState(feet);
         BlockState below = level.getBlockState(feet.below());
-        double depthCm = 0;
-        if (at.getBlock() instanceof SnowLayerBlock) {
-            depthCm = at.getValue(SnowLayerBlock.LAYERS) * CM_A_LAYER;
-        }
+        double depthCm = Snow.depthAt(level, feet) * CM_A_LAYER;
         if (below.is(Blocks.SNOW_BLOCK) || below.is(Blocks.POWDER_SNOW)) {
             depthCm = walking.snowDeepestCm();
-        } else if (below.getBlock() instanceof SnowLayerBlock) {
-            depthCm += below.getValue(SnowLayerBlock.LAYERS) * CM_A_LAYER;
         }
         if (depthCm > 0) {
             depthCm = Math.min(depthCm, walking.snowDeepestCm());

@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.11.0] - 2026-12-04
+
+### Highlights
+
+- **The long winter** - snow piles up from the weather, about 1.5 blocks deep in the lowland from January to March and up to 3 in the mountains, and melts in spring. Without Snowshoes you wade waist-deep, moose and wolves wade too, and hares and foxes run on top.
+- **Sleep keeps the clock** - lie down from 20:00 and sleep 9 hours at most, so winter's long nights are lived through, not slept away.
+
+### Added
+
+- Snow piles up from the weather and melts by the air: about 1.5 blocks deep in the lowland from January to March, up to 3 in the mountains, half as deep under trees.
+- Deep snow buries grass, flowers, berry bushes, saplings and ground litter, and each stands where it was once the snow melts or is dug away.
+- Deep snow lies over slabs, stairs, fences, walls and paths, while fires, pots, racks, caches, traps and ice stay bare.
+- Without Snowshoes a survivor sinks to half the snow's depth, never deeper than half their height.
+- Heavy animals sink into deep snow like a survivor and wade at half speed; hares, foxes, stoats, wolverines, caribou, squirrels and birds run on top.
+- A fall into deep snow loses an eighth of its damage for each layer.
+- A block placed on loose snow takes its place instead of standing on it.
+- A night under 7 hours costs spirits, and the spirits meter names "a short night" until 20:00.
+
+### Changed
+
+- Sleep goes by the clock: lie down from 20:00 and sleep 9 hours at most, waking by 09:00; earlier, the ground says "You can only sleep from 20:00".
+- An hour awake in the dark costs four times the spirits it did.
+
+### Fixed
+
+- Lakes and rivers freeze in winter in every biome; the sea stays open.
+- The sun no longer lifts spirits before sunrise or after sunset.
+- The Arula'aq comes from 20:00 to 05:00 by the Messenger's clock.
+
 ## [3.10.0] - 2026-12-03
 
 ### Highlights

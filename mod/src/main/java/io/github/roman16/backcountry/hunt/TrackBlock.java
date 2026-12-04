@@ -3,11 +3,13 @@ package io.github.roman16.backcountry.hunt;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.roman16.backcountry.weather.Snow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -71,7 +73,15 @@ public final class TrackBlock extends BaseEntityBlock {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int snow = state.getValue(SNOW);
-        return snow > 1 ? Block.box(0, 0, 0, 16, (snow - 1) * LAYER, 16) : Shapes.empty();
+        return snow > 0 ? Snow.collision(level, pos, snow, context) : Shapes.empty();
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        if (newState.isAir()) {
+            Snow.uncovered(level, pos);
+        }
     }
 
     @Override

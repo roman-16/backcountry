@@ -13,12 +13,12 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | Lithostitched (his) | Tectonic's library |
 | Project: Vibrant Journeys (his) | Shelf fungus, twigs, rocks, fallen logs, pinecones |
 | Better Foliage Renewed (his) | Bushy leaves, reeds; its last 1.21.1 build is from 22.08.2024, so it leaves if it breaks with Sodium or Iris |
-| Ecliptic Seasons | The year's look: day length, gradual snow on the ground, falling leaves, lake ice (`systems.md` S2), which the far view wears as the land nearby does through Ecliptic's own Distant Horizons support; the sky and whether it rains or snows are the mod's weather (S3); nothing it adds can be held (`systems.md` S12) |
+| Ecliptic Seasons | The year's look: day length, snow drawn over the ground, the trees, fences, walls, slabs and stairs while it lies (its depth is the mod's, `systems.md` S3), falling leaves, lake ice (`systems.md` S2), which the far view wears as the land nearby does through Ecliptic's own Distant Horizons support; the sky and whether it rains or snows are the mod's weather (S3); nothing it adds can be held (`systems.md` S12) |
 | Distant Horizons (his) | The far view |
 | Sodium, Iris, Complementary Reimagined | Drawing and the shader; the mod's Backcountry page in Video Settings sets them with the far view through one Preset (`production.md`) |
 | Euphoria Patches | Reimagined's added options, kept at their defaults; no pop-up, messages or update check |
 | Distant Horizons SeedGen | The far land from the seed; its chat lines go to the log (`SeedGenGreetingMixin`, and `SeedGenSharingMixin` on the client alone, since its class names the client's) and it loads within Distant Horizons' share of a frame (`SeedGenBudgetMixin`); a worldgen namespace with no mod of its own (Tectonic's `lithosphere`, WWOO's `wythers`) reads as an empty version on both sides, so it is not taken for a mod the player lacks (`SeedGenVersionMixin`) |
-| Lithium, FerriteCore, ModernFix, ImmediatelyFast, ScalableLux, C2ME, Noisiumed, Entity Culling, More Culling | Speed (`production.md`); Lithium's campfire sleeping is off, since a campfire it puts to sleep stops the pack's fire burning (`pack/config/lithium.properties`) |
+| Lithium, FerriteCore, ModernFix, ImmediatelyFast, ScalableLux, C2ME, Noisiumed, Entity Culling, More Culling | Speed (`production.md`); Lithium's campfire sleeping is off, since a campfire it puts to sleep stops the pack's fire burning, and its ice spreading, since beside Streams Reflowing it freezes no water at all (`pack/config/lithium.properties`) |
 | Dynamic FPS | 10 frames a second in the background; off in every dev instance, whose driver waits on drawn frames |
 | Packet Fixer, spark | Longer time-outs between friends and the server; `/spark` profiles it |
 | Panda's Falling Trees (his), with PandaLib 0.6.0 | Trees fall whole down to the ground, its search for the tree's logs starting at the trunk's lowest log so no stump stays (`FallingTreesTrunkMixin`); its print of every felled tree's blocks is dropped (`FallingTreesPrintMixin`), and a dedicated server reads the players' unsynced Falling Trees options as their defaults without a warning each time (`PandaLibSyncMixin`) |
@@ -72,7 +72,7 @@ Libraries they bring: Architectury, Cloth Config, CoroUtil, CreativeCore, Fzzy C
 | No Tree Punching (Remastered), Butchery, Simply Traps, Carry On, Starter Kit | The mod builds them itself: logs need an axe (S6), carcasses and cuts (S8), traps (S9), the kit (S10) |
 | In Control!, Bad Mobs | The spawn director owns spawning (S8) |
 | KubeJS | Recipes, loot and rules live in the mod's data |
-| Snow! Real Magic!, Snow Under Trees | Ecliptic Seasons draws the snow |
+| Snow! Real Magic!, Snow Under Trees | The mod does what the pack wants of them from its own weather (`systems.md` S3, S5, S8): snow piled up to 3 blocks, half as deep under trees, plants and ground litter buried and back where they stood, slabs, stairs and fences buried in deep snow, grass kept alive, placed blocks packing the loose snow, survivors and wading animals sinking; Ecliptic draws the snow over fences, walls, slabs and stairs |
 | Weather, Storms & Tornadoes | The mod's weather (S3); tornadoes are not Alaska |
 | Regions Unexplored | WWOO dresses the vanilla biomes instead |
 | Variety Birds | Version 0.1.0, two weeks old when weighed (11.2026) |

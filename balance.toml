@@ -636,15 +636,32 @@ self_kg = 16
 snow_drag = 0.25
 snow_friction = 0.9
 
+[sleep]
+bed_hour = 20
+night_hours = 9
+short_hours = 7
+wake_hour = 9
+
 [smoker]
 batch_hours = 12
 burn_rate = 0.25
 rising_hours = 1
 
 [snow]
+air_step_c = 0.25
+body_sink_share = 0.5
+chunks_a_tick = 8
+cold_layers_per_hour = 0.03125
 deep_layers = 4
+deepest_layers = 24
+fall_layers_per_hour = [0.25, 0.5, 1.0]
 frostbite_blocks = 256
+landing_share = 0.125
+leaf_layers = 1
+melt_layers_per_c_hour = 0.046875
+sink_share = 0.5
 slow_share = 0.5
+tree_share = 0.5
 
 [spirits]
 arrival_share = 0.5
@@ -657,7 +674,7 @@ comfort_ceiling = 0.5
 company_blocks = 48
 company_per_hour = 0.015625
 dark_light = 7
-dark_per_hour = 0.00390625
+dark_per_hour = 0.015625
 fire_per_hour = 0.00390625
 food_memory_days = 3
 high_healing = 1.5
@@ -674,6 +691,7 @@ room_per_hour = 0.0078125
 same_food = 0.03125
 same_food_times = 4
 settle_per_day = 0.125
+short_night = 0.0625
 smoky_per_hour = 0.03125
 sun_per_hour = 0.0078125
 task_done = 0.0625

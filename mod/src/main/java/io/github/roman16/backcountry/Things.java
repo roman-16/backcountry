@@ -92,6 +92,7 @@ import io.github.roman16.backcountry.trap.Kind;
 import io.github.roman16.backcountry.trap.TrapBlock;
 import io.github.roman16.backcountry.trap.TrapEntity;
 import io.github.roman16.backcountry.weather.OverflowBlock;
+import io.github.roman16.backcountry.weather.SnowCover;
 import io.github.roman16.backcountry.weather.ThinIceBlock;
 import java.util.EnumMap;
 import java.util.List;
@@ -178,7 +179,10 @@ public final class Things {
     public static final TagKey<Item> STRIKERS = TagKey.create(Registries.ITEM, Backcountry.id("strikers"));
     public static final TagKey<Biome> SALT_WATER = TagKey.create(Registries.BIOME, Backcountry.id("salt_water"));
     public static final TagKey<Fluid> MOVING_WATER = TagKey.create(Registries.FLUID, Backcountry.id("moving_water"));
+    public static final TagKey<Block> BURIED_BY_SNOW = TagKey.create(Registries.BLOCK, Backcountry.id("buried_by_snow"));
     public static final TagKey<Block> SOLID_ROCK = TagKey.create(Registries.BLOCK, Backcountry.id("solid_rock"));
+    public static final TagKey<Block> STAYS_BARE = TagKey.create(Registries.BLOCK, Backcountry.id("stays_bare"));
+    public static final TagKey<EntityType<?>> LIGHT_ON_SNOW = TagKey.create(Registries.ENTITY_TYPE, Backcountry.id("light_on_snow"));
     public static final TagKey<Block> TAKES_PRINTS = TagKey.create(Registries.BLOCK, Backcountry.id("takes_prints"));
     public static final DataMapType<Item, Nutrition> FOOD = DataMapType.builder(Backcountry.id("food"), Registries.ITEM, Nutrition.CODEC).synced(Nutrition.CODEC, true).build();
     public static final DataMapType<Item, Double> PERISHABLE = DataMapType.builder(Backcountry.id("perishable"), Registries.ITEM, Codec.DOUBLE.fieldOf("days").codec())
@@ -197,6 +201,7 @@ public final class Things {
     public static final Supplier<AttachmentType<Long>> FLEEING_UNTIL = ATTACHMENTS.register("fleeing_until", () -> AttachmentType.builder(() -> 0L).build());
     public static final Supplier<AttachmentType<Boolean>> ANSWERING = ATTACHMENTS.register("answering", () -> AttachmentType.builder(() -> false).build());
     public static final Supplier<AttachmentType<Tracks.Steps>> STEPS = ATTACHMENTS.register("steps", () -> AttachmentType.builder(Tracks.Steps::new).build());
+    public static final Supplier<AttachmentType<SnowCover>> SNOW_COVER = ATTACHMENTS.register("snow_cover", () -> AttachmentType.serializable(SnowCover::new).build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Age>> AGE = COMPONENTS.registerComponentType("age",
             builder -> builder.persistent(Age.CODEC).networkSynchronized(Age.STREAM_CODEC));
@@ -561,9 +566,10 @@ public final class Things {
                 new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1F).build()));
     }
 
+    @SuppressWarnings("deprecation")
     private static BlockBehaviour.Properties sign() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).replaceable().noOcclusion().strength(0.1F).randomTicks().noLootTable().sound(SoundType.SNOW)
-                .pushReaction(PushReaction.DESTROY);
+        return BlockBehaviour.Properties.of().forceSolidOff().mapColor(MapColor.SNOW).noLootTable().noOcclusion().pushReaction(PushReaction.DESTROY).randomTicks().replaceable()
+                .sound(SoundType.SNOW).strength(0.1F);
     }
 
     private static DeferredItem<Item> food(String name) {

@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, Bears bears, Berries berries, Binoculars binoculars, Body body, BowDrill bowDrill, Map<String, Double> bulk, Cache cache, Canoe canoe, Climate climate, Coast coast,
         Conditions conditions, Cooking cooking, Director director, DropOff dropOff, Drying drying, Effort effort, Energy energy, Fire fire, Firewood firewood, Fish fish, FishWheel fishWheel, Forage forage,
         Graphics graphics, Headlamp headlamp, Healing healing, Map<String, Double> heat, Hunting hunting, Ice ice, Map<String, Double> insulation, Kit kit, Lights lights, Load load, Locator locator, Map<String, Double> met, Mice mice,
-        Migration migration, Mining mining, MooseCharges moose, Mosquitoes mosquitoes, PlantFibre plantFibre, Raft raft, Raids raids, Rations rations, Rooms rooms, Seasons seasons, Skills skills, Sky sky, Sled sled, Smoker smoker, Snow snow, Spirits spirits, Spoilage spoilage,
+        Migration migration, Mining mining, MooseCharges moose, Mosquitoes mosquitoes, PlantFibre plantFibre, Raft raft, Raids raids, Rations rations, Rooms rooms, Seasons seasons, Skills skills, Sky sky, Sled sled, Sleep sleep, Smoker smoker, Snow snow, Spirits spirits, Spoilage spoilage,
         Survey survey, Survivor survivor, Tasks tasks, Tracking tracking, Trail trail, Traps traps, Warmth warmth, Walking walking, Water water, Weather weather, Map<String, Double> weight, Work work, World world, Year year) {
     private static final Pattern WORD_START = Pattern.compile("([A-Z])");
     private static final Balance LOADED = read();
@@ -143,14 +143,17 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
 
     public record Sled(double groundDrag, double groundFriction, double selfKg, double snowDrag, double snowFriction) {}
 
+    public record Sleep(double bedHour, double nightHours, double shortHours, double wakeHour) {}
+
     public record Smoker(double batchHours, double burnRate, double risingHours) {}
 
-    public record Snow(int deepLayers, double frostbiteBlocks, double slowShare) {}
+    public record Snow(double airStepC, double bodySinkShare, int chunksATick, double coldLayersPerHour, int deepLayers, int deepestLayers, List<Double> fallLayersPerHour, double frostbiteBlocks, double landingShare, int leafLayers,
+            double meltLayersPerCHour, double sinkShare, double slowShare, double treeShare) {}
 
     public record Spirits(double arrivalShare, double auroraPerHour, double bigCatch, double bigCatchKg, double bottomShare, double coldPerHour,
             double comfortCeiling, double companyBlocks, double companyPerHour, double darkLight, double darkPerHour, double firePerHour, double foodMemoryDays, double highHealing, double highShare,
             double highWork, double hotMeal, double hungerPerHour, double illPerHour, double lowShare, double lowSleep, double lowWorkSpeed, double newFood, double roomPerHour, double sameFood,
-            int sameFoodTimes, double settlePerDay, double smokyPerHour, double sunPerHour, double taskDone, double warmRoomC, double wetPerHour) {}
+            int sameFoodTimes, double settlePerDay, double shortNight, double smokyPerHour, double sunPerHour, double taskDone, double warmRoomC, double wetPerHour) {}
 
     public record Spoilage(double doublingC, double frozenBelowC, double frozenShare, double referenceC, double smokedLife, double stackDays) {}
 

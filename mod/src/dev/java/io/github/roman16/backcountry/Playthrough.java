@@ -9,8 +9,11 @@ import com.mojang.brigadier.context.CommandContext;
 import com.teamtea.eclipticseasons.common.core.solar.SolarDataManager;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.Calendar;
+import io.github.roman16.backcountry.body.Climate;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Nutrition;
+import io.github.roman16.backcountry.body.Sleep;
+import io.github.roman16.backcountry.weather.Snow;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -22,6 +25,7 @@ import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +42,6 @@ final class Playthrough {
     private static final long TICKS_AN_HOUR = 1000;
     private static final long TICKS_A_DAY = 24000;
     private static final int DUSK_HOUR = 12;
-    private static final int BED_HOUR = 16;
     private static final double EXTRACTION_MARGIN = 0.05;
     private static final int BERRIES_A_MEAL = 3;
     private static final UUID SURVIVOR = UUID.nameUUIDFromBytes("playthrough".getBytes(StandardCharsets.UTF_8));
@@ -75,7 +78,10 @@ final class Playthrough {
         SolarDataManager solar = SolarDataManager.get(level);
         int solarDay = solar.getSolarTermsDay();
         long time = level.getDayTime();
-        List<String> lines = new ArrayList<>(List.of("day,date,kg,bmi,energy,spirits,core_c,eaten_kcal,burned_kcal,conditions"));
+        List<String> lines = new ArrayList<>(List.of("day,date,kg,bmi,energy,spirits,core_c,eaten_kcal,burned_kcal,conditions,snow_layers"));
+        BlockPos ground = BlockPos.containing(at);
+        double localC = Climate.localC(level.getBiome(ground).value(), ground);
+        double awakeHours = HOURS - Balance.get().sleep().nightHours();
         String ended = "";
         try {
             for (int offset = 0; offset < days && ended.isEmpty(); offset++) {
@@ -84,9 +90,10 @@ final class Playthrough {
                 long morning = (time / TICKS_A_DAY + offset + 1) * TICKS_A_DAY;
                 for (int hour = 0; hour < HOURS; hour++) {
                     level.setDayTime(morning + hour * TICKS_AN_HOUR);
-                    boolean asleep = hour >= BED_HOUR;
+                    level.updateSkyBrightness();
+                    boolean asleep = Sleep.hoursLeft(level.getDayTime(), body) > 0;
                     if (!asleep) {
-                        body.workKcal += work / BED_HOUR;
+                        body.workKcal += work / awakeHours;
                     }
                     if (body.bmi() <= Balance.get().body().extractionBmi() + EXTRACTION_MARGIN) {
                         ended = "extracted on day " + (day + 1);
@@ -97,12 +104,14 @@ final class Playthrough {
                         meal(player, kcal / 2);
                     }
                 }
-                lines.add(String.format(Locale.ROOT, "%d,%s,%.2f,%.2f,%.2f,%.2f,%.2f,%.0f,%.0f,%s", day + 1, Calendar.dateText(day), body.weightKg, body.bmi(), body.energy,
-                        body.spirits, body.coreC, body.kcalEatenToday, body.kcalBurnedToday, String.join(" ", Metabolism.shown(body).stream().map(condition -> condition.id()).toList())));
+                lines.add(String.format(Locale.ROOT, "%d,%s,%.2f,%.2f,%.2f,%.2f,%.2f,%.0f,%.0f,%s,%d", day + 1, Calendar.dateText(day), body.weightKg, body.bmi(), body.energy,
+                        body.spirits, body.coreC, body.kcalEatenToday, body.kcalBurnedToday, String.join(" ", Metabolism.shown(body).stream().map(condition -> condition.id()).toList()),
+                        Snow.open(Snow.depth(level.getSeed(), localC, Snow.hour(level)))));
             }
         } finally {
             solar.setSolarTermsDay(solarDay);
             level.setDayTime(time);
+            level.updateSkyBrightness();
         }
         Path file = FMLPaths.GAMEDIR.get().resolve("../playthroughs/" + name + ".csv").normalize();
         try {

@@ -22,7 +22,7 @@ A blackout turns the screen black for 8 s and says why across it, white and cent
 
 ```text
                  You blacked out
-   Your energy ran out: sleep, or eat to keep going a while.
+   Your energy ran out: eat to keep going, and sleep from 20:00.
 ```
 
 A thirst blackout reads "Thirst: drink. Each blackout costs a heart." under the same first line. Both go to chat too.

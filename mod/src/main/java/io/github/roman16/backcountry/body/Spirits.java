@@ -14,8 +14,6 @@ import net.minecraft.world.level.Level;
 public final class Spirits {
     private static final long TICKS_A_DAY = 24000;
     private static final double HOURS_A_DAY = 24;
-    private static final double EVENING_HOUR = 18;
-    private static final double MORNING_HOUR = 6;
     private static final double SUNNY_CLOUD = 0.5;
     private static final double WET = 0.5;
     private static final long MEAL_TICKS = 1000;
@@ -35,7 +33,8 @@ public final class Spirits {
         DARK(false),
         SMOKE(false),
         ILL(false),
-        SAME_FOOD(false);
+        SAME_FOOD(false),
+        SHORT_NIGHT(false);
 
         public final boolean lifts;
 
@@ -51,6 +50,8 @@ public final class Spirits {
             return name().toLowerCase(Locale.ROOT);
         }
     }
+
+    private static final int REMEMBERED = Cause.SAME_FOOD.bit() | Cause.VARIED_FOOD.bit() | Cause.SHORT_NIGHT.bit();
 
     public static boolean high(double spirits) {
         return spirits >= Balance.get().spirits().highShare();
@@ -70,10 +71,9 @@ public final class Spirits {
         int day = Calendar.day(level);
         double hour = Climate.hour(level);
         BlockPos head = BlockPos.containing(player.getEyePosition());
-        boolean night = hour >= EVENING_HOUR || hour < MORNING_HOUR;
         boolean sky = level.canSeeSky(head);
         double cloud = Weather.cloud(level, day, hour);
-        int causes = body.spiritCauses & (Cause.SAME_FOOD.bit() | Cause.VARIED_FOOD.bit());
+        int causes = body.spiritCauses & REMEMBERED;
         double comfort = 0;
         double rate = 0;
         if (body.fire && !asleep) {
@@ -90,7 +90,7 @@ public final class Spirits {
             comfort += rules.companyPerHour();
             causes |= Cause.COMPANY.bit();
         }
-        if (!night && sky && !level.isRaining() && cloud < SUNNY_CLOUD && !asleep) {
+        if (level.isDay() && sky && !level.isRaining() && cloud < SUNNY_CLOUD && !asleep) {
             comfort += rules.sunPerHour();
             causes |= Cause.SUN.bit();
         }
@@ -163,6 +163,15 @@ public final class Spirits {
         }
         body.mealItems.add(id);
         body.mealTicks.add(now);
+    }
+
+    public static void shortNight(Body body) {
+        add(body, -Balance.get().spirits().shortNight());
+        body.spiritCauses |= Cause.SHORT_NIGHT.bit();
+    }
+
+    public static void newNight(Body body) {
+        body.spiritCauses &= ~Cause.SHORT_NIGHT.bit();
     }
 
     private static boolean hot(ItemStack stack) {

@@ -6,6 +6,7 @@ import io.github.roman16.backcountry.body.Alert;
 import io.github.roman16.backcountry.body.BodyView;
 import io.github.roman16.backcountry.body.Burn;
 import io.github.roman16.backcountry.body.Calendar;
+import io.github.roman16.backcountry.body.Climate;
 import io.github.roman16.backcountry.body.Condition;
 import io.github.roman16.backcountry.body.Rooms;
 import io.github.roman16.backcountry.body.Skill;
@@ -1049,7 +1050,7 @@ public final class MessengerScreen extends Screen {
         y = row(graphics, y, RATION, Component.translatable("messenger.backcountry.ration"),
                 Component.translatable("messenger.backcountry.ration_value", ration.title(), Words.kcal(ration.mealKcal())), Look.LCD_TEXT);
         Balance.Rations rules = Balance.get().rations();
-        int hour = (int) ((minecraft.level.getDayTime() / 1000 + 6) % 24);
+        int hour = (int) Climate.clock(minecraft.level);
         boolean dawn = hour < rules.dawnHour() || hour >= rules.duskHour();
         y = row(graphics, y, FORECAST, Component.translatable("messenger.backcountry.next_meal"),
                 Component.translatable(dawn ? "messenger.backcountry.dawn_at" : "messenger.backcountry.dusk_at", Words.clockHour(dawn ? rules.dawnHour() : rules.duskHour())),

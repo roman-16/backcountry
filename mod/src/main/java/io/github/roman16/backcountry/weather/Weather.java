@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntFunction;
 import java.util.function.ToDoubleFunction;
 import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
@@ -38,10 +39,14 @@ public final class Weather {
 
     public static Day day(Level level, int day) {
         if (level instanceof ServerLevel server) {
-            Day set = SET.get(day);
-            return set != null ? set : drawn(server.getSeed(), day);
+            return day(server.getSeed(), day);
         }
         return shared.getOrDefault(day, Day.calm(day));
+    }
+
+    public static Day day(long seed, int day) {
+        Day set = SET.get(day);
+        return set != null ? set : drawn(seed, day);
     }
 
     public static synchronized Day drawn(long seed, int day) {
@@ -103,19 +108,27 @@ public final class Weather {
     }
 
     public static double driftC(Level level, int day, double hour) {
-        return blend(level, day, hour, Day::driftC);
+        return driftC(each -> day(level, each), day, hour);
+    }
+
+    public static double driftC(IntFunction<Day> days, int day, double hour) {
+        return blend(days, day, hour, Day::driftC);
     }
 
     public static double cloud(Level level, int day, double hour) {
-        return blend(level, day, hour, Day::cloud);
+        return cloud(each -> day(level, each), day, hour);
     }
 
-    private static double blend(Level level, int day, double hour, ToDoubleFunction<Day> value) {
+    public static double cloud(IntFunction<Day> days, int day, double hour) {
+        return blend(days, day, hour, Day::cloud);
+    }
+
+    private static double blend(IntFunction<Day> days, int day, double hour, ToDoubleFunction<Day> value) {
         boolean morning = hour < EVENING;
         int from = morning ? day - 1 : day;
         double share = (morning ? hour + EVENING : hour - EVENING) / HOURS;
-        double before = value.applyAsDouble(day(level, from));
-        return before + (value.applyAsDouble(day(level, from + 1)) - before) * share;
+        double before = value.applyAsDouble(days.apply(from));
+        return before + (value.applyAsDouble(days.apply(from + 1)) - before) * share;
     }
 
     public static double wetShare(Day day) {
@@ -124,15 +137,18 @@ public final class Weather {
 
     public static void set(Day day) {
         SET.put(day.day(), day);
+        Snow.forget();
     }
 
     public static void unset(int day) {
         SET.remove(day);
+        Snow.forget();
     }
 
     public static synchronized void forget() {
         SET.clear();
         DRAWN.clear();
+        Snow.forget();
     }
 
     public static List<Day> around(Level level, int day) {

@@ -149,6 +149,7 @@ public final class Metabolism {
         double days = ticks / TICKS_A_DAY;
         int day = turnDay(player, body);
         Warmth.sense(player, body, day);
+        Sleep.pass(body, player.level().getDayTime(), hours, asleep);
         Spirits.step(player, body, hours, asleep);
         Ice.step(player, body);
         body.loadKg = Load.kg(player);
