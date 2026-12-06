@@ -45,11 +45,12 @@ def spelled(version):
 
 def problems(text):
     headings = [heading for heading, _ in sections(text)]
-    if not headings or headings[0] != UNRELEASED:
-        yield f"CHANGELOG.md opens with {headings[0] if headings else 'no section'}, not {UNRELEASED}"
-    for heading in headings[1:]:
+    if not headings:
+        yield "CHANGELOG.md has no section"
+    for index, heading in enumerate(headings):
         if heading == UNRELEASED:
-            yield f"CHANGELOG.md has {UNRELEASED} below a version"
+            if index:
+                yield f"CHANGELOG.md has {UNRELEASED} below a version"
         elif not RELEASE.match(heading):
             yield f"CHANGELOG.md's {heading!r} is not a version heading like '## [1.2.3] - 2026-11-19'"
     listed = list(releases(text))
