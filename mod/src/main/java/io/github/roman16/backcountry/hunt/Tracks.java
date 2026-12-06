@@ -124,16 +124,9 @@ public final class Tracks {
     }
 
     public static void mark(ServerLevel level, BlockPos feet, Track track, Direction facing, long laid, boolean droppings) {
-        BlockPos at = feet;
+        BlockPos at = level.getBlockState(feet).isAir() && level.getBlockState(feet.below()).is(Blocks.SNOW) ? feet.below() : feet;
+        at = Snow.top(level, at);
         BlockState here = level.getBlockState(at);
-        if (here.isAir() && level.getBlockState(at.below()).is(Blocks.SNOW)) {
-            at = at.below();
-            here = level.getBlockState(at);
-        }
-        while (Snow.layers(here) == Snow.LAYERS_A_BLOCK && Snow.layers(level.getBlockState(at.above())) > 0) {
-            at = at.above();
-            here = level.getBlockState(at);
-        }
         int snow;
         if (here.is(Blocks.SNOW)) {
             snow = here.getValue(SnowLayerBlock.LAYERS);

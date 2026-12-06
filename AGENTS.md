@@ -48,7 +48,7 @@ After every push, watch the GitHub Actions runs it starts to their end (`gh run 
 Never wait by guessing: every driver step returns the moment its effect is done (the server's reply to a command, a freshly drawn frame, the world opened), and a step that does not finish within 60 s fails the batch and says where it stuck (`far`, `redraw` and each face of `panorama` count the 60 s from their last progress). `wait <ticks>` is only for watching something that has no end, such as a fade. Code that knows something failed says so in one line, `<what> failed: <why>`, and the drivers stop on it.
 
 ```console
-$ python3 scripts/client.py start --fresh        # a fresh world in survival; --seed <n>, --world <save>, nothing for the title; --visible to use the user's screen
+$ python3 scripts/client.py start --fresh        # a fresh world in survival, the save play; --seed <n>, --world <save>, nothing for the title; --visible to use the user's screen
 $ python3 scripts/client.py run seen '/backcountry body weight 55' 'shot extracted'
 $ python3 scripts/client.py swap                 # compile and swap changed code into the running client
 $ python3 scripts/client.py checkpoint <name>       # save the open world and keep a copy; restore <name> opens it again
@@ -82,6 +82,7 @@ Each π session drives games of its own in `build/clients/<n>/` and `build/devse
 | `far` | Waits until Distant Horizons has generated and drawn the far land around the player (`--mode shipped`) |
 | `redraw` | Has Distant Horizons draw the far land again from its data, as a jump in the season or the snow needs while time is frozen, and returns once it is drawn |
 | `sprint <ticks>` | Runs the world's own server ahead by the ticks and returns once it has caught up |
+| `save` | Writes the open world to disk and returns once it is written |
 | `panorama <name>` | Photographs the six faces of a panorama where the player stands into `screenshots/panorama/<name>/`, each at a field of view of 90 degrees once its terrain is drawn and the client's sky matches the server's, the square middle of the frame at 2,048 pixels |
 
 Dev runs have `/backcountry body <field> <value>` (core, energy, stomach, water, weight, wetness), `/backcountry condition <condition>`, `/backcountry day <day>` (moves Ecliptic's calendar), `/backcountry weather clear|rain|snow|thunderstorm|blizzard` (today's weather from now to 06:00, warm or cold enough where the command runs), `/backcountry pretend join|leave <name>`, `/backcountry arrive` (the ten items' screen again, as a new survivor), `/backcountry registries <folder>` (`just registries`) and `/backcountry playthrough <name> <first_day> <days> <kcal_a_day> <work_kcal_a_day>`, which lives a survivor through game days where it runs (the `playthrough` skill).
@@ -95,6 +96,7 @@ Dev runs have `/backcountry body <field> <value>` (core, energy, stomach, water,
 - Critters n' Crawlers poisons whoever eats its raw game with vanilla's effects; `CncRawMeatMixin` cancels it, since the body's parasites decide what raw meat does.
 - Lithium's campfire sleeping stays off (`pack/config/lithium.properties`): it stops ticking a campfire with nothing cooking, and the pack's fire burns, settles to coals and catches queued wood in that tick. Its ice spreading stays off too: beside Streams Reflowing's freezing check it makes no water ever freeze.
 - More Culling hides a face behind any neighbour whose shape covers it, a block built with `noOcclusion()` included, so a block's shape is what its model draws (the Woodpile's follows its pieces): a shape larger than the model shows a hole through the floor or wall beside it.
+- Snow layers and powder snow are in no motion-blocking heightmap, so whatever sets a survivor, an animal or the Arula'aq on the ground stands it on the snow's surface (`Snow.surface`), from where it sinks to its wading depth.
 - A mixin into another mod's class that names client classes is a client mixin: as a common one it makes the dedicated server load those classes and crash. The headless boot (`scripts/boot.py`) fails on one.
 - NeoForge (`pack/pack.toml`, `mod/gradle.properties`) stays at the newest version Prism's metadata lists (`https://meta.prismlauncher.org/v1/net.neoforged/index.json`), even when a newer one is out: a Prism instance cannot launch on a NeoForge that list lacks.
 - A mod's starting item, chat greeting or pop-up is switched off, in its config where it has one, else by a mixin (`RiverEventsMixin`, `ToastComponentMixin`): the arrival kit is the design's alone (`design/systems.md` S10) and the screen tells only what the pack tells. Advancements are not announced in chat (`announceAdvancements` off in every new world).

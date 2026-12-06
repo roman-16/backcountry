@@ -32,6 +32,7 @@ prints = 6
 sign_per_day = 0.125
 stay_hours = 1
 track_blocks = 32
+tries = 8
 vanish_blocks = 48
 
 [bait]

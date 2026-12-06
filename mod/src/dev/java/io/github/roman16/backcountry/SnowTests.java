@@ -12,6 +12,8 @@ import io.github.roman16.backcountry.weather.Day;
 import io.github.roman16.backcountry.weather.Snow;
 import io.github.roman16.backcountry.weather.SnowCover;
 import io.github.roman16.backcountry.weather.Weather;
+import java.util.HashSet;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -280,6 +283,42 @@ public final class SnowTests {
         helper.startSequence().thenExecuteAfter(20, () -> moose.getNavigation().moveTo(far.x, far.y, far.z, 1))
                 .thenExecuteFor(60, () -> highest[0] = Math.max(highest[0], moose.getY() - corner.getY()))
                 .thenExecute(() -> check(helper, highest[0] < wading + LAYER, "a moose wading in 1.5 blocks rose to " + highest[0] + ", not staying at " + wading))
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty", batch = "snow")
+    public static void bodiesAreSetOnTopOfTheSnow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos bare = ground(helper, 1, 1);
+        BlockPos deep = ground(helper, 3, 3);
+        Snow.settle(level, new SnowCover(), column(deep), deep, 12, -1);
+        check(helper, Snow.surface(level, bare).equals(bare), "bare ground was set on " + (Snow.surface(level, bare).getY() - bare.getY()) + " blocks of nothing");
+        check(helper, Snow.surface(level, deep).equals(deep.above(2)), "1.5 blocks of snow set a body " + (Snow.surface(level, deep).getY() - deep.getY()) + " blocks up, not on top");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "snow", timeoutTicks = 100)
+    public static void theArulaaqWadesInDeepSnow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SnowCover cover = new SnowCover();
+        for (int x = 1; x <= 5; x++) {
+            for (int z = 1; z <= 5; z++) {
+                Snow.settle(level, cover, x * 16 + z, ground(helper, x, z), 12, -1);
+            }
+        }
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(Arulaaq.TYPE).orElseThrow(() -> new IllegalStateException("Critters n' Crawlers has no Sasquatch to be the Arula'aq"));
+        level.getEntities(type, entity -> true).forEach(Entity::discard);
+        BlockPos ground = helper.absolutePos(new BlockPos(3, 2, 3));
+        Arulaaq.appear(level, type, ground, new Arulaaq.Visit(Arulaaq.Reason.SIGN, level.getGameTime() + TICKS_AN_HOUR, new HashSet<>()));
+        List<? extends Entity> came = level.getEntities(type, entity -> entity.blockPosition().closerThan(ground, 4));
+        check(helper, came.size() == 1, came.size() + " Arula'aq came to the snow");
+        Entity figure = came.getFirst();
+        int sinks = (int) Math.floor(type.getDimensions().height() * Balance.get().snow().bodySinkShare() * BLOCK);
+        double wading = Math.max(12 * (1 - Balance.get().snow().sinkShare()), 12 - sinks) * LAYER;
+        helper.startSequence()
+                .thenExecuteAfter(15, () -> check(helper, Math.abs(figure.getY() - ground.getY() - wading) < LAYER,
+                        "the Arula'aq stood " + (figure.getY() - ground.getY()) + " blocks up in 1.5 blocks of snow, not wading at " + wading))
+                .thenExecute(figure::discard)
                 .thenSucceed();
     }
 

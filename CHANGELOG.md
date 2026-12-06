@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.12.0] - 2026-12-06
+
+### Fixed
+
+- The Arula'aq wades in deep snow instead of standing buried to the neck, and never appears on water or in powder snow.
+- A survivor arriving or respawning in deep snow stands in it instead of under it, and animals spawn on the snow.
+
 ## [3.11.0] - 2026-12-04
 
 ### Highlights

@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer;
 import net.minecraft.client.KeyMapping;
@@ -42,6 +43,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -59,6 +61,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -75,7 +78,6 @@ public final class Driver {
     private static final int STEP_TICKS = 1200;
     private static final int DAY_START_HOUR = 6;
     private static final int HOURS = 24;
-    private static final String FRESH = "play";
     private static final Map<String, Integer> KEYS = Map.of("enter", GLFW.GLFW_KEY_ENTER, "escape", GLFW.GLFW_KEY_ESCAPE, "left", GLFW.GLFW_KEY_LEFT, "right",
             GLFW.GLFW_KEY_RIGHT, "space", GLFW.GLFW_KEY_SPACE, "tab", GLFW.GLFW_KEY_TAB);
     private static final double ARRIVED_BLOCKS = 1.5;
@@ -91,6 +93,7 @@ public final class Driver {
     private static final List<String> HEARD = new ArrayList<>();
     private static final Set<KeyMapping> HELD = new HashSet<>();
     private static boolean opened;
+    private static boolean grown;
     private static boolean panoramic;
     private static boolean announced;
     private static boolean running;
@@ -164,36 +167,39 @@ public final class Driver {
             opened = true;
             String world = System.getProperty(Backcountry.MODID + ".world", "");
             String seed = System.getProperty(Backcountry.MODID + ".seed", "");
-            if (!world.isEmpty() && !world.equals(FRESH)) {
+            if (world.isEmpty()) {
+                announce(folder);
+            } else if (minecraft.getLevelSource().levelExists(world)) {
                 minecraft.createWorldOpenFlows().openWorld(world, () -> minecraft.setScreen(new TitleScreen()));
-            } else if (world.equals(FRESH)) {
-                LevelSettings settings = new LevelSettings(FRESH, GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
-                long chosen = seed.isEmpty() ? WorldOptions.randomSeed() : Long.parseLong(seed);
-                minecraft.createWorldOpenFlows().createFreshLevel(FRESH, settings, new WorldOptions(chosen, true, false), WorldPresets::createNormalWorldDimensions,
-                        new TitleScreen());
             } else {
-                announce(folder, "title");
+                grown = true;
+                LevelSettings settings = new LevelSettings(world, GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+                long chosen = seed.isEmpty() ? WorldOptions.randomSeed() : Long.parseLong(seed);
+                minecraft.createWorldOpenFlows().createFreshLevel(world, settings, new WorldOptions(chosen, true, false), WorldPresets::createNormalWorldDimensions,
+                        new TitleScreen());
             }
         }
         if (!announced && minecraft.screen != null && minecraft.level == null && waited++ % 20 == 0) {
             Files.writeString(folder.resolve("screen.txt"), minecraft.screen.getClass().getName() + " \"" + minecraft.screen.getTitle().getString() + "\"");
         }
-        if (minecraft.screen instanceof ConfirmScreen confirm && !announced) {
-            Files.writeString(folder.resolve("failed.txt"), "start failed: a dialog stands: " + confirm.getTitle().getString());
+        if ((minecraft.screen instanceof ConfirmScreen || minecraft.screen instanceof BackupConfirmScreen) && !announced) {
+            Files.writeString(folder.resolve("failed.txt"), "start failed: a dialog stands: " + minecraft.screen.getTitle().getString());
         }
         if (!announced && minecraft.screen instanceof KitScreen kit) {
             kit.arrive(Kit.CHOSEN);
         }
         if (!announced && minecraft.level != null && minecraft.player != null && minecraft.screen == null && ClientState.view != BodyView.NONE) {
-            announce(folder, minecraft.getSingleplayerServer() == null ? "server" : minecraft.getSingleplayerServer().getWorldData().getLevelName());
+            MinecraftServer server = minecraft.getSingleplayerServer();
+            if (grown && server != null && server.getWorldData() instanceof PrimaryLevelData data) {
+                server.execute(() -> data.withConfirmedWarning(true));
+            }
+            announce(folder);
         }
     }
 
-    private static void announce(Path folder, String world) throws IOException {
+    private static void announce(Path folder) throws IOException {
         announced = true;
-        JsonObject ready = new JsonObject();
-        ready.addProperty("world", world);
-        Files.writeString(folder.resolve("ready.json"), GSON.toJson(ready));
+        Files.writeString(folder.resolve("ready"), "");
     }
 
     private static void advance(Minecraft minecraft, Path folder) throws IOException {
@@ -275,6 +281,7 @@ public final class Driver {
             case "far" -> far();
             case "redraw" -> redraw();
             case "sprint" -> sprint(minecraft, Integer.parseInt(argument));
+            case "save" -> save(minecraft);
             case "panorama" -> panorama(minecraft, argument);
             case "use" -> {
                 KeyMapping.click(minecraft.options.keyUse.getKey());
@@ -624,6 +631,15 @@ public final class Driver {
         minecraft.player.connection.sendCommand("tick sprint " + sprintTicks);
         minecraft.player.connection.sendCommand(Backcountry.MODID + " mark " + mark);
         until = () -> marks >= mark && !server.tickRateManager().isSprinting();
+    }
+
+    private static void save(Minecraft minecraft) {
+        MinecraftServer server = minecraft.getSingleplayerServer();
+        if (server == null) {
+            throw new IllegalStateException("the client is joined to a server, which saves its own world");
+        }
+        CompletableFuture<Boolean> saved = server.submit(() -> server.saveEverything(false, true, true));
+        until = saved::isDone;
     }
 
     private static void far() {

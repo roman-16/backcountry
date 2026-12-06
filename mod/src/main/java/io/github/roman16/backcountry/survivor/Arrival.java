@@ -8,6 +8,7 @@ import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.gear.Hotbar;
 import io.github.roman16.backcountry.gear.Worn;
 import io.github.roman16.backcountry.net.Messages;
+import io.github.roman16.backcountry.weather.Snow;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -76,7 +77,7 @@ public final class Arrival {
     @SubscribeEvent
     static void respawnAt(PlayerRespawnPositionEvent event) {
         ServerLevel overworld = event.getEntity().getServer().overworld();
-        BlockPos at = dropOff(overworld);
+        BlockPos at = landing(overworld);
         event.setDimensionTransition(new DimensionTransition(overworld, Vec3.atBottomCenterOf(at), Vec3.ZERO, overworld.getSharedSpawnAngle(), 0,
                 DimensionTransition.DO_NOTHING));
     }
@@ -92,13 +93,17 @@ public final class Arrival {
         return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, level.getSharedSpawnPos());
     }
 
+    private static BlockPos landing(ServerLevel level) {
+        return Snow.surface(level, dropOff(level));
+    }
+
     public static void await(ServerPlayer player) {
         ServerLevel overworld = player.server.overworld();
         Body body = Metabolism.body(player);
         if (player.isSpectator()) {
             player.setGameMode(GameType.byId(body.gameModeBeforeEnd));
         }
-        BlockPos at = dropOff(overworld);
+        BlockPos at = landing(overworld);
         player.teleportTo(overworld, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, overworld.getSharedSpawnAngle(), 0);
         player.getInventory().clearContent();
         for (Worn worn : Worn.values()) {
@@ -115,8 +120,8 @@ public final class Arrival {
         if (player.isSpectator()) {
             player.setGameMode(GameType.byId(body.gameModeBeforeEnd));
         }
-        BlockPos at = dropOff(overworld);
-        player.teleportTo(overworld, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, overworld.getSharedSpawnAngle(), 0);
+        BlockPos landing = landing(overworld);
+        player.teleportTo(overworld, landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5, overworld.getSharedSpawnAngle(), 0);
         int day = Calendar.day(overworld);
         body.reset(day, Calendar.year(day));
         Inventory inventory = player.getInventory();
@@ -144,7 +149,7 @@ public final class Arrival {
         Team team = Team.get(player.server);
         team.arrived(player, body);
         if (team.crate().isEmpty()) {
-            crateSpot(overworld, at).ifPresent(spot -> {
+            crateSpot(overworld, dropOff(overworld)).ifPresent(spot -> {
                 overworld.setBlockAndUpdate(spot, Things.SUPPLY_CRATE.get().defaultBlockState());
                 team.crate(spot);
             });

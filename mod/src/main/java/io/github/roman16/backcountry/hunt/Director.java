@@ -8,6 +8,7 @@ import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.food.CacheEntity;
 import io.github.roman16.backcountry.food.Seasons;
 import io.github.roman16.backcountry.survivor.Team;
+import io.github.roman16.backcountry.weather.Snow;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -126,7 +128,7 @@ public final class Director {
         List<Entity> spawned = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             BlockPos at = spot.get().offset(level.random.nextInt(3) - 1, 0, level.random.nextInt(3) - 1);
-            at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+            at = Snow.surface(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at));
             Entity entity = type.spawn(level, at, MobSpawnType.EVENT);
             if (entity != null) {
                 coat(level, entity);
@@ -159,14 +161,14 @@ public final class Director {
             }
             BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
             Holder<Biome> biome = level.getBiome(ground);
-            boolean wet = level.getFluidState(ground).is(FluidTags.WATER) || level.getFluidState(ground.below()).is(FluidTags.WATER);
+            boolean wet = wet(level, ground);
             boolean fishing = Bears.is(type) && Bears.salmonRun(level);
             boolean water = animal.nearWater() || fishing;
             if (!(biome.is(animal.habitat()) || fishing && biome.is(BiomeTags.IS_RIVER)) || (water ? !wet && !nearWater(level, ground) : wet)) {
                 continue;
             }
             Vec3 eyes = player.getEyePosition();
-            Vec3 target = Vec3.atCenterOf(ground).add(0, EYE_ABOVE, 0);
+            Vec3 target = Vec3.atCenterOf(Snow.surface(level, ground)).add(0, EYE_ABOVE, 0);
             if (level.clip(new ClipContext(eyes, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS) {
                 continue;
             }
@@ -175,11 +177,14 @@ public final class Director {
         return Optional.empty();
     }
 
+    static boolean wet(BlockGetter level, BlockPos ground) {
+        return level.getFluidState(ground).is(FluidTags.WATER) || level.getFluidState(ground.below()).is(FluidTags.WATER);
+    }
+
     private static boolean nearWater(ServerLevel level, BlockPos ground) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             for (int step = 1; step <= 2; step++) {
-                BlockPos next = ground.relative(direction, step);
-                if (level.getFluidState(next).is(FluidTags.WATER) || level.getFluidState(next.below()).is(FluidTags.WATER)) {
+                if (wet(level, ground.relative(direction, step))) {
                     return true;
                 }
             }

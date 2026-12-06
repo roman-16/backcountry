@@ -109,6 +109,10 @@ def wanted(arguments):
 
 def start(arguments):
     wish = wanted(arguments)
+    fresh = bool(arguments.fresh or arguments.seed)
+    saves = CLIENT / "saves"
+    if wish["world"] and not fresh and not (saves / wish["world"]).is_dir():
+        raise Failure(f"start failed: no save {wish['world']} in {saves.relative_to(ROOT)}")
     if running(GAME) and LAUNCHED.exists() and json.loads(LAUNCHED.read_text()) == wish and not arguments.fresh:
         print(f"the client is running in {wish['world'] or 'the title screen'} ({CLIENT.relative_to(ROOT)})")
         return
@@ -116,10 +120,10 @@ def start(arguments):
         stop(None)
     drive.room()
     DRIVER.mkdir(parents=True, exist_ok=True)
-    for stale in ("ready.json", "failed.txt", "done.txt", "commands.txt", "quit", "game.pid", "screen.txt"):
+    for stale in ("ready", "failed.txt", "done.txt", "commands.txt", "quit", "game.pid", "screen.txt"):
         (DRIVER / stale).unlink(missing_ok=True)
-    if wish["world"] == FRESH:
-        shutil.rmtree(CLIENT / "saves" / FRESH, ignore_errors=True)
+    if fresh:
+        shutil.rmtree(saves / FRESH, ignore_errors=True)
     before = crashes(CRASHES)
     started = time.monotonic()
     with drive.locked(LOCK):
@@ -149,7 +153,7 @@ def start(arguments):
         hotswap.remember(SNAPSHOT)
         LAUNCHED.write_text(json.dumps(wish))
         deadline = time.monotonic() + START_SECONDS
-        while not (DRIVER / "ready.json").exists():
+        while not (DRIVER / "ready").exists():
             if (DRIVER / "failed.txt").exists():
                 raise Failure((DRIVER / "failed.txt").read_text())
             if crashes(CRASHES) - before:
@@ -161,8 +165,7 @@ def start(arguments):
             if GAME.exists() and not running(GAME):
                 raise Failure(f"start failed: the game exited; see {LAUNCH_LOG}")
             time.sleep(drive.CHECK_SECONDS)
-    ready = json.loads((DRIVER / "ready.json").read_text())
-    where = "the title screen" if ready["world"] == "title" else ready["world"]
+    where = wish["world"] or "the title screen"
     hidden = "the user's screen" if arguments.visible else "a hidden screen"
     print(f"the client is running in {where} on {hidden} (opened in {time.monotonic() - started:.0f} s)")
 
@@ -212,7 +215,7 @@ def checkpoint(arguments):
     world = json.loads(LAUNCHED.read_text())["world"] if running(GAME) and LAUNCHED.exists() else ""
     if not world:
         raise Failure("checkpoint failed: no world is open")
-    arguments.steps = ["/save-all flush"]
+    arguments.steps = ["save"]
     arguments.timeout = RUN_SECONDS
     run(arguments)
     target = CLIENT / "checkpoints" / arguments.name

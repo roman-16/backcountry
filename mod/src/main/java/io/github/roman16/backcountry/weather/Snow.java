@@ -106,6 +106,19 @@ public final class Snow {
         return beneath(level, pos) + upward(level, pos);
     }
 
+    public static BlockPos top(BlockGetter level, BlockPos pos) {
+        BlockPos at = pos;
+        while (layers(level.getBlockState(at)) == LAYERS_A_BLOCK && layers(level.getBlockState(at.above())) > 0) {
+            at = at.above();
+        }
+        return at;
+    }
+
+    public static BlockPos surface(BlockGetter level, BlockPos ground) {
+        BlockPos top = top(level, ground);
+        return layers(level.getBlockState(top)) > 0 ? top.above() : ground;
+    }
+
     public static int depthAt(BlockGetter level, BlockPos feet) {
         int here = column(level, feet);
         return here > 0 ? here : column(level, feet.below());

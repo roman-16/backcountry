@@ -135,6 +135,18 @@ public final class HuntTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void theArulaaqStandsOnlyOnFirmGround(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.GRASS_BLOCK);
+        helper.setBlock(new BlockPos(3, 1, 3), Blocks.WATER);
+        helper.setBlock(new BlockPos(5, 1, 5), Blocks.POWDER_SNOW);
+        check(helper, Arulaaq.firm(level, helper.absolutePos(new BlockPos(1, 2, 1))), "the Arula'aq would not stand on grass");
+        check(helper, !Arulaaq.firm(level, helper.absolutePos(new BlockPos(3, 2, 3))), "the Arula'aq would stand on water");
+        check(helper, !Arulaaq.firm(level, helper.absolutePos(new BlockPos(5, 1, 5))), "the Arula'aq would stand in powder snow");
+        helper.succeed();
+    }
+
     private static EntityType<?> arulaaq() {
         return BuiltInRegistries.ENTITY_TYPE.getOptional(Arulaaq.TYPE).orElseThrow(() -> new IllegalStateException("Critters n' Crawlers has no Sasquatch to be the Arula'aq"));
     }

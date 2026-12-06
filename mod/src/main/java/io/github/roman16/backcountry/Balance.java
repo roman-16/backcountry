@@ -31,7 +31,7 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
             double broadheadBlocks, double broadheadDamage) {}
 
     public record Arulaaq(int answerSeconds, double baitCampBlocks, double duskHour, double farBlocks, double firstLightHour, double glimpseShare, double goneBlocks,
-            double knockBlocks, double lurePerNight, double nearBlocks, int prints, double signPerDay, double stayHours, double trackBlocks,
+            double knockBlocks, double lurePerNight, double nearBlocks, int prints, double signPerDay, double stayHours, double trackBlocks, int tries,
             double vanishBlocks) {}
 
     public record Bait(double cricketChance, List<Double> cricketMonths, double dryWormChance, double rainWormChance, double wormHours) {}

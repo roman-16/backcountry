@@ -10,12 +10,14 @@ import io.github.roman16.backcountry.guide.Deed;
 import io.github.roman16.backcountry.guide.FieldNotes;
 import io.github.roman16.backcountry.guide.Guide;
 import io.github.roman16.backcountry.survivor.Team;
+import io.github.roman16.backcountry.weather.Snow;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.DoubleSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,6 +38,8 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -89,6 +93,8 @@ public final class Arulaaq {
     private record Knock(long at, BlockPos from) {}
 
     private record Answer(long at, UUID by, BlockPos from) {}
+
+    private record Spot(double angle, BlockPos ground) {}
 
     public static boolean is(Entity entity) {
         return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).equals(TYPE);
@@ -149,21 +155,43 @@ public final class Arulaaq {
         return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
     }
 
+    private static double direction(ServerLevel level) {
+        return level.random.nextDouble() * Math.PI * 2;
+    }
+
+    private static double distance(ServerLevel level) {
+        Balance.Arulaaq rules = Balance.get().arulaaq();
+        return rules.nearBlocks() + level.random.nextDouble() * (rules.farBlocks() - rules.nearBlocks());
+    }
+
+    public static boolean firm(BlockGetter level, BlockPos ground) {
+        return !Director.wet(level, ground) && !level.getBlockState(ground).is(Blocks.POWDER_SNOW) && !level.getBlockState(ground.below()).is(Blocks.POWDER_SNOW);
+    }
+
+    private static Optional<Spot> firmGround(ServerLevel level, Vec3 from, DoubleSupplier angles) {
+        for (int attempt = 0; attempt < Balance.get().arulaaq().tries(); attempt++) {
+            double angle = angles.getAsDouble();
+            BlockPos ground = ground(level, from, angle, distance(level));
+            if (firm(level, ground)) {
+                return Optional.of(new Spot(angle, ground));
+            }
+        }
+        return Optional.empty();
+    }
+
     private static void sign(ServerLevel level, EntityType<?> type, ServerPlayer player) {
         if (!wild(level, player.blockPosition())) {
             return;
         }
         Balance.Arulaaq rules = Balance.get().arulaaq();
-        double angle = level.random.nextDouble() * Math.PI * 2;
+        Optional<Spot> glimpse = level.random.nextDouble() < rules.glimpseShare() ? firmGround(level, player.position(), () -> direction(level)) : Optional.empty();
+        double angle = glimpse.map(Spot::angle).orElseGet(() -> direction(level));
         if (night(level)) {
             knock(level, ground(level, player.position(), angle, rules.knockBlocks()));
         } else {
             prints(level, ground(level, player.position(), angle, rules.trackBlocks()));
         }
-        if (level.random.nextDouble() < rules.glimpseShare()) {
-            double blocks = rules.nearBlocks() + level.random.nextDouble() * (rules.farBlocks() - rules.nearBlocks());
-            appear(level, type, ground(level, player.position(), angle, blocks), new Visit(Reason.SIGN, level.getGameTime() + (long) (rules.stayHours() * TICKS_AN_HOUR)));
-        }
+        glimpse.ifPresent(spot -> appear(level, type, spot.ground(), new Visit(Reason.SIGN, level.getGameTime() + (long) (rules.stayHours() * TICKS_AN_HOUR))));
     }
 
     private static void knock(ServerLevel level, BlockPos from) {
@@ -193,10 +221,11 @@ public final class Arulaaq {
         return entity.hasData(Things.VISIT);
     }
 
-    private static void appear(ServerLevel level, EntityType<?> type, BlockPos at, Visit visit) {
+    public static void appear(ServerLevel level, EntityType<?> type, BlockPos ground, Visit visit) {
         if (abroad(level, type).isPresent() || !(type.create(level) instanceof Mob figure)) {
             return;
         }
+        BlockPos at = Snow.surface(level, ground);
         figure.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
         figure.setData(Things.VISIT, visit);
         level.addFreshEntity(figure);
@@ -208,7 +237,7 @@ public final class Arulaaq {
         }
         Balance.Arulaaq rules = Balance.get().arulaaq();
         boolean answered = answer.filter(heard -> level.getGameTime() - heard.at() <= nightTicks(rules)).isPresent();
-        for (ItemEntity bait : level.getEntities(EntityType.ITEM, item -> item.hasData(Things.BAIT))) {
+        for (ItemEntity bait : level.getEntities(EntityType.ITEM, item -> item.hasData(Things.BAIT) && !item.isInWater())) {
             boolean watchedClose = level.players().stream().anyMatch(player -> Metabolism.lives(player) && player.distanceTo(bait) < rules.vanishBlocks());
             if (!watchedClose && level.random.nextDouble() < chance * (answered ? 2 : 1)) {
                 appear(level, type, bait.blockPosition(), new Visit(Reason.BAIT, firstLight(level)));
@@ -219,10 +248,11 @@ public final class Arulaaq {
             if (!(level.getPlayerByUUID(heard.by()) instanceof ServerPlayer player) || !Metabolism.lives(player) || level.random.nextDouble() >= chance) {
                 return;
             }
-            double angle = Math.atan2(heard.from().getZ() - player.getZ(), heard.from().getX() - player.getX());
-            double blocks = rules.nearBlocks() + level.random.nextDouble() * (rules.farBlocks() - rules.nearBlocks());
-            appear(level, type, ground(level, player.position(), angle, blocks), new Visit(Reason.ANSWER, firstLight(level)));
-            answer = Optional.empty();
+            double toward = Math.atan2(heard.from().getZ() - player.getZ(), heard.from().getX() - player.getX());
+            firmGround(level, player.position(), () -> toward).ifPresent(spot -> {
+                appear(level, type, spot.ground(), new Visit(Reason.ANSWER, firstLight(level)));
+                answer = Optional.empty();
+            });
         });
     }
 
