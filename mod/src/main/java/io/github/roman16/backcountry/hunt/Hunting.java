@@ -178,7 +178,8 @@ public final class Hunting {
         long until = target.level().getGameTime() + (long) (hunting.bleedHours() * TICKS_AN_HOUR);
         target.setData(Things.WOUND, target.getData(Things.WOUND).bleed(until, hunter));
         if (source.getEntity() instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.backcountry.wounded"), true);
+            boolean runs = target instanceof PathfinderMob runner && runs(runner) && player.distanceTo(target) <= hunting.fleeBlocks();
+            player.displayClientMessage(Component.translatable(runs ? "message.backcountry.wounded" : "message.backcountry.wounded_far"), true);
         }
     }
 
@@ -216,7 +217,7 @@ public final class Hunting {
             return;
         }
         ServerLevel level = (ServerLevel) animal.level();
-        if (animal instanceof PathfinderMob fleeing && fleeing.getTarget() == null && Animal.of(fleeing.getType()).flatMap(Animal::tough).isEmpty()) {
+        if (animal instanceof PathfinderMob fleeing && runs(fleeing)) {
             wound.hunter().map(level::getEntity).ifPresent(hunter -> flee(fleeing, hunter));
         }
         if (level.random.nextDouble() < Balance.get().hunting().bloodChance()) {
@@ -233,12 +234,17 @@ public final class Hunting {
         }
     }
 
+    private static boolean runs(PathfinderMob animal) {
+        return Animal.of(animal.getType()).flatMap(Animal::tough).isEmpty() && (animal.getTarget() == null || !Wolves.fightBack(animal));
+    }
+
     private static void flee(PathfinderMob animal, Entity hunter) {
         Balance.Hunting hunting = Balance.get().hunting();
         double reach = hunting.fleeBlocks();
         if (animal.distanceToSqr(hunter) > reach * reach) {
             return;
         }
+        animal.setTarget(null);
         BlockPos heading = animal.getNavigation().getTargetPos();
         if (!animal.getNavigation().isDone() && heading != null && heading.distToCenterSqr(hunter.position()) > animal.distanceToSqr(hunter)) {
             return;

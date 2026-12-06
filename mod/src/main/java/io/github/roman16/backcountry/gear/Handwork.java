@@ -23,7 +23,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -119,9 +118,9 @@ public final class Handwork {
     }
 
     public static boolean lit(ServerPlayer player) {
-        ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
+        ItemStack lamp = Worn.HEADLAMP.get(player);
         return !HeadlampItem.dark(player.level(), BlockPos.containing(player.getEyePosition()))
-                || head.getItem() instanceof HeadlampItem && HeadlampItem.charge(head) > 0
+                || lamp.getItem() instanceof HeadlampItem && HeadlampItem.charge(lamp) > 0
                 || Lights.Kind.of(player.getOffhandItem()).isPresent();
     }
 

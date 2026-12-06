@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.biome.Biome;
 
 public final class Alerts {
     private static final double FREEZING_C = 0;
@@ -117,7 +116,6 @@ public final class Alerts {
     }
 
     private static double nightLowC(ServerLevel level, BlockPos pos, int day) {
-        Biome biome = level.getBiome(pos).value();
-        return Forecast.lowest(hour -> Climate.airC(level, biome, pos, day, hour), Weather.EVENING, Weather.HOURS);
+        return Forecast.lowest(hour -> Climate.airC(level, pos, day, hour), Weather.EVENING, Weather.HOURS);
     }
 }

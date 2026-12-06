@@ -15,7 +15,6 @@ import java.util.function.IntUnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -37,12 +36,12 @@ public final class Year {
         }
     }
 
-    public static List<Month> climate(Biome biome, BlockPos pos) {
+    public static List<Month> climate(BlockPos pos) {
         Balance.Climate climate = Balance.get().climate();
-        double local = Climate.localC(biome, pos);
+        double height = Climate.heightC(pos);
         List<Month> months = new ArrayList<>();
         for (int month = 1; month <= MONTHS; month++) {
-            months.add(new Month(month, climate.highsC().get(month - 1) + local, climate.lowsC().get(month - 1) + local, daylightHours(month),
+            months.add(new Month(month, climate.highsC().get(month - 1) + height, climate.lowsC().get(month - 1) + height, daylightHours(month),
                     Balance.get().weather().precipitationDays().get(month - 1)));
         }
         return months;
@@ -62,9 +61,9 @@ public final class Year {
         return days == 0 ? 0 : ticks / days / TICKS_AN_HOUR;
     }
 
-    public static List<Row> events(Biome biome, BlockPos pos) {
+    public static List<Row> events(BlockPos pos) {
         Balance balance = Balance.get();
-        List<Month> climate = climate(biome, pos);
+        List<Month> climate = climate(pos);
         List<Row> rows = new ArrayList<>();
         rows.add(row("greens", month -> within(month, balance.forage().greensMonths()) ? FULL : NONE));
         rows.add(row("berries", month -> berries(month)));
@@ -75,7 +74,7 @@ public final class Year {
         rows.add(row("moose_rut", month -> within(month, balance.seasons().rutMonths()) ? FULL : NONE));
         rows.add(row("calves", month -> within(month, balance.moose().calfMonths()) ? FULL : NONE));
         rows.add(row("mosquitoes", month -> within(month, balance.mosquitoes().months()) ? FULL : NONE));
-        rows.add(row("lake_ice", month -> climate.get(month - 1).lowC() <= balance.ice().freezeBelowC() ? FULL
+        rows.add(row("lake_ice", month -> climate.get(month - 1).lowC() <= balance.ice().freezeAtC() ? FULL
                 : within(month, balance.ice().breakupMonths()) ? QUIET : NONE));
         Balance.Migration migration = balance.migration();
         rows.add(row("caribou", month -> month == migration.caribouSpringMonth() || month == migration.caribouAutumnMonth() ? FULL : NONE));

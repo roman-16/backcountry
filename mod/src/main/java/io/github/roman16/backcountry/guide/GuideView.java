@@ -30,6 +30,10 @@ public record GuideView(List<Integer> steps, float storesDays, int dryFirewood, 
         return (int) chapter.tasks().stream().filter(this::done).count();
     }
 
+    public boolean started(Chapter chapter) {
+        return chapter.tasks().stream().anyMatch(task -> steps.get(task.ordinal()) != 0);
+    }
+
     public Optional<Step> next(Task task) {
         return task.steps().stream().filter(step -> !done(task, step)).findFirst();
     }

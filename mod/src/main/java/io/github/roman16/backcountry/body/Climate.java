@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 
 public final class Climate {
     public static final double CALM_KMH = 4.8;
@@ -35,35 +34,34 @@ public final class Climate {
     }
 
     public static double airC(Level level, BlockPos pos, int day) {
-        return airC(level, level.getBiome(pos).value(), pos, day, hour(level));
+        return airC(level, pos, day, hour(level));
     }
 
-    public static double airC(Level level, Biome biome, BlockPos pos, int day, double hour) {
-        return airC(biome, pos, day, hour, Weather.driftC(level, day, hour), Weather.cloud(level, day, hour));
+    public static double airC(Level level, BlockPos pos, int day, double hour) {
+        return airC(pos, day, hour, Weather.driftC(level, day, hour), Weather.cloud(level, day, hour));
     }
 
-    public static double airC(Biome biome, BlockPos pos, int day, double hour, double driftC, double cloud) {
-        return airC(day, hour, driftC, cloud, localC(biome, pos));
+    public static double airC(BlockPos pos, int day, double hour, double driftC, double cloud) {
+        return airC(day, hour, driftC, cloud, heightC(pos));
     }
 
-    public static double airC(int day, double hour, double driftC, double cloud, double localC) {
+    public static double airC(int day, double hour, double driftC, double cloud, double heightC) {
         Balance.Climate climate = Balance.get().climate();
         LocalDate date = Calendar.date(day);
         double high = monthly(climate.highsC(), date);
         double low = monthly(climate.lowsC(), date);
         double clock = (hour + MIDNIGHT_HOUR_OFFSET) % Weather.HOURS;
         double swing = -Math.cos(2 * Math.PI * (clock - climate.coldestHour()) / Weather.HOURS) * (1 - cloud * (1 - Balance.get().weather().cloudySwing()));
-        return (high + low) / 2 + swing * (high - low) / 2 + driftC + localC;
+        return (high + low) / 2 + swing * (high - low) / 2 + driftC + heightC;
     }
 
-    public static double localC(Biome biome, BlockPos pos) {
+    public static double heightC(BlockPos pos) {
         Balance.Climate climate = Balance.get().climate();
-        double shift = (biome.getBaseTemperature() - climate.biomeReferenceTemperature()) * climate.biomeCPerTemperature();
-        return shift - (pos.getY() - climate.seaLevel()) * climate.lapseCPerBlock();
+        return -(pos.getY() - climate.seaLevel()) * climate.lapseCPerBlock();
     }
 
-    public static boolean snows(Level level, Biome biome, BlockPos pos) {
-        return airC(level, biome, pos, Calendar.day(level), hour(level)) <= Balance.get().weather().snowBelowC();
+    public static boolean snows(Level level, BlockPos pos) {
+        return airC(level, pos, Calendar.day(level), hour(level)) <= Balance.get().weather().snowBelowC();
     }
 
     public static boolean breathShows(Level level, BlockPos pos) {

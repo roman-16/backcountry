@@ -8,6 +8,7 @@ import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Skill;
 import io.github.roman16.backcountry.gear.Handwork;
 import io.github.roman16.backcountry.gear.Unfinished;
+import io.github.roman16.backcountry.gear.Worn;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +20,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -157,10 +157,10 @@ public final class HandworkTests {
                     Handwork.clicked(player);
                     helper.assertTrue(Handwork.working(player), "a torch in hand gave no light to work by");
                     player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-                    player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Things.HEADLAMP.get()));
+                    Worn.HEADLAMP.set(player, new ItemStack(Things.HEADLAMP.get()));
                     Handwork.step(player);
                     helper.assertTrue(Handwork.working(player), "a charged Headlamp gave no light to work by");
-                    player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                    Worn.HEADLAMP.set(player, ItemStack.EMPTY);
                     Handwork.step(player);
                     helper.assertFalse(Handwork.working(player), "the work went on in the dark");
                 })

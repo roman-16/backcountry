@@ -39,7 +39,8 @@ public final class CacheMenu extends AbstractContainerMenu {
     private static final int SCENT = 8;
     private static final int REACH = 9;
     private static final int SURVIVORS = 10;
-    private static final int VALUES = 11;
+    private static final int GUARDED = 11;
+    private static final int VALUES = 12;
 
     private final Container cache;
     private final ContainerData data;
@@ -108,6 +109,10 @@ public final class CacheMenu extends AbstractContainerMenu {
         return data.get(SURVIVORS);
     }
 
+    public boolean guarded() {
+        return data.get(GUARDED) != 0;
+    }
+
     public CacheEntity.Reach reach() {
         return CacheEntity.Reach.values()[Math.floorMod(data.get(REACH), CacheEntity.Reach.values().length)];
     }
@@ -174,6 +179,7 @@ public final class CacheMenu extends AbstractContainerMenu {
                 case SCENT -> cache.scented() ? 1 : 0;
                 case REACH -> cache.reach().ordinal();
                 case SURVIVORS -> survivors;
+                case GUARDED -> cache.guarded() ? 1 : 0;
                 default -> 0;
             };
         }

@@ -101,6 +101,7 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(Things.BINOCULARS.get(), () -> new WornRenderer(WornRenderer.Place.CHEST));
             CuriosRendererRegistry.register(Things.HIDE_MITTENS.get(), () -> new WornRenderer(WornRenderer.Place.HANDS));
             CuriosRendererRegistry.register(Things.FUR_MITTENS.get(), () -> new WornRenderer(WornRenderer.Place.HANDS));
+            CuriosRendererRegistry.register(Things.HEADLAMP.get(), () -> new WornRenderer(WornRenderer.Place.HEAD));
             for (Item bow : new Item[] {Things.LIGHT_HUNTING_BOW.get(), Things.HEAVY_HUNTING_BOW.get()}) {
                 ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pull"), (stack, level, entity, seed) -> entity == null || entity.getUseItem() != stack ? 0
                         : (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / DRAW_TICKS);

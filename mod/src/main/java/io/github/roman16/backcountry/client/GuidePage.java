@@ -95,6 +95,9 @@ final class GuidePage {
     private static List<Entry> entries() {
         List<Entry> entries = new ArrayList<>();
         for (Topic item : Topic.values()) {
+            if (!item.chapter().map(MessengerScreen::shown).orElse(true)) {
+                continue;
+            }
             entries.add(new Entry(item, Optional.empty()));
             if (item == topic) {
                 item.builds().stream().filter(name -> Build.named(name).isPresent()).forEach(name -> entries.add(new Entry(item, Optional.of(name))));

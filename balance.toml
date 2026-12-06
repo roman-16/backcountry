@@ -20,20 +20,33 @@ broadhead_damage = 2.5
 [arulaaq]
 answer_seconds = 30
 bait_camp_blocks = 64
+bark_height = 3
+bark_search_blocks = 8
+blind_blocks = 2
+cast_water_l = 0.25
+door_far_blocks = 48
+door_near_blocks = 32
+door_seconds = 30
 dusk_hour = 20
 far_blocks = 96
 first_light_hour = 5
 glimpse_share = 0.25
 gone_blocks = 192
+hidden_vanish_blocks = 24
 knock_blocks = 96
+knock_heard_blocks = 128
 lure_per_night = 0.25
 near_blocks = 64
 prints = 6
-sign_per_day = 0.125
-stay_hours = 1
-track_blocks = 32
+prints_far_blocks = 32
+prints_near_blocks = 16
+ring_blocks = 8
+sight_tries = 32
+sign_per_day = 0.5
+stay_hours = 2
 tries = 8
 vanish_blocks = 48
+view_degrees = 60
 
 [bait]
 cricket_chance = 0.125
@@ -123,6 +136,7 @@ wet_cooling = 2
 "backcountry:blunt_arrow" = 32
 "backcountry:bone_arrow" = 32
 "backcountry:broadhead_arrow" = 32
+"backcountry:brush_blind" = 4
 "backcountry:cooked_fiddleheads" = 64
 "backcountry:cooked_heart" = 16
 "backcountry:cooked_kidney" = 16
@@ -139,12 +153,14 @@ wet_cooling = 2
 "backcountry:highbush_cranberries" = 64
 "backcountry:kidney" = 16
 "backcountry:liver" = 16
+"backcountry:long_dark_hair" = 64
 "backcountry:moose_head" = 1
 "backcountry:moose_head_soup" = 1
 "backcountry:mouse_droppings" = 64
 "backcountry:pelt" = 4
 "backcountry:pilot_bread" = 64
 "backcountry:plant_fibre" = 64
+"backcountry:print_cast" = 1
 "backcountry:rawhide_strips" = 16
 "backcountry:rope" = 8
 "backcountry:salmonberries" = 64
@@ -212,12 +228,36 @@ fall_chance = 0.0625
 speed_share = 0.5
 
 [climate]
-biome_c_per_temperature = 8
-biome_reference_temperature = 0.25
 coldest_hour = 5
-highs_c = [-3.5, -2.0, 1.4, 7.4, 13.6, 17.6, 19.0, 17.9, 13.4, 5.6, -0.9, -3.0]
-lapse_c_per_block = 0.0065
-lows_c = [-10.4, -9.5, -6.6, -0.6, 4.9, 9.6, 12.1, 11.0, 6.3, -0.4, -7.0, -9.6]
+highs_c = [
+  -17.4,
+  -11.3,
+  -3.9,
+  7.6,
+  16.7,
+  22.1,
+  22.6,
+  19.1,
+  12.9,
+  1.2,
+  -10.9,
+  -15.4,
+]
+lapse_c_per_block = 0.03125
+lows_c = [
+  -27.3,
+  -24.0,
+  -19.7,
+  -5.7,
+  3.7,
+  10.1,
+  11.7,
+  8.7,
+  2.3,
+  -7.6,
+  -20.1,
+  -25.0,
+]
 sea_level = 63
 
 [coast]
@@ -406,7 +446,7 @@ simulation_chunks = [6, 10, 12, 12]
 [headlamp]
 charge_hours = 8
 crank_hours_per_second = 0.5
-dark_below = 8
+dark_below = 12
 dim_from_c = -20
 dimmest_c = -40
 dimmest_share = 0.25
@@ -447,7 +487,7 @@ wound_share = 0.5
 [ice]
 breakup_months = [4, 4]
 crack_chance = 0.125
-freeze_below_c = -4
+freeze_at_c = 0
 overflow_chance = 0.0625
 overflow_wetness = 0.5
 rot_chance = 0.25
@@ -484,8 +524,8 @@ snare_wire = 16
 tarps = 9
 
 [lights]
-lantern_hours = 72
-torch_hours = 36
+lantern_hours = 192
+torch_hours = 96
 
 [load]
 block_kg = 1.0
@@ -660,6 +700,7 @@ frostbite_blocks = 256
 landing_share = 0.125
 leaf_layers = 1
 melt_layers_per_c_hour = 0.046875
+settle_share_per_hour = 0.00390625
 sink_share = 0.5
 slow_share = 0.5
 tree_share = 0.5
@@ -814,8 +855,10 @@ clear_below = 0.25
 cloudy_above = 0.5
 cloudy_swing = 0.5
 drift_carried = 0.5
+drift_coldest_c = 16
 drift_summer_c = 2
-drift_winter_c = 8
+drift_warmest_c = 8
+drift_winter_c = 4
 dry_wind_kmh = 12
 forecast_chance_noise = 0.25
 forecast_error_c_per_day = 2
@@ -826,18 +869,18 @@ intensity_shares = [0.5, 0.375, 0.125]
 longest_spell_hours = 16
 overcast = 0.75
 precipitation_days = [
-  8.1,
-  7.9,
-  6.0,
-  4.9,
-  6.5,
-  8.6,
-  11.7,
-  14.4,
-  14.9,
-  11.5,
-  9.8,
+  8.7,
+  6.9,
+  5.7,
+  3.7,
+  6.2,
   10.8,
+  12.8,
+  13.5,
+  10.7,
+  9.8,
+  9.5,
+  8.8,
 ]
 shortest_spell_hours = 2
 snow_below_c = 1
@@ -846,6 +889,10 @@ storm_last_month = 8
 storm_share = 0.25
 wet_shares = [0.5, 1.0, 2.0]
 wet_wind_kmh = 40
+wind_heard_kmh = 24
+wind_howl_rise_kmh = 16
+wind_roofed_share = 0.5
+wind_room_share = 0.25
 
 [weight]
 "backcountry:*_arrow" = 0.03125
@@ -856,6 +903,7 @@ wet_wind_kmh = 40
 "backcountry:bow_drill" = 0.5
 "backcountry:bow_stave" = 1.0
 "backcountry:bowstring" = 0.03125
+"backcountry:brush_blind" = 2.0
 "backcountry:camp_pot" = 1.0
 "backcountry:canoe" = 32.0
 "backcountry:canvas_pack" = 1.0
@@ -868,6 +916,7 @@ wet_wind_kmh = 40
 "backcountry:heavy_hunting_bow" = 1.0
 "backcountry:hide_pack" = 2.0
 "backcountry:light_hunting_bow" = 0.5
+"backcountry:long_dark_hair" = 0.00390625
 "backcountry:med_kit" = 0.5
 "backcountry:moose_call" = 0.125
 "backcountry:moose_head" = 16.0
@@ -876,6 +925,7 @@ wet_wind_kmh = 40
 "backcountry:pitch_salve" = 0.0625
 "backcountry:pitch_tinder" = 0.03125
 "backcountry:plant_fibre" = 0.015625
+"backcountry:print_cast" = 1.0
 "backcountry:rawhide_strips" = 0.0625
 "backcountry:rope" = 0.125
 "backcountry:salt" = 0.0625

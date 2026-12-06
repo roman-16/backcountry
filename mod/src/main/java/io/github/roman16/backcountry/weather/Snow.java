@@ -13,7 +13,10 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.IntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,6 +42,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 @EventBusSubscriber(modid = Backcountry.MODID)
@@ -52,6 +56,7 @@ public final class Snow {
     private static final VoxelShape[] SHAPES = new VoxelShape[LAYERS_A_BLOCK + 1];
     private static final Map<Long, Model> MODELS = new HashMap<>();
     private static final Map<ServerLevel, Set<BlockPos>> CLEARED = new HashMap<>();
+    private static final Map<ServerLevel, Queue<ChunkPos>> LOADED = new ConcurrentHashMap<>();
     private static long budgetTick = Long.MIN_VALUE;
     private static int sweptThisTick;
 
@@ -72,8 +77,8 @@ public final class Snow {
         return (long) Calendar.day(level) * HOURS + (long) Climate.hour(level);
     }
 
-    public static synchronized double depth(long seed, double localC, long hour) {
-        return MODELS.computeIfAbsent(seed, Model::new).depth(localC, hour);
+    public static synchronized double depth(long seed, double heightC, long hour) {
+        return MODELS.computeIfAbsent(seed, Model::new).depth(heightC, hour);
     }
 
     public static int open(double depth) {
@@ -164,24 +169,53 @@ public final class Snow {
     }
 
     public static void tick(ServerLevel level, LevelChunk chunk) {
-        if (level.dimension() != Level.OVERWORLD || !level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)) {
-            return;
+        if (stale(level, chunk) && spend(level)) {
+            sweep(level, chunk, hour(level));
         }
-        SnowCover cover = chunk.getData(Things.SNOW_COVER);
-        long hour = hour(level);
-        if (cover.hour == hour) {
-            return;
-        }
+    }
+
+    private static boolean stale(ServerLevel level, LevelChunk chunk) {
+        return level.dimension() == Level.OVERWORLD && level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)
+                && chunk.getData(Things.SNOW_COVER).hour != hour(level);
+    }
+
+    private static boolean spend(ServerLevel level) {
         long now = level.getGameTime();
         if (now != budgetTick) {
             budgetTick = now;
             sweptThisTick = 0;
         }
         if (sweptThisTick >= Balance.get().snow().chunksATick()) {
-            return;
+            return false;
         }
         sweptThisTick++;
-        sweep(level, chunk, hour);
+        return true;
+    }
+
+    @SubscribeEvent
+    static void loaded(ChunkEvent.Load event) {
+        if (event.getLevel() instanceof ServerLevel level && event.getChunk() instanceof LevelChunk chunk) {
+            LOADED.computeIfAbsent(level, key -> new ConcurrentLinkedQueue<>()).add(chunk.getPos());
+        }
+    }
+
+    @SubscribeEvent
+    static void catchUp(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        Queue<ChunkPos> loaded = LOADED.get(level);
+        while (loaded != null && !loaded.isEmpty()) {
+            ChunkPos at = loaded.peek();
+            LevelChunk chunk = level.getChunkSource().getChunkNow(at.x, at.z);
+            if (chunk != null && stale(level, chunk)) {
+                if (!spend(level)) {
+                    return;
+                }
+                sweep(level, chunk, hour(level));
+            }
+            loaded.poll();
+        }
     }
 
     public static void sweep(ServerLevel level, LevelChunk chunk, long hour) {
@@ -200,10 +234,10 @@ public final class Snow {
         int groundY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, localX, localZ) + 1;
         int topY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, localX, localZ) + 1;
         BlockPos ground = new BlockPos(x, groundY, z);
-        double localC = Climate.localC(level.getBiome(ground).value(), ground);
+        double heightC = Climate.heightC(ground);
         boolean seen = cover.hour != SnowCover.UNSEEN;
-        double now = depth(level.getSeed(), localC, hour);
-        double then = seen ? depth(level.getSeed(), localC, cover.hour) : 0;
+        double now = depth(level.getSeed(), heightC, hour);
+        double then = seen ? depth(level.getSeed(), heightC, cover.hour) : 0;
         int column = key(localX, localZ);
         if (topY > groundY) {
             settle(level, cover, column, new BlockPos(x, topY, z), onLeaves(now), seen ? onLeaves(then) : -1);
@@ -259,11 +293,16 @@ public final class Snow {
         }
         if (next > current) {
             boolean plant = state.is(Things.BURIED_BY_SNOW);
-            if (current == 0 && !state.isAir() && !plant || level.getBrightness(LightLayer.BLOCK, pos.above(current / LAYERS_A_BLOCK)) >= LIGHT_THAT_KEEPS_SNOW_OFF) {
+            boolean covered = state.is(Things.BLOOD.get()) || state.getBlock() instanceof TrackBlock;
+            if (current == 0 && !state.isAir() && !plant && !covered
+                    || level.getBrightness(LightLayer.BLOCK, pos.above(current / LAYERS_A_BLOCK)) >= LIGHT_THAT_KEEPS_SNOW_OFF) {
                 return;
             }
             if (plant) {
                 cover.buried.put(column, new SnowCover.Buried(pos.getY(), state));
+                if (state.getBlock() instanceof DoublePlantBlock) {
+                    level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+                }
             }
         }
         lay(level, pos, current, next);
@@ -372,21 +411,21 @@ public final class Snow {
             this.seed = seed;
         }
 
-        private double depth(double localC, long hour) {
+        private double depth(double heightC, long hour) {
             long index = hour - (long) firstDay * HOURS;
             if (index <= 0) {
                 return 0;
             }
             Balance.Snow rules = Balance.get().snow();
             double snowBelowC = Balance.get().weather().snowBelowC();
-            int bucket = (int) Math.round(localC / rules.airStepC());
+            int bucket = (int) Math.round(heightC / rules.airStepC());
             double shift = bucket * rules.airStepC();
             DoubleArrayList layers = depths.computeIfAbsent(bucket, key -> DoubleArrayList.of(0));
             weather((int) index);
             while (layers.size() <= index) {
                 int i = layers.size() - 1;
                 double airC = air.getDouble(i) + shift;
-                double depth = layers.getDouble(i);
+                double depth = layers.getDouble(i) * (1 - rules.settleSharePerHour());
                 int intensity = falling.getByte(i);
                 if (airC <= snowBelowC) {
                     depth += rules.coldLayersPerHour() + (intensity == Day.DRY ? 0 : rules.fallLayersPerHour().get(intensity - Day.LIGHT));

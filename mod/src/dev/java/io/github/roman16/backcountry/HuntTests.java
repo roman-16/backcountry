@@ -1,8 +1,13 @@
 package io.github.roman16.backcountry;
 
+import io.github.roman16.backcountry.Balance;
+import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.DeepSnow;
 import io.github.roman16.backcountry.body.Metabolism;
+import io.github.roman16.backcountry.gear.Water;
+import io.github.roman16.backcountry.guide.Chapter;
+import io.github.roman16.backcountry.guide.Deed;
 import io.github.roman16.backcountry.guide.FieldNotes;
 import io.github.roman16.backcountry.guide.Guide;
 import io.github.roman16.backcountry.guide.Step;
@@ -15,6 +20,7 @@ import io.github.roman16.backcountry.hunt.CarcassEntity;
 import io.github.roman16.backcountry.hunt.CarcassItem;
 import io.github.roman16.backcountry.hunt.Director;
 import io.github.roman16.backcountry.hunt.Hunting;
+import io.github.roman16.backcountry.hunt.TornBarkBlock;
 import io.github.roman16.backcountry.hunt.Track;
 import io.github.roman16.backcountry.hunt.TrackBlock;
 import io.github.roman16.backcountry.hunt.TrackEntity;
@@ -40,6 +46,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -57,6 +64,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -144,6 +153,66 @@ public final class HuntTests {
         check(helper, Arulaaq.firm(level, helper.absolutePos(new BlockPos(1, 2, 1))), "the Arula'aq would not stand on grass");
         check(helper, !Arulaaq.firm(level, helper.absolutePos(new BlockPos(3, 2, 3))), "the Arula'aq would stand on water");
         check(helper, !Arulaaq.firm(level, helper.absolutePos(new BlockPos(5, 1, 5))), "the Arula'aq would stand in powder snow");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theArulaaqKnocksAloud(GameTestHelper helper) {
+        check(helper, BuiltInRegistries.SOUND_EVENT.containsKey(Arulaaq.KNOCK), "the Arula'aq's knock has no sound");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theFirstSignOpensTheChapter(GameTestHelper helper) {
+        ServerPlayer survivor = BackcountryTests.survivor(helper);
+        check(helper, !Guide.get(helper.getLevel().getServer()).view(survivor).started(Chapter.ARULAAQ), "the Arula'aq's chapter was open before any sign");
+        Guide.did(survivor, Deed.HEARD_KNOCK);
+        check(helper, Guide.get(helper.getLevel().getServer()).view(survivor).started(Chapter.ARULAAQ), "hearing its knock did not open the Arula'aq's chapter");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void clayAndWaterCastItsPrint(GameTestHelper helper) {
+        ServerPlayer survivor = BackcountryTests.survivor(helper);
+        helper.setBlock(new BlockPos(2, 0, 2), Blocks.DIRT);
+        BlockPos print = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.getLevel().setBlockAndUpdate(print, Things.TRACKS.get().defaultBlockState().setValue(TrackBlock.KIND, Track.ARULAAQ));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(print), Direction.UP, print, false);
+        survivor.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CLAY_BALL));
+        NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(survivor, InteractionHand.MAIN_HAND, print, hit));
+        check(helper, survivor.getInventory().countItem(Things.PRINT_CAST.get()) == 0, "clay pressed into a print without water made a cast");
+        ItemStack bottle = new ItemStack(Things.WATER_BOTTLE.get());
+        bottle.set(Things.WATER.get(), Water.boiled((float) Balance.get().water().bottleL()));
+        survivor.getInventory().setItem(1, bottle);
+        NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(survivor, InteractionHand.MAIN_HAND, print, hit));
+        check(helper, survivor.getInventory().countItem(Things.PRINT_CAST.get()) == 1, "clay and water pressed into its print made no cast");
+        check(helper, survivor.getInventory().countItem(Items.CLAY_BALL) == 0, "the clay was not used");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void tornBarkGivesItsHairOnce(GameTestHelper helper) {
+        ServerPlayer survivor = BackcountryTests.survivor(helper);
+        helper.setBlock(new BlockPos(2, 1, 2), Blocks.SPRUCE_LOG);
+        BlockPos torn = helper.absolutePos(new BlockPos(2, 1, 1));
+        helper.getLevel().setBlockAndUpdate(torn, Things.TORN_BARK.get().defaultBlockState().setValue(TornBarkBlock.FACING, Direction.NORTH));
+        ItemStack knife = new ItemStack(Things.BELT_KNIFE.get());
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(torn), Direction.NORTH, torn, false);
+        for (int cut = 0; cut < 2; cut++) {
+            helper.getLevel().getBlockState(torn).useItemOn(knife, helper.getLevel(), survivor, InteractionHand.MAIN_HAND, hit);
+        }
+        check(helper, survivor.getInventory().countItem(Things.LONG_DARK_HAIR.get()) == 1, "the torn bark gave " + survivor.getInventory().countItem(Things.LONG_DARK_HAIR.get()) + " hairs");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aBrushBlindHidesASneakingSurvivor(GameTestHelper helper) {
+        ServerPlayer survivor = BackcountryTests.survivor(helper);
+        helper.setBlock(new BlockPos(2, 1, 1), Things.BRUSH_BLIND.get().defaultBlockState());
+        survivor.setPose(Pose.CROUCHING);
+        check(helper, Arulaaq.hidden(survivor), "a survivor sneaking beside a Brush Blind was not hidden");
+        survivor.setPose(Pose.STANDING);
+        check(helper, !Arulaaq.hidden(survivor), "a survivor standing beside a Brush Blind was hidden");
         helper.succeed();
     }
 

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "backcountry:cordage"
+    },
+    "N": {
+      "item": "backcountry:spruce_needles"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "NSN",
+    "SCS",
+    "NSN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "backcountry:brush_blind"
+  }
+}

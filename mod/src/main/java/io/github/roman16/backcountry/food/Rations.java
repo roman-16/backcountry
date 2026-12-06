@@ -8,6 +8,7 @@ import io.github.roman16.backcountry.body.Alerts;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Nutrition;
+import io.github.roman16.backcountry.body.Spirits;
 import io.github.roman16.backcountry.client.Words;
 import io.github.roman16.backcountry.gear.Hotbar;
 import io.github.roman16.backcountry.gear.Worn;
@@ -15,6 +16,7 @@ import io.github.roman16.backcountry.survivor.Team;
 import io.github.roman16.backcountry.trap.TrapBlock;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -95,7 +97,9 @@ public final class Rations {
         if (food.isEmpty()) {
             food = carried(player);
         }
-        food.sort(Comparator.comparingDouble(source -> Spoilage.daysLeft(source.stack(), source.airC()).orElse(Double.MAX_VALUE)));
+        Map<Item, Long> eatenLately = new HashMap<>();
+        Comparator<Source> leastEaten = Comparator.comparingLong(source -> eatenLately.computeIfAbsent(source.stack().getItem(), item -> Spirits.timesEaten(player, body, item)));
+        food.sort(leastEaten.thenComparingDouble(source -> Spoilage.daysLeft(source.stack(), source.airC()).orElse(Double.MAX_VALUE)));
         Balance balance = Balance.get();
         Meal eating = new Meal(player, meal);
         double fatShare = balance.conditions().rabbitFatShare();
@@ -103,7 +107,7 @@ public final class Rations {
         if (body.vitaminCMg < balance.body().vitaminCMgDay() * balance.body().vitaminCStoreDays() * balance.rations().vitaminCLowShare()) {
             eating.from(food.stream().filter(source -> vitaminC(source.stack()) > 0).toList(), () -> eating.vitaminCMg < balance.body().vitaminCMgDay());
         }
-        eating.from(food.stream().filter(source -> fatShare(source) > fatShare).sorted(Comparator.comparingDouble(source -> -fatShare(source))).toList(),
+        eating.from(food.stream().filter(source -> fatShare(source) > fatShare).sorted(leastEaten.thenComparingDouble(source -> -fatShare(source))).toList(),
                 () -> eating.fatKcal < fatKcalWanted);
         eating.from(food, () -> true);
         double eaten = eating.kcal;

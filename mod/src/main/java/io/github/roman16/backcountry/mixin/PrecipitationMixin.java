@@ -22,7 +22,7 @@ abstract class PrecipitationMixin {
                     target = "Lcom/teamtea/eclipticseasons/api/constant/climate/ISnowTerm;maySnow(Lcom/teamtea/eclipticseasons/api/constant/solar/SolarTerm;Lnet/minecraft/world/level/biome/Biome;Lnet/minecraft/core/BlockPos;Z)Z"))
     private static boolean backcountry$snowsWhereTheAirFreezes(ISnowTerm term, SolarTerm solarTerm, Biome biome, BlockPos pos, boolean server, Operation<Boolean> original,
             @Local(argsOnly = true) Level level) {
-        return level == null ? original.call(term, solarTerm, biome, pos, server) : Climate.snows(level, biome, pos);
+        return level == null ? original.call(term, solarTerm, biome, pos, server) : Climate.snows(level, pos);
     }
 
     @WrapOperation(method = {"getRainOrSnow",

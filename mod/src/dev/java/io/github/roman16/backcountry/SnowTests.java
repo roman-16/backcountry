@@ -344,7 +344,7 @@ public final class SnowTests {
         level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
         int day = Calendar.day(level);
         double air = Climate.airC(level, water, day);
-        Weather.set(new Day(day, (float) (Weather.day(level, day).driftC() + 2 * (Balance.get().ice().freezeBelowC() - 16 - air)), 0, 0, 0, Day.DRY, 0, 0, false));
+        Weather.set(new Day(day, (float) (Weather.day(level, day).driftC() + 2 * (Balance.get().ice().freezeAtC() - 16 - air)), 0, 0, 0, Day.DRY, 0, 0, false));
         boolean freezes = CustomRandomTickHandler.checkExtraFreezeCondition(level, level.getBiome(water), water);
         Weather.unset(day);
         check(helper, freezes, "still water in " + level.getBiome(water).getRegisteredName() + " did not freeze in hard cold");

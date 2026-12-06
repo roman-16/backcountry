@@ -15,7 +15,7 @@ public final class SmokerScreen extends AbstractContainerScreen<SmokerMenu> {
     private static final ResourceLocation PANEL = ResourceLocation.withDefaultNamespace("popup/background");
     private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/slot");
     private static final int WIDTH = 176;
-    private static final int HEIGHT = 202;
+    private static final int HEIGHT = 213;
     private static final int PAD = 8;
     private static final int LINE = 11;
     private static final int LABEL_OFFSET = 5;
@@ -45,7 +45,7 @@ public final class SmokerScreen extends AbstractContainerScreen<SmokerMenu> {
         }
         int left = leftPos + BAR_X;
         int right = leftPos + imageWidth - PAD;
-        int top = topPos + SMOKE_Y + LINE + 1;
+        int top = topPos + SMOKE_Y + 2 * LINE + 1;
         graphics.fill(left, top, right, top + BAR_HEIGHT, Look.TRACK);
         double batch = menu.batchMinutes() / (Balance.get().smoker().batchHours() * MINUTES_AN_HOUR);
         graphics.fill(left, top, left + (int) Math.round((right - left) * Math.min(1, batch)), top + BAR_HEIGHT, Look.HOT);
@@ -60,9 +60,10 @@ public final class SmokerScreen extends AbstractContainerScreen<SmokerMenu> {
         SmokerEntity.Smoke smoke = menu.smoke();
         int colour = smoke == SmokerEntity.Smoke.RISING ? Look.TEXT : Look.TEXT_QUIET;
         Component level = Component.translatable("smoker.backcountry." + smoke.name().toLowerCase(Locale.ROOT));
-        graphics.drawString(font, Component.translatable("smoker.backcountry.smoke", level, Words.duration(menu.burnMinutes())), PAD, SMOKE_Y, colour, false);
-        graphics.drawString(font, Component.translatable("smoker.backcountry.batch"), PAD, SMOKE_Y + LINE, Look.TEXT, false);
+        graphics.drawString(font, Component.translatable("smoker.backcountry.smoke", level), PAD, SMOKE_Y, colour, false);
+        graphics.drawString(font, Component.translatable("smoker.backcountry.wood", Words.duration(menu.burnMinutes())), PAD, SMOKE_Y + LINE, Look.TEXT_QUIET, false);
+        graphics.drawString(font, Component.translatable("smoker.backcountry.batch"), PAD, SMOKE_Y + 2 * LINE, Look.TEXT, false);
         graphics.drawString(font, Component.translatable("smoker.backcountry.batch_time", Words.duration(menu.batchMinutes()),
-                Words.duration((int) (Balance.get().smoker().batchHours() * MINUTES_AN_HOUR))), PAD, SMOKE_Y + 2 * LINE + 2, Look.TEXT_QUIET, false);
+                Words.duration((int) (Balance.get().smoker().batchHours() * MINUTES_AN_HOUR))), PAD, SMOKE_Y + 3 * LINE + 2, Look.TEXT_QUIET, false);
     }
 }

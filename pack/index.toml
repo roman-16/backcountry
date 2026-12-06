@@ -9,6 +9,10 @@ file = "config/alexsmobs-common.toml"
 hash = "f9a64727415a252b7c5609e9d4918958c1bb907192e98d1601022a1e150ce008"
 
 [[files]]
+file = "config/ambientsounds-client.json"
+hash = "f0b142e5d6b02052f97d3ccd9d7b59a81b0d3a86e845d6af7335bd9858caf00d"
+
+[[files]]
 file = "config/biome_replacer.properties"
 hash = "8c8ee0098a0a72f811d514c37743f0765975486c02dcdb9297a9263847e88afd"
 
@@ -34,7 +38,7 @@ hash = "c3e1984f020b1a8a07da3020c03bbf57e401baed0d096be6d6027cd3e7a5c685"
 
 [[files]]
 file = "config/eclipticseasons-common.toml"
-hash = "66bbbbb4d8dbcfb9d46aeb36fc94a671e52c3e28d36c31f0f2db02715a1c274e"
+hash = "3562646dd163d4e8fe1c88d52812d4e112638c24e5f428377cbeac98b81fba27"
 
 [[files]]
 file = "config/euphoria_patcher/settings.toml"
@@ -66,7 +70,7 @@ hash = "86c99cb188defcf0fb73f06e7f2713a78a7a9e6dd23f0c2b604477b697386ddb"
 
 [[files]]
 file = "config/particular-common.toml"
-hash = "40d2679261a016ab627b4184cd5c1e20b1f23d062c79479cf15795ec3da76299"
+hash = "8d834ad15656008f28e920744bc65838b5feaf7f5a7aeedd027c810eb7c34a94"
 
 [[files]]
 file = "config/pickupnotifier/pickupnotifier-client.toml"

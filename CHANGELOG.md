@@ -4,6 +4,54 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.13.0] - 2026-12-06
+
+### Highlights
+
+- **An interior winter** - the whole island shares one air on Fairbanks' cold and light: winter days stay well below freezing, cold snaps reach about -43 °C, lakes freeze at 0 °C and midwinter has under 4 hours of daylight.
+- **The Arula'aq shows itself** - a sign every couple of days, three knocks on your cabin wall at night, a tall shape standing in the open in sight; the first sign asks "What was that?" and opens an investigation in the Messenger's Tasks.
+- **The Headlamp has its own slot** - worn over a hat or a hood, it comes on at sunset.
+
+### Added
+
+- The Headlamp has its own slot in Curios' panel and is worn there on arrival, over any hat.
+- The Arula'aq knocks on a cabin's wall at night and leaves its prints round it by morning; step out within 30 seconds to see it walk off.
+- The Arula'aq tears bark beside its tracks, higher than anything should reach.
+- The first sign of the Arula'aq shows a "What was that?" toast and opens "The one that runs away", with the tasks "Something on the island" and "Gather proof".
+- Print Cast, pressed with a Clay Ball and water on the Arula'aq's print, and Long Dark Hair, taken with the knife from its torn bark.
+- Brush Blind (4 sticks, a cordage and 4 Spruce Needles): sneaking beside it hides you from the Arula'aq, and the Guide shows "A blind by the bait".
+- The wind is heard outdoors from 24 km/h and howls in a blizzard, quieter under a roof.
+- Geese, loons, ducks and wolves give Animal Fat, wolves and coyotes Game Guts, and ravens and gulls Raw Game.
+- A Mouse Trap's right-click says how many caches it guards, and a guarded Food Cache says so.
+- A Camp Pot or Water Bottle of spruce tea or birch sap is named for its drink, and JEI finds it.
+
+### Changed
+
+- Beach, lake, forest and cabin share one air and the same rain or snow, colder only with height.
+- Winter follows Fairbanks: January about -17 °C by day and -27 °C by night, and no winter day above freezing; July reaches about 23 °C.
+- Daylight follows Fairbanks: 3.8 hours at midwinter and 21.7 at midsummer.
+- Lakes freeze at 0 °C or colder.
+- Torches burn 4 game days and lanterns 8.
+- The Headlamp comes on from sunset.
+- Rations vary their foods from meal to meal.
+- Animals carry fat by the season at an eighth of the real animal's: a moose up to 32 Animal Fat at the rut, a grizzly 64 before the den; a moose gives 4 bones.
+- The Arula'aq gives a sign about every 2 game days, stands in the open in sight and stays 2 game hours.
+- Snow settles as it lies, holding the lowland at about 1.5 to 2 blocks through the winter.
+- Trail blazes are the colour of stripped wood.
+
+### Fixed
+
+- It no longer rains on the beach while it snows beside it, and winter days no longer reach 15 to 21 °C.
+- The Arula'aq's knock is heard.
+- Snow covers every forest, slab, stair and path alike, and no snowy edge shows inside a cabin.
+- Land coming into view has the day's snow.
+- Snow covers blood instead of leaving a hole, and burying grass no longer drops Plant Fibre.
+- The blizzard's white-out no longer shows indoors.
+- A campfire's warmth no longer reaches through the roof above it.
+- The Smoker's and the campfire's lines fit their screens.
+- A wounded moose runs from the hunter.
+- Particular no longer greets in chat or adds its own breath, leaf snow, pollen and rainbows.
+
 ## [3.12.0] - 2026-12-06
 
 ### Fixed

@@ -18,7 +18,7 @@ public final class SmokerMenu extends AbstractContainerMenu {
     public static final int HANGING_Y = 20;
     public static final int FIREWOOD_X = 80;
     public static final int FIREWOOD_Y = 44;
-    public static final int INVENTORY_Y = 118;
+    public static final int INVENTORY_Y = 129;
     public static final int SLOT = 18;
     private static final int COLUMNS = 9;
     private static final int ROWS = 3;

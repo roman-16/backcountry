@@ -31,12 +31,15 @@ import top.theillusivec4.curios.api.client.ICurioRenderer;
 public final class WornRenderer implements ICurioRenderer {
     private static final float BACK_SCALE = 0.625F;
     private static final float CHEST_SCALE = 0.375F;
+    private static final float STRAP_BULK = 1.25F;
+    private static final ModelPart STRAP = strap();
     private final Place place;
 
     public enum Place {
         BACK,
         CHEST,
-        HANDS
+        HANDS,
+        HEAD
     }
 
     public WornRenderer(Place place) {
@@ -53,15 +56,27 @@ public final class WornRenderer implements ICurioRenderer {
         switch (place) {
             case BACK -> draw(stack, entity, pose, buffers, light, humanoid.body, 0, 0.375F, 0.25F, BACK_SCALE);
             case CHEST -> draw(stack, entity, pose, buffers, light, humanoid.body, 0, 0.3125F, -0.1875F, CHEST_SCALE);
+            case HEAD -> {
+                VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(worn(stack)));
+                pose.pushPose();
+                ICurioRenderer.translateIfSneaking(pose, entity);
+                ICurioRenderer.rotateIfSneaking(pose, entity);
+                humanoid.head.translateAndRotate(pose);
+                STRAP.render(pose, buffer, light, OverlayTexture.NO_OVERLAY);
+                pose.popPose();
+            }
             case HANDS -> {
                 boolean slim = humanoid instanceof PlayerModel<?> player && ((PlayerModelAccessor) player).backcountry$slim();
-                ResourceLocation worn = Backcountry.id("textures/entity/worn/" + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath() + ".png");
-                VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(worn));
+                VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(worn(stack)));
                 Mittens fit = entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty() ? Mittens.BARE : Mittens.OVER_SLEEVES;
                 mitten(pose, entity, humanoid.rightArm, slim ? fit.rightSlim : fit.right, buffer, light);
                 mitten(pose, entity, humanoid.leftArm, slim ? fit.leftSlim : fit.left, buffer, light);
             }
         }
+    }
+
+    private static ResourceLocation worn(ItemStack stack) {
+        return Backcountry.id("textures/entity/worn/" + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath() + ".png");
     }
 
     private static void mitten(PoseStack pose, LivingEntity entity, ModelPart arm, ModelPart mitten, VertexConsumer buffer, int light) {
@@ -71,6 +86,12 @@ public final class WornRenderer implements ICurioRenderer {
         arm.translateAndRotate(pose);
         mitten.render(pose, buffer, light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
+    }
+
+    private static ModelPart strap() {
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("strap", CubeListBuilder.create().addBox(-4, -8, -4, 8, 8, 8, new CubeDeformation(STRAP_BULK)), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 32).bakeRoot().getChild("strap");
     }
 
     private enum Mittens {

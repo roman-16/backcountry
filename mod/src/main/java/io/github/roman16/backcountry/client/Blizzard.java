@@ -10,9 +10,7 @@ import io.github.roman16.backcountry.weather.Day;
 import io.github.roman16.backcountry.weather.Weather;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FogType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -83,8 +81,7 @@ public final class Blizzard {
         if (!today.falling(Climate.hour(level)) || today.windKmh() < Balance.get().weather().blizzardWindKmh()) {
             return false;
         }
-        BlockPos camera = minecraft.gameRenderer.getMainCamera().getBlockPosition();
-        return Climate.snows(level, level.getBiome(camera).value(), camera) && level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, camera).getY() <= camera.getY();
+        return !ClientState.view.sheltered() && Climate.snows(level, minecraft.gameRenderer.getMainCamera().getBlockPosition());
     }
 
     @SubscribeEvent

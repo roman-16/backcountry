@@ -80,7 +80,7 @@ final class Playthrough {
         long time = level.getDayTime();
         List<String> lines = new ArrayList<>(List.of("day,date,kg,bmi,energy,spirits,core_c,eaten_kcal,burned_kcal,conditions,snow_layers"));
         BlockPos ground = BlockPos.containing(at);
-        double localC = Climate.localC(level.getBiome(ground).value(), ground);
+        double heightC = Climate.heightC(ground);
         double awakeHours = HOURS - Balance.get().sleep().nightHours();
         String ended = "";
         try {
@@ -106,7 +106,7 @@ final class Playthrough {
                 }
                 lines.add(String.format(Locale.ROOT, "%d,%s,%.2f,%.2f,%.2f,%.2f,%.2f,%.0f,%.0f,%s,%d", day + 1, Calendar.dateText(day), body.weightKg, body.bmi(), body.energy,
                         body.spirits, body.coreC, body.kcalEatenToday, body.kcalBurnedToday, String.join(" ", Metabolism.shown(body).stream().map(condition -> condition.id()).toList()),
-                        Snow.open(Snow.depth(level.getSeed(), localC, Snow.hour(level)))));
+                        Snow.open(Snow.depth(level.getSeed(), heightC, Snow.hour(level)))));
             }
         } finally {
             solar.setSolarTermsDay(solarDay);

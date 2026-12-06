@@ -1,4 +1,4 @@
 {
   "entities": ["minecraft:player"],
-  "slots": ["back", "hands", "necklace"]
+  "slots": ["back", "hands", "headlamp", "necklace"]
 }

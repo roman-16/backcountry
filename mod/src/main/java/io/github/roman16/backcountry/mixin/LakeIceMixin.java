@@ -31,6 +31,6 @@ abstract class LakeIceMixin {
         if (!(reader instanceof Level level)) {
             return original.call(biome, pos);
         }
-        return Climate.airC(level, pos, Calendar.day(level)) >= Balance.get().ice().freezeBelowC();
+        return Climate.airC(level, pos, Calendar.day(level)) > Balance.get().ice().freezeAtC();
     }
 }

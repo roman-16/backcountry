@@ -23,6 +23,7 @@ public final class Inspect {
     public static final ResourceLocation POT = Backcountry.id("camp_pot");
     public static final ResourceLocation CAMPFIRE = Backcountry.id("campfire");
     public static final ResourceLocation SIGN = Backcountry.id("sign");
+    public static final ResourceLocation TORN_BARK = Backcountry.id("torn_bark");
     public static final ResourceLocation CARCASS = Backcountry.id("carcass");
     public static final ResourceLocation WATER_KIND = Backcountry.id("water");
     public static final ResourceLocation LINES = Backcountry.id("lines");

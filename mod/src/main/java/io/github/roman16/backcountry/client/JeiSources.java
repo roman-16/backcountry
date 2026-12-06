@@ -114,6 +114,10 @@ final class JeiSources {
                 List.of(new ItemStack(Things.SPRUCE_ROOTS.get())), Component.translatable("jei.backcountry.gathering.roots", Math.round(balance.forage().rootsChance() * PERCENT))));
         sources.add(new Source(Source.Page.GATHERING, List.of(List.of(new ItemStack(Items.SPRUCE_LOG)), tagged(ItemTags.AXES), tagged(Things.KNIVES)),
                 List.of(new ItemStack(Things.SPRUCE_PITCH.get())), Component.translatable("jei.backcountry.gathering.pitch", Math.round(balance.trail().pitchDays()))));
+        sources.add(new Source(Source.Page.GATHERING, List.of(List.of(new ItemStack(Items.CLAY_BALL)), List.of(new ItemStack(Things.WATER_BOTTLE.get()))),
+                List.of(new ItemStack(Things.PRINT_CAST.get())), Component.translatable("jei.backcountry.gathering.print_cast")));
+        sources.add(new Source(Source.Page.GATHERING, List.of(tagged(Things.KNIVES)), List.of(new ItemStack(Things.LONG_DARK_HAIR.get())),
+                Component.translatable("jei.backcountry.gathering.long_dark_hair")));
         sources.add(new Source(Source.Page.GATHERING, List.of(tagged(Things.TINDER_FUNGI), List.of(new ItemStack(Things.CAMPFIRE_ITEM.get()))),
                 List.of(new ItemStack(Things.SMOULDERING_FUNGUS.get())), Component.translatable("jei.backcountry.gathering.fungus", Math.round(balance.fire().fungusHours()))));
     }

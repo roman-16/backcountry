@@ -161,7 +161,7 @@ public final class Tracks {
         }
         Balance.Tracking tracking = Balance.get().tracking();
         boolean falling = Fire.rainedOn(level, pos);
-        boolean snowing = falling && Climate.snows(level, level.getBiome(pos).value(), pos);
+        boolean snowing = falling && Climate.snows(level, pos);
         sign.weather(falling && !snowing ? tracking.rainFade() - 1 : 0);
         if (snowing || sign.age() >= tracking.signDays() * TICKS_A_DAY) {
             fade(level, pos, state);
@@ -251,9 +251,11 @@ public final class Tracks {
         ServerLevel level = player.serverLevel();
         if (player.isCrouching()) {
             HitResult hit = player.pick(player.blockInteractionRange(), 0, false);
-            if (hit instanceof BlockHitResult block && level.getBlockEntity(block.getBlockPos()) instanceof TrackEntity sign
-                    && sign.age() < tracking.readHours() * TICKS_AN_HOUR) {
-                Guide.did(player, Deed.READ_SIGN);
+            if (hit instanceof BlockHitResult block) {
+                if (level.getBlockEntity(block.getBlockPos()) instanceof TrackEntity sign && sign.age() < tracking.readHours() * TICKS_AN_HOUR) {
+                    Guide.did(player, Deed.READ_SIGN);
+                }
+                Arulaaq.read(player, level.getBlockState(block.getBlockPos()));
             }
         }
         AABB near = player.getBoundingBox().inflate(tracking.stalkBlocks());

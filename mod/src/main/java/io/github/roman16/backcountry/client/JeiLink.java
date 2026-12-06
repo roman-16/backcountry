@@ -5,6 +5,7 @@ import io.github.roman16.backcountry.Cuts;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.gear.Handwork;
 import io.github.roman16.backcountry.gear.Water;
+import io.github.roman16.backcountry.gear.WaterVesselItem;
 import io.github.roman16.backcountry.hunt.CarcassItem;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -26,6 +27,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.category.extensions.IRecipeCategoryDecorator;
 import mezz.jei.api.registration.IAdvancedRegistration;
+import mezz.jei.api.registration.IExtraIngredientRegistration;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -82,6 +84,19 @@ public final class JeiLink implements IModPlugin {
 
     private static ItemStack icon(Source.Page page) {
         return page == Source.Page.GATHERING ? new ItemStack(Things.PLANT_FIBRE.get()) : catalysts().get(page).getFirst();
+    }
+
+    @Override
+    public void registerExtraIngredients(IExtraIngredientRegistration registration) {
+        List<ItemStack> drinks = new ArrayList<>();
+        for (Item vessel : List.of(Things.CAMP_POT.get(), Things.WATER_BOTTLE.get())) {
+            for (Water.Drink drink : List.of(Water.Drink.SPRUCE_TEA, Water.Drink.BIRCH_SAP)) {
+                ItemStack filled = new ItemStack(vessel);
+                filled.set(Things.WATER.get(), new Water(drink, true, Water.Source.LAKE, ((WaterVesselItem) vessel).capacity()));
+                drinks.add(filled);
+            }
+        }
+        registration.addExtraItemStacks(drinks);
     }
 
     @Override

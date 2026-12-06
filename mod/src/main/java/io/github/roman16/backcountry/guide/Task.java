@@ -161,13 +161,25 @@ public enum Task {
             Step.of("reached", new Reach(4))),
     LIVE_YEAR(Chapter.YEAR, Thing.of(Things.SATELLITE_MESSENGER),
             Step.of("lived", new Check.YearLived())),
-    LURE_ARULAAQ(Chapter.ARULAAQ, Thing.of(Things.BINOCULARS), Pace.IN_ORDER,
+    SOMETHING_ON_THE_ISLAND(Chapter.ARULAAQ, Thing.of(Things.LONG_DARK_HAIR),
+            Step.of("knock", new Did(Deed.HEARD_KNOCK)),
+            Step.of("tracks", new Did(Deed.READ_ARULAAQ_TRACKS)),
+            Step.of("bark", new Did(Deed.READ_TORN_BARK)),
+            Step.of("seen", new Did(Deed.SAW_ARULAAQ))),
+    GATHER_PROOF(Chapter.ARULAAQ, Thing.of(Things.PRINT_CAST),
+            Step.of("cast", new Did(Deed.PRESSED_CAST), need(Thing.of("minecraft:clay_ball"), 1), need(Thing.of(Things.WATER_BOTTLE), 1)),
+            Step.of("hair", new Did(Deed.TOOK_HAIR), need(Common.KNIVES, 1)),
+            Step.of("noted", new Did(Deed.NOTED_ARULAAQ), need(Thing.of(Things.BINOCULARS), 1))),
+    LURE_ARULAAQ(Chapter.ARULAAQ, Thing.of(Things.BRUSH_BLIND_ITEM), Pace.IN_ORDER,
+            Step.of("blind", new Placed(Things.BRUSH_BLIND), need(Common.STICK, 4), need(Thing.of(Things.CORDAGE), 1), need(Thing.of(Things.SPRUCE_NEEDLES), 4))
+                    .shows("blind"),
             Step.of("bait", new Did(Deed.BAITED_ARULAAQ)),
             Step.of("came", new Did(Deed.SAW_ARULAAQ_LURED))),
     STUDY_ARULAAQ(Chapter.ARULAAQ, Thing.of(Things.BINOCULARS),
             Step.of("upright", new Did(Deed.SAW_ARULAAQ_AGAIN)),
             Step.of("fish", new Did(Deed.SAW_ARULAAQ_AT_BAIT)),
             Step.of("knock", new Did(Deed.SAW_ARULAAQ_ANSWER)),
+            Step.of("door", new Did(Deed.SAW_ARULAAQ_DOOR)),
             Step.of("dawn", new Did(Deed.SAW_ARULAAQ_LEAVE)));
 
     public enum Pace {

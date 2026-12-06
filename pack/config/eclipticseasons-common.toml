@@ -4,10 +4,10 @@
 	EnableInform = false
 	EnableInformIcon = false
 	DynamicDaylightDuration = true
-	SpringDayTimes = [8480, 9880, 11425, 12892, 14366, 15824]
-	SummerDayTimes = [17214, 18487, 19240, 19291, 18619, 17389]
-	AutumnDayTimes = [16015, 14562, 13089, 11620, 10072, 8662]
-	WinterDayTimes = [7351, 6257, 5576, 5528, 6137, 7189]
+	SpringDayTimes = [7938, 9649, 11344, 13028, 14721, 16442]
+	SummerDayTimes = [18310, 20033, 21540, 21713, 20366, 18562]
+	AutumnDayTimes = [16708, 15001, 13217, 11558, 9888, 8199]
+	WinterDayTimes = [6519, 4969, 3885, 3821, 4829, 6253]
 
 [Temperature]
 	HeatStroke = false

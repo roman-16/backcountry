@@ -87,6 +87,9 @@ public final class CacheScreen extends AbstractContainerScreen<CacheMenu> {
                 Look.TEXT_QUIET);
         String reach = menu.reach().key();
         y = line(graphics, reach, Component.translatable(reach), y, menu.reach().raidable() ? Look.DANGER : Look.GOOD);
+        if (menu.guarded()) {
+            y = line(graphics, Component.translatable("cache.backcountry.guarded"), y, Look.GOOD);
+        }
         if (menu.scented()) {
             line(graphics, "cache.backcountry.scent", Component.translatable("cache.backcountry.scent"), y, Look.DANGER);
         }

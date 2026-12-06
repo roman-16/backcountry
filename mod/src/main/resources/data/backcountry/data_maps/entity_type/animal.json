@@ -65,18 +65,18 @@
       ],
       "track": "bear",
       "fat": [
-        8,
-        8,
-        8,
-        4,
-        4,
-        6,
-        8,
-        12,
         16,
         16,
-        8,
-        8
+        16,
+        16,
+        16,
+        24,
+        32,
+        48,
+        64,
+        64,
+        32,
+        16
       ],
       "tough": {
         "attack": 0.5,
@@ -123,7 +123,7 @@
         },
         {
           "item": "minecraft:bone",
-          "count": 2
+          "count": 4
         },
         {
           "item": "backcountry:tongue"
@@ -135,18 +135,18 @@
       "track": "moose",
       "scents": true,
       "fat": [
-        2,
-        1,
-        1,
-        1,
-        2,
-        3,
-        4,
-        6,
+        12,
         8,
-        4,
-        3,
-        2
+        8,
+        8,
+        12,
+        16,
+        24,
+        24,
+        32,
+        24,
+        16,
+        12
       ]
     },
     "alexsmobs:orca": {
@@ -173,7 +173,7 @@
         },
         {
           "item": "backcountry:animal_fat",
-          "count": 8
+          "count": 32
         },
         {
           "item": "backcountry:pelt",
@@ -193,7 +193,8 @@
           "count": 3
         },
         {
-          "item": "backcountry:animal_fat"
+          "item": "backcountry:animal_fat",
+          "count": 2
         }
       ]
     },
@@ -243,9 +244,26 @@
           "count": 3
         },
         {
+          "item": "backcountry:animal_fat"
+        },
+        {
           "item": "minecraft:feather",
           "count": 32
         }
+      ],
+      "fat": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1
       ]
     },
     "backcountry:ptarmigan": {
@@ -299,6 +317,20 @@
         {
           "item": "backcountry:pelt"
         }
+      ],
+      "fat": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        2
       ]
     },
     "cnc:black_bear": {
@@ -346,18 +378,18 @@
       ],
       "track": "bear",
       "fat": [
-        4,
-        4,
-        4,
-        2,
-        2,
-        3,
-        4,
-        6,
         8,
         8,
-        4,
-        4
+        8,
+        8,
+        8,
+        12,
+        16,
+        24,
+        24,
+        24,
+        16,
+        8
       ],
       "tough": {
         "attack": 0.5,
@@ -412,18 +444,18 @@
       "track": "caribou",
       "scents": true,
       "fat": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        2,
-        3,
         4,
-        3,
-        2,
-        1
+        4,
+        4,
+        4,
+        8,
+        8,
+        12,
+        16,
+        24,
+        16,
+        8,
+        4
       ]
     },
     "cnc:coyote": {
@@ -440,6 +472,9 @@
         {
           "item": "cnc:raw_game",
           "count": 4
+        },
+        {
+          "item": "backcountry:game_guts"
         },
         {
           "item": "backcountry:pelt"
@@ -511,13 +546,39 @@
           "item": "backcountry:liver"
         },
         {
+          "item": "backcountry:kidney"
+        },
+        {
+          "item": "backcountry:animal_fat"
+        },
+        {
+          "item": "backcountry:game_guts"
+        },
+        {
           "item": "backcountry:pelt"
         },
         {
           "item": "minecraft:bone"
+        },
+        {
+          "item": "backcountry:tongue"
         }
       ],
-      "track": "wolf"
+      "track": "wolf",
+      "fat": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2
+      ]
     },
     "cnc:wolverine": {
       "habitat": "#minecraft:is_taiga",
@@ -584,9 +645,26 @@
           "item": "cnc:raw_waterfowl"
         },
         {
+          "item": "backcountry:animal_fat"
+        },
+        {
           "item": "minecraft:feather",
           "count": 16
         }
+      ],
+      "fat": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
       ]
     },
     "fowlplay:goose": {
@@ -609,9 +687,26 @@
           "count": 3
         },
         {
+          "item": "backcountry:animal_fat"
+        },
+        {
           "item": "minecraft:feather",
           "count": 32
         }
+      ],
+      "fat": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1
       ]
     },
     "fowlplay:gull": {
@@ -620,6 +715,9 @@
       "cap": 4,
       "kg": 1,
       "cuts": [
+        {
+          "item": "cnc:raw_game"
+        },
         {
           "item": "minecraft:feather",
           "count": 8
@@ -644,6 +742,9 @@
       "cap": 3,
       "kg": 1.2,
       "cuts": [
+        {
+          "item": "cnc:raw_game"
+        },
         {
           "item": "minecraft:feather",
           "count": 8
@@ -740,16 +841,16 @@
       ],
       "fat": [
         2,
-        1,
-        1,
-        1,
-        1,
-        1,
         2,
         2,
-        3,
+        2,
+        2,
         4,
-        3,
+        4,
+        8,
+        8,
+        8,
+        4,
         2
       ]
     },

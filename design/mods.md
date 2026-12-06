@@ -22,8 +22,8 @@ Every mod in the pack and why, and what was left out. "His" marks a mod in one o
 | Dynamic FPS | 10 frames a second in the background; off in every dev instance, whose driver waits on drawn frames |
 | Packet Fixer, spark | Longer time-outs between friends and the server; `/spark` profiles it |
 | Panda's Falling Trees (his), with PandaLib 0.6.0 | Trees fall whole down to the ground, its search for the tree's logs starting at the trunk's lowest log so no stump stays (`FallingTreesTrunkMixin`); its print of every felled tree's blocks is dropped (`FallingTreesPrintMixin`), and a dedicated server reads the players' unsynced Falling Trees options as their defaults without a warning each time (`PandaLibSyncMixin`) |
-| Particular Reforged | Falling leaves, waterfall spray; no fireflies, which Alaska has none of |
-| Sound Physics Remastered (his), AmbientSounds | Sound, voices muffled through walls |
+| Particular Reforged | Falling leaves, waterfall spray; no fireflies, which Alaska has none of; its update notice off, and its own cold breath, leaf snow, pollen, spores, embers, tumbleweeds and rainbows off, since the breath is Subtle Effects' by the mod's air and the sky and snow are the mod's (`systems.md` S3, S5) |
+| Sound Physics Remastered (his), AmbientSounds | Sound, voices muffled through walls; AmbientSounds' wind sounds play the mod's wind (`systems.md` S3), and its own wind by biome, height and storm is silenced, so no wind blows on a calm day |
 | Sounds | Screen, item and block sounds |
 | Reactive Music | Music by place, time and weather, its own tracks |
 | Distant Thunders | Thunder after the flash by the strike's distance |

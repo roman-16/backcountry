@@ -52,6 +52,15 @@ public class WaterVesselItem extends Item {
     }
 
     @Override
+    public Component getName(ItemStack stack) {
+        Water water = water(stack);
+        if (water.empty() || water.drink() == Water.Drink.WATER) {
+            return super.getName(stack);
+        }
+        return Component.translatable("item.backcountry.vessel_of", super.getName(stack), Component.translatable("drink.backcountry." + water.drink().getSerializedName()));
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isSecondaryUseActive() && !water(stack).empty()) {

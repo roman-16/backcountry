@@ -139,6 +139,8 @@ public final class Arrival {
         }
         Worn.NECK.set(player, new ItemStack(Things.BINOCULARS.get()));
         Worn.HANDS.set(player, ItemStack.EMPTY);
+        Worn.HEADLAMP.set(player, packed.stream().filter(stack -> stack.is(Things.HEADLAMP.get())).findFirst().orElse(ItemStack.EMPTY));
+        packed.removeIf(stack -> stack.is(Things.HEADLAMP.get()));
         Worn.BACK.set(player, canvasPack(packed));
         player.setHealth(player.getMaxHealth());
         player.removeAllEffects();

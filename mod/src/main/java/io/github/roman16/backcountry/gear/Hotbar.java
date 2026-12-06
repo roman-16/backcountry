@@ -35,6 +35,15 @@ public final class Hotbar {
         return slot;
     }
 
+    public static List<ItemStack> held(Player player) {
+        List<ItemStack> held = new ArrayList<>();
+        for (int slot = 0; slot < ROW; slot++) {
+            held.add(player.getInventory().getItem(slot));
+        }
+        held.add(player.getOffhandItem());
+        return held;
+    }
+
     public static List<ItemStack> carried(Player player) {
         List<ItemStack> carried = new ArrayList<>();
         Inventory inventory = player.getInventory();

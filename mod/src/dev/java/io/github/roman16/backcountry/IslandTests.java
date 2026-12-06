@@ -25,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -166,11 +165,10 @@ public final class IslandTests {
     @GameTest(template = "empty")
     public static void theYearShowsBearsDenningAndLongSummerDays(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
-        Biome biome = helper.getLevel().getBiome(pos).value();
-        List<Year.Row> rows = Year.events(biome, pos);
+        List<Year.Row> rows = Year.events(pos);
         Year.Row bears = rows.stream().filter(row -> row.id().equals("bears")).findFirst().orElseThrow();
         check(helper, bears.at(JANUARY) == Year.QUIET && bears.at(JUNE) == Year.FULL, "bears were not in their dens in January and about in June");
-        List<Year.Month> climate = Year.climate(biome, pos);
+        List<Year.Month> climate = Year.climate(pos);
         check(helper, climate.get(JUNE - 1).daylightHours() > climate.get(DECEMBER - 1).daylightHours(), "June was no lighter than December");
         check(helper, climate.get(JUNE - 1).highC() > climate.get(JANUARY - 1).highC(), "June was no warmer than January");
         helper.succeed();
@@ -200,7 +198,7 @@ public final class IslandTests {
     @GameTest(template = "empty")
     public static void theYearShowsGreensAndShellfishBlooms(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
-        List<Year.Row> rows = Year.events(helper.getLevel().getBiome(pos).value(), pos);
+        List<Year.Row> rows = Year.events(pos);
         Year.Row greens = rows.stream().filter(row -> row.id().equals("greens")).findFirst().orElseThrow();
         Year.Row shellfish = rows.stream().filter(row -> row.id().equals("shellfish")).findFirst().orElseThrow();
         check(helper, greens.at(MAY) == Year.FULL && greens.at(JANUARY) == Year.NONE, "the greens were not in May alone");

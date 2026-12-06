@@ -42,7 +42,7 @@ abstract class IceThawMixin {
             info.cancel();
             return;
         }
-        if (air <= ice.freezeBelowC() && level.getBiome(pos).is(BiomeTags.IS_RIVER) && level.getBlockState(pos.above()).isAir() && random.nextDouble() < ice.overflowChance()) {
+        if (air <= ice.freezeAtC() && level.getBiome(pos).is(BiomeTags.IS_RIVER) && level.getBlockState(pos.above()).isAir() && random.nextDouble() < ice.overflowChance()) {
             level.setBlockAndUpdate(pos.above(), Things.OVERFLOW.get().defaultBlockState());
         }
     }

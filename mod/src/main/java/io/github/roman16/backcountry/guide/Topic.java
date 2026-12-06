@@ -23,12 +23,23 @@ public enum Topic {
     ICE,
     WAYFINDING("cairn", "blaze"),
     COAST,
-    ROCK;
+    ROCK,
+    ARULAAQ(Chapter.ARULAAQ, "blind");
 
+    private final Optional<Chapter> chapter;
     private final List<String> builds;
 
     Topic(String... builds) {
+        this(null, builds);
+    }
+
+    Topic(Chapter chapter, String... builds) {
+        this.chapter = Optional.ofNullable(chapter);
         this.builds = List.of(builds);
+    }
+
+    public Optional<Chapter> chapter() {
+        return chapter;
     }
 
     public List<String> builds() {

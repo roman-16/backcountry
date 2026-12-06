@@ -65,7 +65,7 @@ public final class Weather {
         RandomGenerator random = random(seed, day);
         LocalDate date = Calendar.date(day);
         double carried = rules.driftCarried();
-        double drift = carried * previousDriftC + Math.sqrt(1 - carried * carried) * driftSpreadC(date) * random.nextGaussian();
+        double drift = bounded(carried * previousDriftC + Math.sqrt(1 - carried * carried) * driftSpreadC(date) * random.nextGaussian());
         boolean wet = random.nextDouble() < usualChance(date);
         int hours = rules.shortestSpellHours() + (int) (random.nextDouble() * (rules.longestSpellHours() - rules.shortestSpellHours() + 1));
         int from = (int) (random.nextDouble() * (HOURS - hours + 1));
@@ -88,6 +88,11 @@ public final class Weather {
             }
         }
         return shares.size() - 1;
+    }
+
+    public static double bounded(double driftC) {
+        Balance.Weather rules = Balance.get().weather();
+        return Math.clamp(driftC, -rules.driftColdestC(), rules.driftWarmestC());
     }
 
     private static double driftSpreadC(LocalDate date) {

@@ -36,7 +36,7 @@ public final class ThinIceBlock extends IceBlock {
             melt(state, level, pos);
             return;
         }
-        if (air <= ice.freezeBelowC() && random.nextDouble() < 1 / (RANDOM_TICKS_A_DAY * ice.thickenDays())) {
+        if (air <= ice.freezeAtC() && random.nextDouble() < 1 / (RANDOM_TICKS_A_DAY * ice.thickenDays())) {
             int thickness = state.getValue(THICKNESS);
             level.setBlockAndUpdate(pos, thickness >= THICKEST ? Blocks.ICE.defaultBlockState() : state.setValue(THICKNESS, thickness + 1));
         }

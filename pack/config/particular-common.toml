@@ -1,3 +1,11 @@
 [general]
 	[general.enabledEffects]
+		coldBreath = false
+		embers = false
 		fireflies = false
+		leafSnow = false
+		pollen = false
+		rainbows = false
+		spores = false
+		tumbleweeds = false
+		updateNotice = false

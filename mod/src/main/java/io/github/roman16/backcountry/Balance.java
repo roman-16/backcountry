@@ -30,9 +30,10 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
     public record Arrows(double bluntAnimals, double bluntBlocks, double bluntDamage, double boneAnimals, double boneBlocks, double boneDamage, double broadheadAnimals,
             double broadheadBlocks, double broadheadDamage) {}
 
-    public record Arulaaq(int answerSeconds, double baitCampBlocks, double duskHour, double farBlocks, double firstLightHour, double glimpseShare, double goneBlocks,
-            double knockBlocks, double lurePerNight, double nearBlocks, int prints, double signPerDay, double stayHours, double trackBlocks, int tries,
-            double vanishBlocks) {}
+    public record Arulaaq(int answerSeconds, double baitCampBlocks, int barkHeight, int barkSearchBlocks, int blindBlocks, double castWaterL, double doorFarBlocks,
+            double doorNearBlocks, int doorSeconds, double duskHour, double farBlocks, double firstLightHour, double glimpseShare, double goneBlocks,
+            double hiddenVanishBlocks, double knockBlocks, double knockHeardBlocks, double lurePerNight, double nearBlocks, int prints, double printsFarBlocks,
+            double printsNearBlocks, double ringBlocks, int sightTries, double signPerDay, double stayHours, int tries, double vanishBlocks, double viewDegrees) {}
 
     public record Bait(double cricketChance, List<Double> cricketMonths, double dryWormChance, double rainWormChance, double wormHours) {}
 
@@ -55,7 +56,7 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
 
     public record Canoe(double calmKmh, double fallChance, double speedShare) {}
 
-    public record Climate(double biomeCPerTemperature, double biomeReferenceTemperature, double coldestHour, List<Double> highsC, double lapseCPerBlock, List<Double> lowsC,
+    public record Climate(double coldestHour, List<Double> highsC, double lapseCPerBlock, List<Double> lowsC,
             int seaLevel) {}
 
     public record Coast(double clamChance, double driftwoodPerDay, double galeKmh, double galeShare, int most, double musselsPerDay, int nestMonth, double nestsPerDay,
@@ -98,7 +99,7 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
 
     public record Hunting(double bleedHours, double bloodChance, double bloodDays, double carryKg, double dressClicksPerKg, double fatalHours, int fleeBlocks, double fleeSpeed, double heavyChestHit, double heavyPower, double organKg, double quillDamage, double scavengedDays, double strongBmi, double strongEnergy, int wolfKeepOffBlocks, double woundShare) {}
 
-    public record Ice(List<Double> breakupMonths, double crackChance, double freezeBelowC, double overflowChance, double overflowWetness, double rotChance,
+    public record Ice(List<Double> breakupMonths, double crackChance, double freezeAtC, double overflowChance, double overflowWetness, double rotChance,
             double thawAboveC, double thickSledKg, double thickenDays, double thinLoadKg) {}
 
     public record Kit(double bowSawSpeed, int broadheads, int ferroRodStrikes, int hooks, int monoLines, int pemmican, int picks, int pilotBread, int rope, double sharpenShare,
@@ -148,7 +149,7 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
     public record Smoker(double batchHours, double burnRate, double risingHours) {}
 
     public record Snow(double airStepC, double bodySinkShare, int chunksATick, double coldLayersPerHour, int deepLayers, int deepestLayers, List<Double> fallLayersPerHour, double frostbiteBlocks, double landingShare, int leafLayers,
-            double meltLayersPerCHour, double sinkShare, double slowShare, double treeShare) {}
+            double meltLayersPerCHour, double settleSharePerHour, double sinkShare, double slowShare, double treeShare) {}
 
     public record Spirits(double arrivalShare, double auroraPerHour, double bigCatch, double bigCatchKg, double bottomShare, double coldPerHour,
             double comfortCeiling, double companyBlocks, double companyPerHour, double darkLight, double darkPerHour, double firePerHour, double foodMemoryDays, double highHealing, double highShare,
@@ -182,10 +183,10 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
     public record Water(int boilSeconds, double bottleL, double glassL, int knockoutSeconds, double needLDay, double potL, float thirstDamage, double thirstL) {}
 
     public record Weather(int blizzardFogBlocks, double blizzardWhiteout, double blizzardWindKmh, double breathBelowC, double clearBelow, double cloudyAbove,
-            double cloudySwing, double driftCarried, double driftSummerC, double driftWinterC, double dryWindKmh, double forecastChanceNoise, double forecastErrorCPerDay,
+            double cloudySwing, double driftCarried, double driftColdestC, double driftSummerC, double driftWarmestC, double driftWinterC, double dryWindKmh, double forecastChanceNoise, double forecastErrorCPerDay,
             double forecastSkillLostPerDay, double forecastWindErrorKmhPerDay, double highestWindKmh, List<Double> intensityShares, int longestSpellHours,
             double overcast, List<Double> precipitationDays, int shortestSpellHours, double snowBelowC, int stormFirstMonth, int stormLastMonth, double stormShare,
-            List<Double> wetShares, double wetWindKmh) {}
+            List<Double> wetShares, double wetWindKmh, double windHeardKmh, double windHowlRiseKmh, double windRoofedShare, double windRoomShare) {}
 
     public record Work(Map<String, Double> building, Map<String, Double> carving, Map<String, Double> knotting, Map<String, Double> sewing) {}
 

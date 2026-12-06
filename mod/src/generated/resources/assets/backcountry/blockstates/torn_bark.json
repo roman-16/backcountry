@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,hair=false": {
+      "model": "backcountry:block/torn_bark"
+    },
+    "facing=north,hair=true": {
+      "model": "backcountry:block/torn_bark_hair"
+    },
+    "facing=east,hair=false": {
+      "model": "backcountry:block/torn_bark",
+      "y": 90
+    },
+    "facing=east,hair=true": {
+      "model": "backcountry:block/torn_bark_hair",
+      "y": 90
+    },
+    "facing=south,hair=false": {
+      "model": "backcountry:block/torn_bark",
+      "y": 180
+    },
+    "facing=south,hair=true": {
+      "model": "backcountry:block/torn_bark_hair",
+      "y": 180
+    },
+    "facing=west,hair=false": {
+      "model": "backcountry:block/torn_bark",
+      "y": 270
+    },
+    "facing=west,hair=true": {
+      "model": "backcountry:block/torn_bark_hair",
+      "y": 270
+    }
+  }
+}

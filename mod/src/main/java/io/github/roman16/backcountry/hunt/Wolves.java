@@ -8,6 +8,7 @@ import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -24,6 +25,10 @@ public final class Wolves {
     private static final double TROT = 1.25;
 
     private Wolves() {}
+
+    public static boolean fightBack(Entity animal) {
+        return WARY.contains(BuiltInRegistries.ENTITY_TYPE.getKey(animal.getType()));
+    }
 
     @SubscribeEvent
     static void joined(EntityJoinLevelEvent event) {

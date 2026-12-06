@@ -1,15 +1,18 @@
 package io.github.roman16.backcountry.trap;
 
 import com.mojang.serialization.MapCodec;
+import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.guide.Deed;
 import io.github.roman16.backcountry.guide.FieldNotes;
 import io.github.roman16.backcountry.guide.Guide;
+import io.github.roman16.backcountry.survivor.Team;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -156,7 +159,8 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof TrapEntity trap) {
             if (trap.caught().isEmpty()) {
-                player.displayClientMessage(Component.translatable(trap.bait().isEmpty() ? "message.backcountry.trap_set" : "message.backcountry.trap_set_baited"), true);
+                Component set = Component.translatable(trap.bait().isEmpty() ? "message.backcountry.trap_set" : "message.backcountry.trap_set_baited");
+                player.displayClientMessage(kind.keepsMiceOff() ? Component.translatable("message.backcountry.trap_and", set, guarding(level, pos)) : set, true);
             } else {
                 ItemStack taken = trap.take();
                 player.displayClientMessage(Component.translatable("message.backcountry.trap_took", taken.getHoverName()), true);
@@ -181,6 +185,17 @@ public final class TrapBlock extends BaseEntityBlock implements SimpleWaterlogge
             trap.contents().forEach(stack -> Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack));
         }
         super.onRemove(state, level, pos, newState, moved);
+    }
+
+    private static Component guarding(Level level, BlockPos trap) {
+        int reach = Balance.get().traps().miceBlocks();
+        long caches = level instanceof ServerLevel server ? Team.get(server.getServer()).caches().stream()
+                .filter(cache -> Math.abs(cache.getX() - trap.getX()) <= reach && Math.abs(cache.getY() - trap.getY()) <= reach && Math.abs(cache.getZ() - trap.getZ()) <= reach)
+                .count() : 0;
+        if (caches == 0) {
+            return Component.translatable("message.backcountry.trap_guards_none", reach);
+        }
+        return caches == 1 ? Component.translatable("message.backcountry.trap_guards_one", reach) : Component.translatable("message.backcountry.trap_guards", caches, reach);
     }
 
     public static boolean guards(Level level, BlockPos cache, int reach) {

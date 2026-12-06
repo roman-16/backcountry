@@ -47,7 +47,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -73,7 +72,6 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
@@ -367,8 +365,9 @@ public final class BackcountryTests {
         check(helper, carried.stream().anyMatch(stack -> stack.is(Things.PILOT_BREAD.get()) && stack.getCount() == Balance.get().kit().pilotBread()),
                 "the picked Pilot Bread is missing");
         check(helper, Worn.BACK.get(player).is(Things.CANVAS_PACK.get()), "the new survivor wears no Canvas Pack");
+        check(helper, Worn.HEADLAMP.get(player).is(Things.HEADLAMP.get()), "the new survivor wears no Headlamp");
         check(helper, carried.stream().anyMatch(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith("sleeping_bag"))
-                && carried.stream().anyMatch(stack -> stack.is(Things.MED_KIT.get())) && carried.stream().anyMatch(stack -> stack.is(Things.HEADLAMP.get()))
+                && carried.stream().anyMatch(stack -> stack.is(Things.MED_KIT.get()))
                 && carried.stream().noneMatch(stack -> stack.is(Items.IRON_AXE)), "the arrival carries " + carried);
         helper.succeed();
     }
@@ -483,10 +482,8 @@ public final class BackcountryTests {
     }
 
     @GameTest(template = "empty")
-    public static void aYearOfWeatherIsAnchorages(GameTestHelper helper) {
+    public static void aYearOfWeatherIsFairbanks(GameTestHelper helper) {
         Balance.Weather rules = Balance.get().weather();
-        var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        Biome taiga = biomes.getOrThrow(Biomes.TAIGA);
         BlockPos sea = new BlockPos(0, Balance.get().climate().seaLevel(), 0);
         int years = 64;
         int[] days = new int[12];
@@ -494,6 +491,7 @@ public final class BackcountryTests {
         int blizzards = 0;
         int thunderstorms = 0;
         double coldest = Double.MAX_VALUE;
+        double warmestWinter = -Double.MAX_VALUE;
         for (int day = 0; day < years * Balance.get().year().days(); day++) {
             Day weather = Weather.drawn(1, day);
             LocalDate date = Calendar.date(day);
@@ -501,7 +499,11 @@ public final class BackcountryTests {
             days[month]++;
             wet[month] += weather.wet() ? 1 : 0;
             for (int hour = 0; hour <= Weather.HOURS; hour++) {
-                coldest = Math.min(coldest, Climate.airC(taiga, sea, day, hour, weather.driftC(), weather.cloud()));
+                double air = Climate.airC(sea, day, hour, weather.driftC(), weather.cloud());
+                coldest = Math.min(coldest, air);
+                if (date.getMonthValue() == 12 || date.getMonthValue() <= 2) {
+                    warmestWinter = Math.max(warmestWinter, air);
+                }
             }
             if (weather.thunder()) {
                 thunderstorms++;
@@ -509,16 +511,17 @@ public final class BackcountryTests {
             }
             double middle = (weather.fromHour() + weather.toHour()) / 2.0;
             if (weather.wet() && weather.windKmh() >= rules.blizzardWindKmh()
-                    && Climate.airC(taiga, sea, day, middle, weather.driftC(), weather.cloud()) <= rules.snowBelowC()) {
+                    && Climate.airC(sea, day, middle, weather.driftC(), weather.cloud()) <= rules.snowBelowC()) {
                 blizzards++;
             }
         }
         for (int month = 0; month < 12; month++) {
             double share = wet[month] / (double) days[month];
-            double anchorage = rules.precipitationDays().get(month) / LocalDate.of(2001, month + 1, 1).lengthOfMonth();
-            check(helper, Math.abs(share - anchorage) <= anchorage / 4, "month " + (month + 1) + " was wet on " + share + " of its days, Anchorage on " + anchorage);
+            double fairbanks = rules.precipitationDays().get(month) / LocalDate.of(2001, month + 1, 1).lengthOfMonth();
+            check(helper, Math.abs(share - fairbanks) <= fairbanks / 4, "month " + (month + 1) + " was wet on " + share + " of its days, Fairbanks on " + fairbanks);
         }
-        check(helper, coldest <= -28 && coldest >= -40, "the coldest sea-level taiga air in " + years + " years was " + coldest + " °C");
+        check(helper, coldest <= -38 && coldest >= -44, "the coldest sea-level air in " + years + " years was " + coldest + " °C");
+        check(helper, warmestWinter < 0, "the warmest sea-level air from December to February in " + years + " years was " + warmestWinter + " °C");
         double blizzardsAYear = blizzards / (double) years;
         double thunderstormsAYear = thunderstorms / (double) years;
         check(helper, blizzardsAYear >= 0.5 && blizzardsAYear <= 4, blizzardsAYear + " blizzards a year");

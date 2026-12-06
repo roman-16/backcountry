@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -94,7 +95,7 @@ public final class Spirits {
             comfort += rules.sunPerHour();
             causes |= Cause.SUN.bit();
         }
-        if (level.isNight() && sky && !level.isRaining() && !asleep && Climate.snows(level, level.getBiome(head).value(), head)) {
+        if (level.isNight() && sky && !level.isRaining() && !asleep && Climate.snows(level, head)) {
             rate += rules.auroraPerHour();
             causes |= Cause.AURORA.bit();
         }
@@ -130,6 +131,18 @@ public final class Spirits {
             add(body, -Math.min(rules.settlePerDay() * hours / HOURS_A_DAY, body.spirits - ceiling));
         }
         add(body, rate * hours);
+    }
+
+    public static long timesEaten(ServerPlayer player, Body body, Item item) {
+        long since = player.level().getGameTime() - (long) (Balance.get().spirits().foodMemoryDays() * TICKS_A_DAY);
+        String id = BuiltInRegistries.ITEM.getKey(item).toString();
+        long times = 0;
+        for (int i = 0; i < body.mealItems.size(); i++) {
+            if (body.mealItems.get(i).equals(id) && body.mealTicks.get(i) >= since) {
+                times++;
+            }
+        }
+        return times;
     }
 
     public static void ate(ServerPlayer player, Body body, ItemStack stack) {

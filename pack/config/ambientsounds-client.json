@@ -1,0 +1,32 @@
+{
+  "regions": {
+    "cold": {
+      "wind.light-wind": 0
+    },
+    "cold_artic": {
+      "heavy-wind": 0
+    },
+    "desert": {
+      "wind.light-wind": 0
+    },
+    "highland": {
+      "heavy-wind": 0,
+      "wind-in-leaves": 0
+    },
+    "mesa": {
+      "wind-mesa": 0
+    },
+    "ocean": {
+      "wind.light-wind": 0
+    },
+    "sky": {
+      "wind.light-wind": 0
+    },
+    "storm_away": {
+      "howling-wind": 0
+    },
+    "storm_close": {
+      "wind": 0
+    }
+  }
+}

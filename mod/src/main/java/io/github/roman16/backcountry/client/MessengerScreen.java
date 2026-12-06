@@ -44,7 +44,6 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.biome.Biome;
 import net.neoforged.fml.ModList;
 import org.lwjgl.glfw.GLFW;
 
@@ -629,8 +628,8 @@ public final class MessengerScreen extends Screen {
         return Component.translatable("messenger.backcountry.wind_value", Math.round(windKmh), Words.compass(from));
     }
 
-    private static boolean shown(Chapter chapter) {
-        return !chapter.optional() || ClientState.noted(Arulaaq.NOTE);
+    static boolean shown(Chapter chapter) {
+        return !chapter.optional() || ClientState.guide.started(chapter);
     }
 
     private Task chosenTask(GuideView guide) {
@@ -869,9 +868,8 @@ public final class MessengerScreen extends Screen {
 
     private void year(GuiGraphics graphics, int y, int mouseX, int mouseY) {
         BlockPos pos = minecraft.player.blockPosition();
-        Biome biome = minecraft.level.getBiome(pos).value();
-        List<Year.Month> climate = Year.climate(biome, pos);
-        List<Year.Row> events = Year.events(biome, pos);
+        List<Year.Month> climate = Year.climate(pos);
+        List<Year.Row> events = Year.events(pos);
         int now = month();
         List<Component> labels = new ArrayList<>(List.of(Component.translatable("messenger.backcountry.year.high"), Component.translatable("messenger.backcountry.year.low"),
                 Component.translatable("messenger.backcountry.year.daylight"), Component.translatable("messenger.backcountry.year.wet_days")));

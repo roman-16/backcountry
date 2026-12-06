@@ -7,6 +7,7 @@ import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.body.Rooms;
 import io.github.roman16.backcountry.client.Words;
 import io.github.roman16.backcountry.survivor.Team;
+import io.github.roman16.backcountry.trap.TrapBlock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -95,6 +96,10 @@ public final class CacheEntity extends BaseContainerBlockEntity implements Inspe
         public String key() {
             return "cache.backcountry." + name().toLowerCase(Locale.ROOT);
         }
+    }
+
+    public boolean guarded() {
+        return level != null && TrapBlock.guards(level, worldPosition, Balance.get().traps().miceBlocks());
     }
 
     public Reach reach() {

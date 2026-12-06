@@ -402,6 +402,60 @@ def blocks():
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": {"model": f"backcountry:block/{name}"}}})
 
 
+def arulaaq():
+    for hair in ("false", "true"):
+        name = "torn_bark_hair" if hair == "true" else "torn_bark"
+        mark = plane([3, 0, 15.9], [13, 16, 15.9], "#mark")
+        del mark["faces"]["south"]
+        model(
+            name,
+            {"mark": f"backcountry:block/{name}", "particle": "backcountry:block/torn_bark"},
+            [mark],
+            render_type="minecraft:cutout",
+        )
+    write_json(
+        ASSETS / "blockstates/torn_bark.json",
+        {
+            "variants": {
+                f"facing={facing},hair={hair}": {
+                    "model": f"backcountry:block/torn_bark{'_hair' if hair == 'true' else ''}",
+                    **({"y": turn} if turn else {}),
+                }
+                for facing, turn in FACINGS.items()
+                for hair in ("false", "true")
+            }
+        },
+    )
+    for half in ("lower", "upper"):
+        model(
+            f"brush_blind_{half}",
+            {
+                "boughs": f"backcountry:block/brush_blind_{half}",
+                "particle": "backcountry:block/brush_blind_lower",
+                "post": "minecraft:block/spruce_log",
+            },
+            [
+                box([0, 0, 7], [16, 16, 9], "#boughs"),
+                box([1, 0, 9], [3, 16, 11], "#post"),
+                box([13, 0, 9], [15, 16, 11], "#post"),
+            ],
+            render_type="minecraft:cutout",
+        )
+    write_json(
+        ASSETS / "blockstates/brush_blind.json",
+        {
+            "variants": {
+                f"facing={facing},half={half}": {
+                    "model": f"backcountry:block/brush_blind_{half}",
+                    **({"y": turn} if turn else {}),
+                }
+                for facing, turn in FACINGS.items()
+                for half in ("lower", "upper")
+            }
+        },
+    )
+
+
 def goose_nest():
     walls = [
         box([2, 0, 2], [4, 3, 14], "#nest", cull=("down",)),
@@ -1358,6 +1412,7 @@ def main():
         blocks()
         food()
         hunting()
+        arulaaq()
         traps()
         sounds()
         woodpile()

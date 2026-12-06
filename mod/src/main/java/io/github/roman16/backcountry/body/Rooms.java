@@ -97,13 +97,8 @@ public final class Rooms {
         if (!wall(level, pos, level.getBlockState(pos))) {
             return pos;
         }
-        for (Direction direction : Direction.values()) {
-            BlockPos next = pos.relative(direction);
-            if (!wall(level, next, level.getBlockState(next))) {
-                return next;
-            }
-        }
-        return null;
+        BlockPos head = pos.above();
+        return wall(level, head, level.getBlockState(head)) ? null : head;
     }
 
     private static Room measure(Level level, BlockPos pos) {

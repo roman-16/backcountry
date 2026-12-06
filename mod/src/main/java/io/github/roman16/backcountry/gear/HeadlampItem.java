@@ -11,7 +11,6 @@ import io.github.roman16.backcountry.client.Words;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -20,25 +19,25 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
-public final class HeadlampItem extends ArmorItem {
+public final class HeadlampItem extends Item implements ICurioItem {
     private static final int TICKS_A_SECOND = 20;
     private static final double TICKS_AN_HOUR = 1000;
     private static final int MINUTES_AN_HOUR = 60;
     private static final int WINDING = 72000;
     private static final int BAR_WIDTH = 13;
 
-    public HeadlampItem(Holder<ArmorMaterial> material, Properties properties) {
-        super(material, Type.HELMET, properties.stacksTo(1).component(Things.CHARGE.get(), (float) Balance.get().headlamp().chargeHours()).component(Things.LIGHT.get(), 0));
+    public HeadlampItem(Properties properties) {
+        super(properties.stacksTo(1).component(Things.CHARGE.get(), (float) Balance.get().headlamp().chargeHours()).component(Things.LIGHT.get(), 0));
     }
 
     public static double charge(ItemStack stack) {
@@ -74,13 +73,25 @@ public final class HeadlampItem extends ArmorItem {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        if (level.isClientSide || !(entity instanceof ServerPlayer player) || entity.tickCount % TICKS_A_SECOND != 0) {
-            return;
+    public void curioTick(SlotContext slot, ItemStack stack) {
+        if (slot.entity() instanceof ServerPlayer player && player.tickCount % TICKS_A_SECOND == 0) {
+            if (Metabolism.lives(player)) {
+                shine(player, stack, TICKS_A_SECOND);
+            } else {
+                darken(stack);
+            }
         }
-        if (player.getItemBySlot(EquipmentSlot.HEAD) == stack && Metabolism.lives(player)) {
-            shine(player, stack, TICKS_A_SECOND);
-        } else if (stack.getOrDefault(Things.LIGHT.get(), 0) != 0) {
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (!level.isClientSide && entity.tickCount % TICKS_A_SECOND == 0) {
+            darken(stack);
+        }
+    }
+
+    private static void darken(ItemStack stack) {
+        if (stack.getOrDefault(Things.LIGHT.get(), 0) != 0) {
             stack.set(Things.LIGHT.get(), 0);
         }
     }

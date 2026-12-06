@@ -43,6 +43,6 @@ public final class HoodLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
         Minecraft minecraft = Minecraft.getInstance();
         boolean seenFromInside = player == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson();
-        return player.getItemBySlot(EquipmentSlot.CHEST).is(Things.FUR_PARKA.get()) && (head.isEmpty() || head.is(Things.HEADLAMP.get())) && !seenFromInside;
+        return player.getItemBySlot(EquipmentSlot.CHEST).is(Things.FUR_PARKA.get()) && head.isEmpty() && !seenFromInside;
     }
 }

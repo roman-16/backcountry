@@ -10,6 +10,7 @@ import io.github.roman16.backcountry.gear.WaterVesselItem;
 import io.github.roman16.backcountry.guide.FieldNotes;
 import io.github.roman16.backcountry.hunt.CarcassBlock;
 import io.github.roman16.backcountry.hunt.CarcassEntity;
+import io.github.roman16.backcountry.hunt.TornBarkBlock;
 import io.github.roman16.backcountry.hunt.TrackBlock;
 import io.github.roman16.backcountry.hunt.TrackEntity;
 import io.github.roman16.backcountry.hunt.Tracks;
@@ -63,6 +64,8 @@ public final class JadeLink implements IWailaPlugin {
         registration.registerBlockComponent(new Lines(Inspect.POT, JadeLink::pot), CampPotBlock.class);
         registration.registerBlockComponent(new Lines(Inspect.CAMPFIRE, JadeLink::campfire), FireBlock.class);
         registration.registerBlockComponent(new Lines(Inspect.SIGN, JadeLink::sign), TrackBlock.class);
+        registration.registerBlockComponent(new Lines(Inspect.TORN_BARK, (tooltip, accessor, data) -> tooltip.add(Component.translatable("sign.backcountry.arulaaq.bark"))),
+                TornBarkBlock.class);
         registration.registerBlockComponent(new Lines(Inspect.CARCASS, JadeLink::carcass), CarcassBlock.class);
         registration.registerBlockComponent(new WaterName(), LiquidBlock.class);
         registration.registerBlockComponent(new Lines(Inspect.LINES, JadeLink::lines), Block.class);
@@ -75,10 +78,10 @@ public final class JadeLink implements IWailaPlugin {
         });
         registration.addTooltipCollectedCallback(LAST, (box, accessor) -> {
             ITooltip tooltip = box.getTooltip();
-            boolean named = !(accessor instanceof BlockAccessor block && (block.getBlock() instanceof TrackBlock || block.getBlock() instanceof LiquidBlock));
+            boolean named = !(accessor instanceof BlockAccessor block && (block.getBlock() instanceof TrackBlock || block.getBlock() instanceof TornBarkBlock || block.getBlock() instanceof LiquidBlock));
             List<IElement> name = named ? unknown(accessor).<List<IElement>>map(unknown -> List.of(IElementHelper.get().text(unknown)))
                     .orElseGet(() -> List.copyOf(tooltip.get(JadeIds.CORE_OBJECT_NAME))) : List.of();
-            List<IElement> state = List.of(Inspect.POT, Inspect.CAMPFIRE, Inspect.SIGN, Inspect.CARCASS, Inspect.WATER_KIND).stream().flatMap(id -> tooltip.get(id).stream()).toList();
+            List<IElement> state = List.of(Inspect.POT, Inspect.CAMPFIRE, Inspect.SIGN, Inspect.TORN_BARK, Inspect.CARCASS, Inspect.WATER_KIND).stream().flatMap(id -> tooltip.get(id).stream()).toList();
             List<IElement> mod = List.copyOf(tooltip.get(JadeIds.CORE_MOD_NAME));
             tooltip.clear();
             tooltip.add(name);

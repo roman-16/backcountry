@@ -9,6 +9,7 @@ import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 public enum Worn {
     BACK("back"),
     HANDS("hands"),
+    HEADLAMP("headlamp"),
     NECK("necklace");
 
     public final String slot;

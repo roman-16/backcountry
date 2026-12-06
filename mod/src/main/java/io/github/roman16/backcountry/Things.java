@@ -74,12 +74,14 @@ import io.github.roman16.backcountry.hunt.Animal;
 import io.github.roman16.backcountry.hunt.Arulaaq;
 import io.github.roman16.backcountry.hunt.Bird;
 import io.github.roman16.backcountry.hunt.BloodBlock;
+import io.github.roman16.backcountry.hunt.BrushBlindBlock;
 import io.github.roman16.backcountry.hunt.CarcassBlock;
 import io.github.roman16.backcountry.hunt.CarcassEntity;
 import io.github.roman16.backcountry.hunt.CarcassItem;
 import io.github.roman16.backcountry.hunt.HuntArrowItem;
 import io.github.roman16.backcountry.hunt.HuntingBowItem;
 import io.github.roman16.backcountry.hunt.MooseCallItem;
+import io.github.roman16.backcountry.hunt.TornBarkBlock;
 import io.github.roman16.backcountry.hunt.TrackBlock;
 import io.github.roman16.backcountry.hunt.TrackEntity;
 import io.github.roman16.backcountry.hunt.Tracks;
@@ -118,6 +120,7 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -267,11 +270,6 @@ public final class Things {
             defense.put(type, 0);
         }
     }), 0, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.EMPTY, List.of(new ArmorMaterial.Layer(Backcountry.id("snowshoes"))), 0, 0));
-    public static final Holder<ArmorMaterial> HEADLAMP_STRAP = ARMOR_MATERIALS.register("headlamp", () -> new ArmorMaterial(Util.make(new EnumMap<>(ArmorItem.Type.class), defense -> {
-        for (ArmorItem.Type type : ArmorItem.Type.values()) {
-            defense.put(type, 0);
-        }
-    }), 0, SoundEvents.ARMOR_EQUIP_GENERIC, () -> Ingredient.EMPTY, List.of(new ArmorMaterial.Layer(Backcountry.id("headlamp"))), 0, 0));
 
     public static final DeferredBlock<FireBlock> CAMPFIRE = BLOCKS.registerBlock("campfire", FireBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PODZOL).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).lightLevel(FireBlock::light)
@@ -323,6 +321,10 @@ public final class Things {
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
     public static final DeferredBlock<BlazeBlock> BLAZE = BLOCKS.registerBlock("blaze", BlazeBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).noCollission().strength(0.5F).sound(SoundType.WOOD).noLootTable().randomTicks().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<TornBarkBlock> TORN_BARK = BLOCKS.registerBlock("torn_bark", TornBarkBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).noCollission().strength(0.5F).sound(SoundType.WOOD).noLootTable().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<BrushBlindBlock> BRUSH_BLIND = BLOCKS.registerBlock("brush_blind", BrushBlindBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.5F).sound(SoundType.GRASS).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<CairnBlock> CAIRN = BLOCKS.registerBlock("cairn", CairnBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1).sound(SoundType.STONE).noOcclusion().pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<DriftwoodBlock> DRIFTWOOD = BLOCKS.registerBlock("driftwood", DriftwoodBlock::new,
@@ -430,7 +432,7 @@ public final class Things {
     public static final DeferredItem<Item> GAME_GUTS = ITEMS.registerItem("game_guts", properties -> new BaitItem(MEAT_BAIT, false, properties), edible());
     public static final DeferredItem<BlockItem> GILL_NET_ITEM = ITEMS.registerSimpleBlockItem(GILL_NET);
     public static final DeferredItem<Item> HARDWOOD = ITEMS.registerItem("hardwood", properties -> new FirewoodItem(properties, true), new Item.Properties());
-    public static final DeferredItem<Item> HEADLAMP = ITEMS.registerItem("headlamp", properties -> new HeadlampItem(HEADLAMP_STRAP, properties), new Item.Properties());
+    public static final DeferredItem<Item> HEADLAMP = ITEMS.registerItem("headlamp", HeadlampItem::new, new Item.Properties());
     public static final DeferredItem<Item> CLAMS = food("clams");
     public static final DeferredItem<Item> COOKED_CLAMS = food("cooked_clams");
     public static final DeferredItem<Item> COOKED_GOOSE_EGG = food("cooked_goose_egg");
@@ -470,6 +472,10 @@ public final class Things {
     public static final DeferredItem<Item> MOUSE_DROPPINGS = ITEMS.registerSimpleItem("mouse_droppings", new Item.Properties());
     public static final DeferredItem<BlockItem> MOUSE_TRAP_ITEM = ITEMS.registerSimpleBlockItem(MOUSE_TRAP);
     public static final DeferredItem<Item> PELT = ITEMS.registerSimpleItem("pelt", new Item.Properties());
+    public static final DeferredItem<Item> PRINT_CAST = ITEMS.registerSimpleItem("print_cast", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> LONG_DARK_HAIR = ITEMS.registerSimpleItem("long_dark_hair", new Item.Properties());
+    public static final DeferredItem<DoubleHighBlockItem> BRUSH_BLIND_ITEM = ITEMS.registerItem("brush_blind", properties -> new DoubleHighBlockItem(BRUSH_BLIND.get(), properties),
+            new Item.Properties());
     public static final DeferredItem<Item> PILOT_BREAD = ITEMS.registerSimpleItem("pilot_bread",
             new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1F).build()));
     public static final DeferredItem<Item> PLANT_FIBRE = ITEMS.registerItem("plant_fibre", PlantFibreItem::new, new Item.Properties());

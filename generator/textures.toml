@@ -2141,7 +2141,7 @@ rows = [
 ]
 
 [drawn."backcountry:block/blaze"]
-palette = { k = "5a3e1e", m = "b49a68", w = "d6be8c", l = "e4d0a4" }
+palette = { k = "3b2713", m = "705934", w = "7d5d37", l = "866238" }
 rows = [
   "................",
   "................",
@@ -2162,7 +2162,7 @@ rows = [
 ]
 
 [drawn."backcountry:block/blaze_pitch"]
-palette = { k = "5a3e1e", m = "b49a68", w = "d6be8c", l = "e4d0a4", a = "b4661a", p = "e89a30" }
+palette = { k = "3b2713", m = "705934", w = "7d5d37", l = "866238", a = "8a4e14", p = "b4721e" }
 rows = [
   "................",
   "................",
@@ -3673,6 +3673,27 @@ rows = [
   "................",
 ]
 
+[drawn."backcountry:slot/headlamp"]
+palette = { o = "555555" }
+rows = [
+  "................",
+  "................",
+  "....oooooooo....",
+  "...o........o...",
+  "..o..........o..",
+  ".o............o.",
+  ".o............o.",
+  ".o....oooo....o.",
+  ".o...o....o...o.",
+  ".oooo......oooo.",
+  "....o......o....",
+  ".....o....o.....",
+  "......oooo......",
+  "................",
+  "................",
+  "................",
+]
+
 [drawn."backcountry:misc/binoculars"]
 palette = { B = "000000", r = "1b1e1d" }
 rows = [
@@ -3826,6 +3847,132 @@ rows = [
   "................",
 ]
 
+[drawn."backcountry:block/torn_bark"]
+palette = { D = "795b37", E = "826038", F = "866238", G = "61512d", H = "3b2713" }
+rows = [
+  "......HDDH......",
+  ".....HDEED......",
+  ".....DEFDDH.....",
+  "....HDEGDED.....",
+  "....DEFGEDDH....",
+  "....DEDGDEGD....",
+  "...HDEDGDEGDH...",
+  "...DFEDGDEGDD...",
+  "...DEDGDDEGED...",
+  "...DEDGDEFGDD...",
+  "...HDDGDEDGDH...",
+  "....DEGDEDGD....",
+  "....HDGDDEGH....",
+  ".....DHDDHD.....",
+  ".....H..H..H....",
+  "................",
+]
+
+[drawn."backcountry:block/torn_bark_hair"]
+palette = { D = "795b37", E = "826038", F = "866238", G = "61512d", H = "3b2713", K = "1e1612", L = "33261b" }
+rows = [
+  "......HDDH......",
+  ".....HDEED......",
+  ".....DEFDDH.....",
+  "....HDEGDED.....",
+  "....DEFKEDDH....",
+  "....DEDGLEGD....",
+  "...HDEDGDKGDH...",
+  "...DFEDKDEGDD...",
+  "...DEDGLDEKED...",
+  "...DEDGKEFGLD...",
+  "...HDDGDLDGDH...",
+  "....DEKDEDKD....",
+  "....HDGLDEGH....",
+  ".....DKDDLD.....",
+  ".....HK.HL.H....",
+  "......K...L.....",
+]
+
+[drawn."backcountry:block/brush_blind_lower"]
+palette = { a = "192819", b = "1e2f1e", c = "203320", d = "345334", e = "3a5b3a", f = "3b5c3b", t = "8c6d46" }
+rows = [
+  "dedcfdebdfedcdef",
+  "efbdedfcedbfedcd",
+  "dcfedbedfcedbfed",
+  "fedcdefbdecdfebd",
+  "bdefcedfbedfcdeb",
+  "edcfdbefedcbdfed",
+  "dfebedcdfbedecfd",
+  "tttttttttttttttt",
+  "cedfbdecfdebdfce",
+  "fdbedcfedbcfedbd",
+  "dcefdb.edfcdbe.f",
+  "efdbc.dfcedbfdce",
+  "bdec.dfedbc.fedb",
+  "edf.cedb.fdcebd.",
+  "c.bde.fd.c.edf.e",
+  "..d..e..c..d..b.",
+]
+
+[drawn."backcountry:block/brush_blind_upper"]
+palette = { a = "192819", b = "1e2f1e", c = "203320", d = "345334", e = "3a5b3a", f = "3b5c3b", t = "8c6d46" }
+rows = [
+  "..d....e...d....",
+  ".de..d.ef..dc.e.",
+  "dedc.debfd.edcef",
+  "efbdedfcedbfedcd",
+  "dcfedbedfcedbfed",
+  "fedcdefbdecdfebd",
+  "bdefcedfbedfcdeb",
+  "tttttttttttttttt",
+  "edcfdbefedcbdfed",
+  "dfebedcdfbedecfd",
+  "cedfbdecfdebdfce",
+  "fdbedcfedbcfedbd",
+  "dcefdbaedfcdbeaf",
+  "efdbcadfcedbfdce",
+  "bdecadfedbcafedb",
+  "edfacedbafdcebda",
+]
+
+[drawn."backcountry:item/brush_blind"]
+palette = { G = "553a1f", H = "2e1c0a", a = "192819", b = "1e2f1e", c = "203320", d = "345334", e = "3a5b3a", f = "3b5c3b", t = "8c6d46" }
+rows = [
+  "................",
+  "...G........G...",
+  "..bGbbbbbbbbGb..",
+  ".bdGefdedfedGda.",
+  ".beGdbfedbdeGea.",
+  ".bdGfedcfedcGfa.",
+  ".beGttttttttGea.",
+  ".bdGdefbdedfGda.",
+  ".bfGcdedfcdeGfa.",
+  ".bdGedfbedbdGea.",
+  "..aGaaaaaaaaGa..",
+  "...G........G...",
+  "...G........G...",
+  "...H........H...",
+  "................",
+  "................",
+]
+
+[drawn."backcountry:item/print_cast"]
+palette = { F = "a1a7b1", H = "afb9d6", d = "40445a", m = "757d90", n = "5e6c8d", o = "373944" }
+rows = [
+  "................",
+  "....dddddddd....",
+  "...dHHHFFFFFd...",
+  "..dHFdFdFdFdFo..",
+  "..dHFFFFFFFdFo..",
+  "..dFFmmmmmmFFo..",
+  "..dFmnnnnnnmFo..",
+  "..dFmnnnnnnmFo..",
+  "..dFFmnnnnnmFo..",
+  "..dFFmnnnnmFFo..",
+  "..oFFFmnnnmFFo..",
+  "..oFFFmnnnmFFo..",
+  "..oFFFFmmmFFFo..",
+  "..oFFFFFFFFFFo..",
+  "...oFFFFFFFFo...",
+  "....oooooooo....",
+]
+
 [tinted."backcountry:block/driftwood"]
 base = "block/stripped_oak_log"
 colour = "6e6a64,d8d4cc"
@@ -3858,6 +4005,10 @@ rows = [
   "..obdddddbbo....",
   "...ooooooooo....",
 ]
+
+[tinted."backcountry:item/long_dark_hair"]
+base = "item/string"
+colour = "1a120c,5a3f2b"
 
 [recoloured."backcountry:item/cooked_clams"]
 base = "backcountry:item/clams"
@@ -8491,7 +8642,7 @@ colour = "b4c890"
 base = "block/oak_leaves"
 colour = "c49a5c"
 
-[drawn."backcountry:models/armor/headlamp_layer_1"]
+[drawn."backcountry:entity/worn/headlamp"]
 palette = { k = "3a3a3a", K = "2a2a2a", h = "9a9a9a", g = "6a6a6a", y = "fff0a0", Y = "ffffff" }
 rows = [
   "................................................................",
