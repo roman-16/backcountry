@@ -12,6 +12,7 @@ import io.github.roman16.backcountry.weather.Day;
 import io.github.roman16.backcountry.weather.Snow;
 import io.github.roman16.backcountry.weather.SnowCover;
 import io.github.roman16.backcountry.weather.Weather;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -19,6 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -164,6 +166,36 @@ public final class SnowTests {
             check(helper, level.getBlockState(grass).is(Blocks.TALL_GRASS) && level.getBlockState(grass.above()).getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER,
                     "the tall grass did not come back whole after the thaw");
         }).thenSucceed();
+    }
+
+    @GameTest(template = "empty", batch = "snow")
+    public static void snowLiesLevelOverWhatHasNoBodyAndGivesItBack(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<BlockState> small = List.of(block("projectvibrantjourneys:beached_kelp"), block("projectvibrantjourneys:seashells"), Blocks.MOSS_CARPET.defaultBlockState(),
+                Things.DRIFTWOOD.get().defaultBlockState());
+        List<BlockPos> spots = new ArrayList<>();
+        for (int i = 0; i < small.size(); i++) {
+            BlockPos spot = helper.absolutePos(new BlockPos(1 + 2 * i, 2, 1));
+            level.setBlockAndUpdate(spot.below(), Blocks.SAND.defaultBlockState());
+            level.setBlockAndUpdate(spot, small.get(i));
+            SnowCover cover = level.getChunkAt(spot).getData(Things.SNOW_COVER);
+            Snow.settle(level, cover, column(spot), spot, 12, -1);
+            check(helper, layers(level, spot) == BLOCK && layers(level, spot.above()) == 4, "12 layers left a pit over " + small.get(i));
+            Snow.settle(level, cover, column(spot), spot, 0, 12);
+            spots.add(spot);
+        }
+        check(helper, Snow.buries(block("projectvibrantjourneys:bark_mushroom")), "snow would leave a bark mushroom at a trunk's foot bare");
+        check(helper, !Snow.buries(Blocks.OAK_SIGN.defaultBlockState()) && !Snow.buries(Blocks.SEAGRASS.defaultBlockState()) && !Snow.buries(Blocks.POWDER_SNOW.defaultBlockState())
+                && !Snow.buries(Things.CAMPFIRE.get().defaultBlockState()), "snow would bury a sign, a plant in water, powder snow or a campfire");
+        helper.startSequence().thenExecuteAfter(1, () -> {
+            for (int i = 0; i < small.size(); i++) {
+                check(helper, level.getBlockState(spots.get(i)).equals(small.get(i)), small.get(i) + " came back from the thaw as " + level.getBlockState(spots.get(i)));
+            }
+        }).thenSucceed();
+    }
+
+    private static BlockState block(String id) {
+        return BuiltInRegistries.BLOCK.get(ResourceLocation.parse(id)).defaultBlockState();
     }
 
     @GameTest(template = "empty", batch = "snow")

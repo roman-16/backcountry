@@ -22,6 +22,7 @@
     "backcountry:supply_crate",
     "backcountry:tarp",
     "backcountry:thin_ice",
-    "backcountry:tip_up"
+    "backcountry:tip_up",
+    "minecraft:powder_snow"
   ]
 }

@@ -19,6 +19,7 @@ static Provider<String> modrinth(Provider<String> packEntry) {
 }
 
 def accessories = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/curios.pw.toml')).asText)
+def biomeSwaps = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/biome-replacer.pw.toml')).asText)
 def ecliptic = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/ecliptic-seasons.pw.toml')).asText)
 def fishing = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/river-fishing.pw.toml')).asText)
 def farView = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/distanthorizons.pw.toml')).asText)
@@ -27,6 +28,7 @@ def recipeViewer = modrinth(providers.fileContents(layout.projectDirectory.file(
 def renderer = providers.fileContents(layout.projectDirectory.file('../pack/mods/sodium.pw.toml')).asText.map { text ->
     "net.caffeinemc:sodium-neoforge-mod:${(text =~ /(?m)^filename = "sodium-neoforge-(.+)\.jar"$/)[0][1]}".toString()
 }
+def stitching = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/lithostitched.pw.toml')).asText)
 def shaders = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/iris.pw.toml')).asText)
 def walkInScreens = modrinth(providers.fileContents(layout.projectDirectory.file('../pack/mods/invmove.pw.toml')).asText)
 
@@ -133,12 +135,14 @@ tasks.matching { it.name == 'runServer' }.configureEach {
 }
 
 dependencies {
+    compileOnly biomeSwaps
     compileOnly farView
     compileOnly fishing
     compileOnly lookedAt
     compileOnly recipeViewer
     compileOnly renderer
     compileOnly shaders
+    compileOnly stitching
     compileOnly walkInScreens
     implementation accessories
     implementation ecliptic

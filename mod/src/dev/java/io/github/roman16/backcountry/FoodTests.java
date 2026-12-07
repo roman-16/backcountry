@@ -311,6 +311,35 @@ public final class FoodTests {
     }
 
     @GameTest(template = "empty")
+    public static void sneakingPoursOutThePot(GameTestHelper helper) {
+        BlockPos fire = new BlockPos(2, 1, 2);
+        FireTests.burning(helper, fire);
+        helper.setBlock(fire.above(), Things.COOKING_POT_BLOCK.get().defaultBlockState());
+        BlockPos at = helper.absolutePos(fire.above());
+        if (!(helper.getLevel().getBlockEntity(at) instanceof CookingPotEntity pot)) {
+            throw new IllegalStateException("the cooking pot has no block entity");
+        }
+        pot.pour(Balance.get().cooking().potL());
+        pot.add(new ItemStack(Things.MOOSE_HEAD.get()));
+        pot.cook(Balance.get().cooking().stewHours() + CLOSE);
+        check(helper, !pot.stew().isEmpty(), "the moose head made no soup");
+        check(helper, !pot.add(new ItemStack(Items.BROWN_MUSHROOM)), "the pot took a mushroom over its soup");
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
+        PlayerInteractEvent.RightClickBlock tipped = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, at,
+                new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false)));
+        check(helper, tipped.isCanceled() && pot.stew().isEmpty() && pot.waterL() == 0, "sneaking left " + pot.stew() + " and " + pot.waterL() + " L in the pot");
+        pot.pour(1);
+        pot.add(new ItemStack(Items.BROWN_MUSHROOM));
+        pot.add(new ItemStack(Items.BROWN_MUSHROOM));
+        NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, at, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false)));
+        check(helper, pot.waterL() == 0 && pot.foods().stream().filter(food -> !food.isEmpty()).count() == 2, "pouring out before the stew was ready lost the foods or kept the water");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void dryingSlowsSpoiling(GameTestHelper helper) {
         BlockPos at = new BlockPos(2, 1, 2);
         helper.setBlock(at, Things.DRYING_RACK.get().defaultBlockState());

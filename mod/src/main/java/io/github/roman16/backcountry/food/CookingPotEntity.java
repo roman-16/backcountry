@@ -49,6 +49,8 @@ public final class CookingPotEntity extends BlockEntity implements Container, In
 
     public record Batch(RecipeHolder<StewRecipe> recipe, int batches) {}
 
+    public record Poured(ItemStack stew, double litres) {}
+
     public CookingPotEntity(BlockPos pos, BlockState state) {
         super(Things.COOKING_POT_ENTITY.get(), pos, state);
     }
@@ -76,6 +78,14 @@ public final class CookingPotEntity extends BlockEntity implements Container, In
     public void pour(double litres) {
         waterL = Math.min(Balance.get().cooking().potL(), waterL + litres);
         setChanged();
+    }
+
+    public Poured pourOut() {
+        Poured poured = new Poured(stew, waterL);
+        stew = ItemStack.EMPTY;
+        waterL = 0;
+        setChanged();
+        return poured;
     }
 
     public static boolean cooks(Level level, ItemStack food) {
@@ -123,7 +133,7 @@ public final class CookingPotEntity extends BlockEntity implements Container, In
 
     public static Component status(Level level, List<ItemStack> foods, ItemStack stew, double waterL, double cookedHours, boolean lit) {
         if (!stew.isEmpty()) {
-            return Component.translatable("cooking_pot.backcountry.ready", stew.getHoverName(), stew.getCount());
+            return Component.translatable(Spoilage.spoiled(stew) ? "cooking_pot.backcountry.ready_spoiled" : "cooking_pot.backcountry.ready", stew.getHoverName(), stew.getCount());
         }
         if (foods.stream().allMatch(ItemStack::isEmpty)) {
             return Component.translatable("cooking_pot.backcountry.empty");

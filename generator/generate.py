@@ -20,6 +20,8 @@ BALANCE = ROOT / "balance.toml"
 MOD_METADATA = ROOT / "mod/src/main/templates/META-INF/neoforge.mods.toml"
 OUT = ROOT / "mod/src/generated/resources"
 DEV = ROOT / "mod/src/generated/dev"
+DISCORD_ICON = ROOT / "mod/src/generated/discord/icon.png"
+ICON = ROOT / "mod/src/main/resources/assets/backcountry/icon.png"
 OWN = "backcountry"
 VIBRANT = "projectvibrantjourneys"
 ASSETS = OUT / "assets" / OWN
@@ -1400,6 +1402,13 @@ def test_room():
     )
 
 
+def discord_icon():
+    DISCORD_ICON.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        ["magick", str(ICON), "-filter", "point", "-resize", "3200%", "-strip", f"PNG32:{DISCORD_ICON}"], check=True
+    )
+
+
 def main():
     source = tomllib.loads(SOURCE.read_text())
     shutil.rmtree(OUT, ignore_errors=True)
@@ -1419,6 +1428,7 @@ def main():
         ground_cover()
         lights()
         replacements(jar, bird_feeder())
+    discord_icon()
     shaders()
     resource_packs()
 

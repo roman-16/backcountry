@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.14.0] - 2026-12-07
+
+### Highlights
+
+- **Your Discord status** - while you play, your Discord profile shows the island's date, the air and sky where you stand and your team.
+- **Snow that lies level** - snow covers beach kelp, shells, moss and bark mushrooms instead of leaving pits over them, and dense spruce stands look as snowy as lone trees.
+- **The far view on the server** - your own machine draws the far land from the seed, as in singleplayer, instead of waiting for the server to send it.
+
+### Added
+
+- Your Discord status shows the island's date, the air and sky where you stand and your team, under Minecraft: "Backcountry · Day 34 · 4 Oct", "-12 °C, light snow · alone".
+- Sneak + empty-hand click pours out what a Cooking Pot holds, its stew and its water: "Poured out 4 Moose Head Soup and 0.80 L".
+
+### Fixed
+
+- Snow lies level over beach kelp, shells, moss, cattails, driftwood and bark mushrooms instead of leaving pits over them.
+- Dense spruce stands look as snowy as lone trees.
+- On a server your own machine draws the far land from the seed, as in singleplayer, instead of waiting for the server to send it.
+- A Cooking Pot holding stew says so when a food is clicked on it, and a spoiled stew reads "spoiled".
+
 ## [3.13.0] - 2026-12-06
 
 ### Highlights

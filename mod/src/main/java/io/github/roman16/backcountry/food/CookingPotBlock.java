@@ -1,16 +1,20 @@
 package io.github.roman16.backcountry.food;
 
 import com.mojang.serialization.MapCodec;
+import io.github.roman16.backcountry.Backcountry;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.gear.Water;
 import io.github.roman16.backcountry.gear.WaterVesselItem;
 import io.github.roman16.backcountry.guide.Deed;
 import io.github.roman16.backcountry.guide.Guide;
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -38,10 +42,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
+@EventBusSubscriber(modid = Backcountry.MODID)
 public final class CookingPotBlock extends BaseEntityBlock {
     public static final MapCodec<CookingPotBlock> CODEC = simpleCodec(CookingPotBlock::new);
     private static final VoxelShape SHAPE = Block.box(3, -9, 3, 13, 2, 13);
+    private static final double CENTRE = 0.5;
+    private static final double RIM = 0.125;
+    private static final int HUNDREDTHS = 100;
+    private static final int POUR_PARTICLES = 16;
+    private static final double POUR_SPREAD = 0.25;
 
     public CookingPotBlock(Properties properties) {
         super(properties);
@@ -119,6 +132,11 @@ public final class CookingPotBlock extends BaseEntityBlock {
             tell(player, pot);
             return ItemInteractionResult.SUCCESS;
         }
+        if (!level.isClientSide && !pot.stew().isEmpty() && CookingPotEntity.cooks(level, stack)) {
+            String holds = CookingPotEntity.servedInBowls(pot.stew()) ? "message.backcountry.pot_holds_bowls" : "message.backcountry.pot_holds";
+            player.displayClientMessage(Component.translatable(holds, pot.stew().getCount(), pot.stew().getHoverName()), true);
+            return ItemInteractionResult.CONSUME;
+        }
         if (!level.isClientSide && Spoilage.spoiled(stack) && Nutrition.of(stack).isEmpty() && stack.is(Things.MOOSE_HEAD.get())) {
             player.displayClientMessage(Component.translatable("message.backcountry.pot_spoiled"), true);
             return ItemInteractionResult.CONSUME;
@@ -133,6 +151,36 @@ public final class CookingPotBlock extends BaseEntityBlock {
                     buffer -> buffer.writeBlockPos(pos));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @SubscribeEvent
+    static void pouredOut(PlayerInteractEvent.RightClickBlock event) {
+        Player player = event.getEntity();
+        Level level = event.getLevel();
+        if (event.getHand() != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()
+                || !(level.getBlockEntity(event.getPos()) instanceof CookingPotEntity pot)) {
+            return;
+        }
+        if (level instanceof ServerLevel server) {
+            CookingPotEntity.Poured poured = pot.pourOut();
+            boolean water = Math.round(poured.litres() * HUNDREDTHS) > 0;
+            String litres = String.format(Locale.ROOT, "%.2f", poured.litres());
+            Component said;
+            if (!poured.stew().isEmpty()) {
+                said = water ? Component.translatable("message.backcountry.poured_out_pot", poured.stew().getCount(), poured.stew().getHoverName(), litres)
+                        : Component.translatable("message.backcountry.poured_out_stew", poured.stew().getCount(), poured.stew().getHoverName());
+            } else {
+                said = water ? Component.translatable("message.backcountry.poured_out", litres) : Component.translatable("message.backcountry.nothing_to_pour");
+            }
+            player.displayClientMessage(said, true);
+            if (water || !poured.stew().isEmpty()) {
+                BlockPos at = event.getPos();
+                server.playSound(null, at, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.2F);
+                server.sendParticles(ParticleTypes.SPLASH, at.getX() + CENTRE, at.getY() + RIM, at.getZ() + CENTRE, POUR_PARTICLES, POUR_SPREAD, POUR_SPREAD, POUR_SPREAD, 0);
+            }
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
     }
 
     private static void tell(Player player, CookingPotEntity pot) {

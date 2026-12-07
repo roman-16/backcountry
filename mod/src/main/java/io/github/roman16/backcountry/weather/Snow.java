@@ -292,13 +292,13 @@ public final class Snow {
             return;
         }
         if (next > current) {
-            boolean plant = state.is(Things.BURIED_BY_SNOW);
             boolean covered = state.is(Things.BLOOD.get()) || state.getBlock() instanceof TrackBlock;
-            if (current == 0 && !state.isAir() && !plant && !covered
+            boolean buried = current == 0 && !state.isAir() && !covered && buries(state);
+            if (current == 0 && !state.isAir() && !buried && !covered
                     || level.getBrightness(LightLayer.BLOCK, pos.above(current / LAYERS_A_BLOCK)) >= LIGHT_THAT_KEEPS_SNOW_OFF) {
                 return;
             }
-            if (plant) {
+            if (buried) {
                 cover.buried.put(column, new SnowCover.Buried(pos.getY(), state));
                 if (state.getBlock() instanceof DoublePlantBlock) {
                     level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
@@ -306,6 +306,10 @@ public final class Snow {
             }
         }
         lay(level, pos, current, next);
+    }
+
+    public static boolean buries(BlockState state) {
+        return !Heightmap.Types.MOTION_BLOCKING.isOpaque().test(state) && !state.hasBlockEntity() && !state.is(Things.STAYS_BARE);
     }
 
     private static void lay(ServerLevel level, BlockPos pos, int current, int next) {
@@ -372,21 +376,21 @@ public final class Snow {
         if (layers(state) > 0) {
             return;
         }
-        BlockState plant = buried.plant();
-        boolean tall = plant.getBlock() instanceof DoublePlantBlock;
+        BlockState block = buried.block();
+        boolean tall = block.getBlock() instanceof DoublePlantBlock;
         if (state.isAir() && tall && layers(level.getBlockState(pos.above())) > 0) {
             return;
         }
         cover.buried.remove(column);
-        if (!state.isAir() || !plant.canSurvive(level, pos)) {
+        if (!state.isAir() || !block.canSurvive(level, pos)) {
             return;
         }
         if (tall) {
             if (level.isEmptyBlock(pos.above())) {
-                DoublePlantBlock.placeAt(level, plant, pos, Block.UPDATE_ALL);
+                DoublePlantBlock.placeAt(level, block, pos, Block.UPDATE_ALL);
             }
         } else {
-            level.setBlockAndUpdate(pos, plant);
+            level.setBlockAndUpdate(pos, block);
         }
     }
 

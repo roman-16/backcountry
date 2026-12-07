@@ -73,6 +73,7 @@ public final class DevCommands {
                     Arrival.await(context.getSource().getPlayerOrException());
                     return 1;
                 }))
+                .then(Commands.literal("worldgen").requires(source -> source.hasPermission(OWNER)).executes(WorldgenCheck::run))
                 .then(Commands.literal("registries").requires(source -> source.hasPermission(OWNER))
                         .then(Commands.argument("folder", StringArgumentType.greedyString())
                                 .executes(context -> Reports.write(context.getSource(), StringArgumentType.getString(context, "folder"))))));

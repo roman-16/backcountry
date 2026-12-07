@@ -17,21 +17,21 @@ public final class SnowCover implements INBTSerializable<CompoundTag> {
     public long hour = UNSEEN;
     public final Int2ObjectMap<Buried> buried = new Int2ObjectOpenHashMap<>();
 
-    public record Buried(int y, BlockState plant) {}
+    public record Buried(int y, BlockState block) {}
 
     @Override
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         tag.putLong("hour", hour);
-        ListTag plants = new ListTag();
+        ListTag blocks = new ListTag();
         buried.int2ObjectEntrySet().forEach(entry -> {
-            CompoundTag plant = new CompoundTag();
-            plant.putInt("column", entry.getIntKey());
-            plant.putInt("y", entry.getValue().y());
-            plant.put("plant", NbtUtils.writeBlockState(entry.getValue().plant()));
-            plants.add(plant);
+            CompoundTag block = new CompoundTag();
+            block.putInt("column", entry.getIntKey());
+            block.putInt("y", entry.getValue().y());
+            block.put("plant", NbtUtils.writeBlockState(entry.getValue().block()));
+            blocks.add(block);
         });
-        tag.put("buried", plants);
+        tag.put("buried", blocks);
         return tag;
     }
 
@@ -40,8 +40,8 @@ public final class SnowCover implements INBTSerializable<CompoundTag> {
         hour = tag.contains("hour") ? tag.getLong("hour") : UNSEEN;
         buried.clear();
         for (Tag entry : tag.getList("buried", Tag.TAG_COMPOUND)) {
-            CompoundTag plant = (CompoundTag) entry;
-            buried.put(plant.getInt("column"), new Buried(plant.getInt("y"), NbtUtils.readBlockState(provider.lookupOrThrow(Registries.BLOCK), plant.getCompound("plant"))));
+            CompoundTag block = (CompoundTag) entry;
+            buried.put(block.getInt("column"), new Buried(block.getInt("y"), NbtUtils.readBlockState(provider.lookupOrThrow(Registries.BLOCK), block.getCompound("plant"))));
         }
     }
 }

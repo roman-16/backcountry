@@ -5,6 +5,7 @@ import com.teamtea.eclipticseasons.client.core.ExtraModelManager;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,8 +18,8 @@ abstract class SnowLookIndoorsMixin {
 
     @ModifyReturnValue(method = "findModel", at = @At("RETURN"))
     private static BakedModel backcountry$bareBesideARoom(BakedModel snowy, BlockAndTintGetter getter, BlockPos pos, BlockState state) {
-        if (snowy == null) {
-            return null;
+        if (snowy == null || state.is(BlockTags.LEAVES)) {
+            return snowy;
         }
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos beside = pos.relative(side);

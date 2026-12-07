@@ -182,7 +182,6 @@ public final class Things {
     public static final TagKey<Item> STRIKERS = TagKey.create(Registries.ITEM, Backcountry.id("strikers"));
     public static final TagKey<Biome> SALT_WATER = TagKey.create(Registries.BIOME, Backcountry.id("salt_water"));
     public static final TagKey<Fluid> MOVING_WATER = TagKey.create(Registries.FLUID, Backcountry.id("moving_water"));
-    public static final TagKey<Block> BURIED_BY_SNOW = TagKey.create(Registries.BLOCK, Backcountry.id("buried_by_snow"));
     public static final TagKey<Block> SOLID_ROCK = TagKey.create(Registries.BLOCK, Backcountry.id("solid_rock"));
     public static final TagKey<Block> STAYS_BARE = TagKey.create(Registries.BLOCK, Backcountry.id("stays_bare"));
     public static final TagKey<EntityType<?>> LIGHT_ON_SNOW = TagKey.create(Registries.ENTITY_TYPE, Backcountry.id("light_on_snow"));

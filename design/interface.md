@@ -251,7 +251,7 @@ The shown ration is the pressed button; the scent line is red and shows only wit
 └──────────────────────────────────────┘
 ```
 
-A served stew stays in the Cooking Pot's Ready slot until a bowl takes it; Rendered Fat is taken out by hand.
+A served stew stays in the Cooking Pot's Ready slot until a bowl takes it; Rendered Fat is taken out by hand. A spoiled stew reads "Moose Head Soup ready: 4 · spoiled". Sneak + empty-hand click pours out the stew and the water with the vessels' splash ("Poured out 4 Moose Head Soup and 0.80 L", "Poured out 0.80 L", or "Nothing to pour out" on an empty pot).
 
 ### I6 Hunting
 
@@ -340,6 +340,26 @@ Use opens it over the world: the sheet of bark drawn in charcoal, blank where no
 - **The action bar** while working, once a second: "Sewing the Fur Parka ▮▮▮▮▯▯▯▯▯▯" (Carving, Knotting, Building the …); then "Work stopped · Fur Parka 40% done", "Too dark to work: by a fire, a lamp or the Headlamp" or "Finished the Fur Parka". A Handcraft level rising ("Handcraft 2") holds the line for 2 seconds before the bar comes back.
 - **JEI:** the crafting recipe shows the finished item, with the work in grey at its bottom right ("Sewing 4 h").
 - **The task tracker:** a step that wants a made item shows "40% done" in place of its materials while the survivor carries that item unfinished.
+
+### I12 The Discord status
+
+What a survivor's Discord friends see while they play:
+
+```text
+PLAYING A GAME
+Minecraft
+Backcountry · Day 34 · 4 Oct
+-12 °C, light snow · alone
+1:12:34 elapsed
+```
+
+- **The heading** is Discord's own Minecraft entry, since the pack has no Discord application of its own, so the pack's name leads the first line.
+- **The first line** is the Messenger's date ("Backcountry · Year 2 · Day 1 · 3 May" in the second year); a survivor whose run has ended keeps the day it ended.
+- **The second line** is the air and the sky where the survivor stands, in the Messenger's words, then the team: "alone", or "team of 3", counting everyone online. "Choosing ten items" on the ten items' screen; "Died", "Extracted", "Tapped out" or "Flew out" from the end until the survivor arrives again. Outside a world it reads "On the title screen" under "Backcountry" alone.
+- **The picture** is the pack's icon, the pine under the moon, and hovering it reads "Backcountry"; the elapsed time counts from the game's start.
+- **Never shown:** the server's name or address, or the save's name.
+- **Only the shipped pack sends it.** Dev clients run hidden for hours for agents, so they send nothing, and the driver's `seen` shows what would be sent.
+- **Edge cases:** Discord closed at launch or quit during play: the game looks for it again every 60 seconds and the status shows once it runs. Activity sharing off in Discord's settings: Discord hides it. Quitting the game or a crash: Discord drops it with the connection.
 
 ## Open
 
