@@ -3,6 +3,7 @@ package io.github.roman16.backcountry.gear;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Metabolism;
+import io.github.roman16.backcountry.coast.Sea;
 import io.github.roman16.backcountry.guide.Deed;
 import io.github.roman16.backcountry.guide.Guide;
 import java.util.List;
@@ -79,7 +80,7 @@ public class WaterVesselItem extends Item {
         if (hit.getType() == HitResult.Type.BLOCK) {
             BlockPos at = hit.getBlockPos();
             boolean aimedAtWater = level.getFluidState(at).is(FluidTags.WATER);
-            boolean salt = aimedAtWater && level.getBiome(at).is(Things.SALT_WATER);
+            boolean salt = aimedAtWater && Sea.salt(level, at);
             float room = capacity() - water(stack).litres();
             boolean fills = aimedAtWater && room > 0 && (!salt || stack.is(Things.CAMP_POT.get()) && water(stack).empty());
             if (salt && water(stack).empty() && stack.is(Things.CAMP_POT.get())) {

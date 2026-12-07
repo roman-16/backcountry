@@ -90,9 +90,16 @@ public final class Rations {
         }
     }
 
-    public static double eat(ServerPlayer player, double meal, boolean dawn) {
+    public static double eat(ServerPlayer player, double ration, boolean dawn) {
         Body body = Metabolism.body(player);
         Metabolism.turnDay(player, body);
+        String when = dawn ? "dawn" : "dusk";
+        double meal = ration - body.mealSurplusKcal;
+        if (meal <= 0) {
+            body.mealSurplusKcal = -meal;
+            player.sendSystemMessage(Component.translatable("ration.backcountry." + when + "_covered"));
+            return 0;
+        }
         List<Source> food = cached(player);
         if (food.isEmpty()) {
             food = carried(player);
@@ -111,9 +118,11 @@ public final class Rations {
                 () -> eating.fatKcal < fatKcalWanted);
         eating.from(food, () -> true);
         double eaten = eating.kcal;
+        if (eaten > 0) {
+            body.mealSurplusKcal = Math.max(0, eaten - meal);
+        }
         boolean full = eating.full;
         Map<Item, Integer> bites = eating.bites;
-        String when = dawn ? "dawn" : "dusk";
         Component told;
         if (eaten <= 0) {
             told = Component.translatable("ration.backcountry." + when + "_none", Balance.get().rations().reachBlocks());

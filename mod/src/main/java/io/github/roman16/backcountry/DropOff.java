@@ -1,7 +1,9 @@
 package io.github.roman16.backcountry;
 
 import com.mojang.logging.LogUtils;
+import io.github.roman16.backcountry.coast.Sea;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -10,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -50,24 +51,17 @@ public final class DropOff {
         private final NoiseBasedChunkGenerator generator;
         private final RandomState state;
         private final Balance.DropOff rules = Balance.get().dropOff();
+        private final Sea sea;
         private final int reach;
-        private final int size;
-        private final boolean[] sea;
+        private final int step;
 
         Search(LevelHeightAccessor heights, NoiseBasedChunkGenerator generator, RandomState state) {
             this.heights = heights;
             this.generator = generator;
             this.state = state;
-            this.reach = Balance.get().world().edgeBlocks() / rules.stepBlocks();
-            this.size = 2 * reach + 1;
-            this.sea = new boolean[size * size];
-            DensityFunction continents = state.router().continents();
-            for (int i = -reach; i <= reach; i++) {
-                for (int j = -reach; j <= reach; j++) {
-                    sea[index(i, j)] = i * i + j * j > reach * reach
-                            || continents.compute(new DensityFunction.SinglePointContext(i * rules.stepBlocks(), 0, j * rules.stepBlocks())) <= IslandShape.LAND;
-                }
-            }
+            this.sea = Sea.of(state);
+            this.reach = sea.reach();
+            this.step = sea.step();
         }
 
         Optional<Found> run() {
@@ -75,18 +69,17 @@ public final class DropOff {
             if (middle.isEmpty()) {
                 return Optional.empty();
             }
-            boolean[] ocean = flood(index(-reach, -reach), true);
-            boolean[] island = flood(middle.get(), false);
+            BitSet island = sea.flood(middle.get(), false);
             List<Shore> shores = new ArrayList<>();
             for (int i = -reach; i <= reach; i++) {
                 for (int j = -reach; j <= reach; j++) {
-                    if (!island[index(i, j)]) {
+                    if (!island.get(sea.index(i, j))) {
                         continue;
                     }
                     for (Direction side : Direction.Plane.HORIZONTAL) {
                         int ni = i + side.getStepX();
                         int nj = j + side.getStepZ();
-                        if (inside(ni, nj) && ocean[index(ni, nj)]) {
+                        if (sea.inside(ni, nj) && sea.openCell(ni, nj)) {
                             shores.add(new Shore(i, j, side));
                         }
                     }
@@ -109,8 +102,8 @@ public final class DropOff {
                 }
             }
             Shore first = shores.getFirst();
-            int x = first.i() * rules.stepBlocks();
-            int z = first.j() * rules.stepBlocks();
+            int x = first.i() * step;
+            int z = first.j() * step;
             return Optional.of(new Found(new BlockPos(x, column(x, z)[1], z), first.seaward()));
         }
 
@@ -120,52 +113,29 @@ public final class DropOff {
             for (int i = -reach; i <= reach; i++) {
                 for (int j = -reach; j <= reach; j++) {
                     long distance = (long) i * i + (long) j * j;
-                    if (!sea[index(i, j)] && distance < nearestDistance) {
+                    if (!sea.water(i, j) && distance < nearestDistance) {
                         nearestDistance = distance;
-                        nearest = Optional.of(index(i, j));
+                        nearest = Optional.of(sea.index(i, j));
                     }
                 }
             }
             return nearest;
         }
 
-        private boolean[] flood(int start, boolean wanted) {
-            boolean[] reached = new boolean[size * size];
-            int[] open = new int[size * size];
-            int head = 0;
-            int tail = 0;
-            reached[start] = true;
-            open[tail++] = start;
-            while (head < tail) {
-                int cell = open[head++];
-                int i = cell / size - reach;
-                int j = cell % size - reach;
-                for (Direction side : Direction.Plane.HORIZONTAL) {
-                    int ni = i + side.getStepX();
-                    int nj = j + side.getStepZ();
-                    if (inside(ni, nj) && !reached[index(ni, nj)] && sea[index(ni, nj)] == wanted) {
-                        reached[index(ni, nj)] = true;
-                        open[tail++] = index(ni, nj);
-                    }
-                }
-            }
-            return reached;
-        }
-
         private Optional<Found> waterline(Shore shore) {
-            int x = shore.i() * rules.stepBlocks();
-            int z = shore.j() * rules.stepBlocks();
+            int x = shore.i() * step;
+            int z = shore.j() * step;
             int[] dry = column(x, z);
             if (wet(dry)) {
                 return Optional.empty();
             }
-            for (int step = 1; step <= rules.stepBlocks(); step++) {
-                int[] ahead = column(x + shore.seaward().getStepX() * step, z + shore.seaward().getStepZ() * step);
+            for (int stride = 1; stride <= step; stride++) {
+                int[] ahead = column(x + shore.seaward().getStepX() * stride, z + shore.seaward().getStepZ() * stride);
                 if (wet(ahead)) {
                     if (ahead[1] != generator.getSeaLevel() || dry[1] > ahead[1] + rules.shoreRiseBlocks()) {
                         return Optional.empty();
                     }
-                    int back = step - 1;
+                    int back = stride - 1;
                     return Optional.of(new Found(new BlockPos(x + shore.seaward().getStepX() * back, dry[1], z + shore.seaward().getStepZ() * back), shore.seaward()));
                 }
                 dry = ahead;
@@ -182,14 +152,6 @@ public final class DropOff {
 
         private static boolean wet(int[] column) {
             return column[1] > column[0];
-        }
-
-        private boolean inside(int i, int j) {
-            return Math.abs(i) <= reach && Math.abs(j) <= reach;
-        }
-
-        private int index(int i, int j) {
-            return (i + reach) * size + j + reach;
         }
     }
 }

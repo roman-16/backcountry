@@ -68,7 +68,7 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
 
     public record Director(int checkSeconds, int countBlocks, double eventShare, int farBlocks, List<Double> hareCycle, int nearBlocks, double rainShare, double scentShare, int tries, List<Double> whiteMonths) {}
 
-    public record DropOff(int shoreRiseBlocks, int stepBlocks) {}
+    public record DropOff(int shoreRiseBlocks) {}
 
     public record Drying(double days, double life, double saltPerL, int saltSeconds, double saltedLife, double smokeFactor, double waterShare, double weightShare) {}
 
@@ -93,24 +93,23 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
     public record Graphics(List<Integer> farViewChunks, List<String> farViewDetail, List<String> farViewThreads, List<String> heldLight, List<String> profiles,
             List<Integer> renderChunks, List<Integer> simulationChunks) {}
 
-    public record Headlamp(double chargeHours, double crankHoursPerSecond, int darkBelow, double dimFromC, double dimmestC, double dimmestShare, int light) {}
+    public record Headlamp(double chargeHours, double crankHoursPerSecond, int darkBelow, double dimFromC, double dimmestC, double dimmestShare, int light, double warnHours) {}
 
     public record Healing(double above, double asleepFactor, double hoursPerHeart, double scurvyFactor) {}
 
     public record Hunting(double bleedHours, double bloodChance, double bloodDays, double carryKg, double dressClicksPerKg, double fatalHours, int fleeBlocks, double fleeSpeed, double heavyChestHit, double heavyPower, double organKg, double quillDamage, double scavengedDays, double strongBmi, double strongEnergy, int wolfKeepOffBlocks, double woundShare) {}
 
-    public record Ice(List<Double> breakupMonths, double crackChance, double freezeAtC, double overflowChance, double overflowWetness, double rotChance,
+    public record Ice(List<Double> breakupMonths, double crackChance, double freezeAtC, double overflowChance, double overflowWetness,
             double thawAboveC, double thickSledKg, double thickenDays, double thinLoadKg) {}
 
-    public record Kit(double bowSawSpeed, int broadheads, int ferroRodStrikes, int hooks, int monoLines, int pemmican, int picks, int pilotBread, int rope, double sharpenShare,
+    public record Kit(double bareGroundBagShare, double bowSawSpeed, int broadheads, int ferroRodStrikes, int hooks, int monoLines, int pemmican, int picks, int pilotBread, int rope, double sharpenShare,
             int sharpeningStoneUses, double sleepingBagClo, double sleepingPadClo, int snareWire, int tarps) {}
 
     public record Lights(double lanternHours, double torchHours) {}
 
     public record Locator(double elevationBlocks, double faintBlocks, double faintShare, double fullBlocks, double nameDegrees, int sendTicks, double spanDegrees) {}
 
-    public record Load(double blockKg, int canvasPackRows, double clothingKg, double firewoodKg, double foodKgPerKcal, int hidePackRows, double itemKg, double logKg, double overloadKg,
-            double slowestKg, double slowestSpeed, double stoneKg, double toolKg) {}
+    public record Load(int canvasPackRows, double foodKgPerKcal, int hidePackRows, double overloadKg, double slowestKg, double slowestSpeed) {}
 
     public record Mice(double chance, double kcal) {}
 
@@ -144,7 +143,7 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
 
     public record Sled(double groundDrag, double groundFriction, double selfKg, double snowDrag, double snowFriction) {}
 
-    public record Sleep(double bedHour, double nightHours, double shortHours, double wakeHour) {}
+    public record Sleep(double bedHour, double coldShare, double nightHours, double shortHours, double wakeHour) {}
 
     public record Smoker(double batchHours, double burnRate, double risingHours) {}
 
@@ -172,9 +171,9 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
     public record Traps(double baitShare, double fishPerDay, double fishShare, int miceBlocks, int runBlocks, double runShare, double share) {}
 
     public record Warmth(double baseClo, double coldShare, double comfortC, double comfortSpanC, double coolingShare, double coreC, double coreCPerHour, double dryPerHour,
-            double fireDryPerHour, int heatReachBlocks, double rainWetPerHour, int roofBlocks, double shelterC, double shelterDryPerHour, double shiverCoreC,
-            double shiverKcalPerHourC, double shiverMostBmr, double sweatCoreC, double sweatLPerHour, double sweatWetPerHour, double veryColdShare, double warmCPerClo,
-            double wetInsulationLoss) {}
+            double fireDryPerHour, int heatReachBlocks, double icyWaterC, double immersionCPerHour, double immersionNeutralC, double rainWetPerHour, int roofBlocks,
+            double shelterC, double shelterDryPerHour, double shiverCoreC, double shiverKcalPerHourC, double shiverMostBmr, double sweatCoreC, double sweatLPerHour,
+            double sweatWetPerHour, double veryColdShare, double warmCPerClo, double warmestWaterC, double wetInsulationLoss) {}
 
     public record Walking(double climbMS, double feetShare, double iceEta, double loadWPerKg, double motionWPerKg, double runMS, double sneakMS, double snowDeepestCm,
             double snowEta, double snowEtaPerCm, double snowshoeSink, double sprintBlocksPerTick, double standingWPerKg, double steepestGrade, double swimMS, double walkMS,
@@ -191,7 +190,7 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
     public record Work(Map<String, Double> building, Map<String, Double> carving, Map<String, Double> knotting, Map<String, Double> sewing) {}
 
     public record World(int acrossBlocks, double detailShare, int detailWavelengthBlocks, double dryShare, int edgeBlocks, double highest, double innerShare,
-            double landContinentalness, double lift, double outerShare, double seaFloor, double sink, double warpShare, int warpWavelengthBlocks) {}
+            double landContinentalness, double lift, double outerShare, double seaFloor, int seaStepBlocks, double sink, double warpShare, int warpWavelengthBlocks) {}
 
     public record Year(int days, int firstDayInTerm, int firstTerm, int startDay, int startMonth, int termDays) {}
 

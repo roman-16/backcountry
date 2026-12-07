@@ -6,7 +6,14 @@
       "#minecraft:is_overworld",
       {
         "type": "neoforge:not",
-        "value": "#backcountry:salt_water"
+        "value": {
+          "type": "neoforge:or",
+          "values": [
+            "#c:is_beach",
+            "#c:is_ocean",
+            "#c:is_stony_shores"
+          ]
+        }
       }
     ]
   },

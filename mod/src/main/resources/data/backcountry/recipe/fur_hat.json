@@ -1,17 +1,13 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "equipment",
-  "key": {
-    "F": {
-      "item": "backcountry:fox_pelt"
+  "ingredients": [
+    {
+      "tag": "backcountry:furs"
     },
-    "L": {
-      "item": "backcountry:cured_hide"
+    {
+      "item": "backcountry:rawhide_strips"
     }
-  },
-  "pattern": [
-    "FLF",
-    "F F"
   ],
   "result": {
     "count": 1,

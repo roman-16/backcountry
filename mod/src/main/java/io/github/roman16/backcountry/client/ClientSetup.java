@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.entity.ChickenRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -117,6 +118,11 @@ public final class ClientSetup {
     @SubscribeEvent
     static void rackLegs(ModelEvent.RegisterAdditional event) {
         event.register(DryingRackRenderer.LEGS);
+    }
+
+    @SubscribeEvent
+    static void snowFills(ModelEvent.ModifyBakingResult event) {
+        event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(Things.SNOW_FILLED.get().defaultBlockState()), (location, model) -> new SnowFilledModel(model));
     }
 
     @SubscribeEvent

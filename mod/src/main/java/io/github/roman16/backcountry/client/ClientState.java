@@ -2,6 +2,7 @@ package io.github.roman16.backcountry.client;
 
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.body.BodyView;
+import io.github.roman16.backcountry.coast.Sea;
 import io.github.roman16.backcountry.guide.FieldNotes;
 import io.github.roman16.backcountry.guide.GuideView;
 import io.github.roman16.backcountry.survivor.Summary;
@@ -56,6 +57,7 @@ public final class ClientState {
     }
 
     static void clear() {
+        Sea.show(Sea.NONE);
         view = BodyView.NONE;
         weather = WeatherView.NONE;
         guide = GuideView.NONE;

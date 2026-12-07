@@ -62,7 +62,7 @@ hash = "433b2fe663f8ebc3a9b4805dbc2e60d18bfc669591d20459a313e161acea273a"
 
 [[files]]
 file = "config/lithium.properties"
-hash = "80f1630732dd4ce3259d40bb0a47f90fdccd17c2d4e9adef5b94fd5e9ae9221b"
+hash = "5239b07d7ed356bea224df7602f625517930ad3ea732335e1cd24bf3b31f2a7a"
 
 [[files]]
 file = "config/more_darkness.json"
@@ -118,7 +118,7 @@ hash = "861bb354de5cb87789f4db5555c584ad731a5cd6044dfe7fb1eb03ec38d9cf46"
 
 [[files]]
 file = "config/trmt.json"
-hash = "4f216c3082fca46e659b38a84e43958dcb10c22c02d3c1319ccabc367b498af4"
+hash = "496b04122d967109a4532c8eaa9becbc3a46b53cc3637978a1087bb27d63561d"
 
 [[files]]
 file = "config/voicechat/voicechat-client.properties"

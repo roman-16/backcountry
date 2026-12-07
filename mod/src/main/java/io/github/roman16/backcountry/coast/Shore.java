@@ -121,7 +121,7 @@ public final class Shore {
         BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
         BlockPos floor = level.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, new BlockPos(x, 0, z));
         boolean shallow = surface.getY() - floor.getY() <= 2 && surface.getY() > floor.getY();
-        boolean salt = level.getBiome(floor).is(Things.SALT_WATER) || level.getBiome(floor).is(BiomeTags.IS_BEACH);
+        boolean salt = Sea.salt(level, floor);
         BlockState rock = level.getBlockState(floor.below());
         boolean stony = rock.is(BlockTags.BASE_STONE_OVERWORLD) || rock.is(Blocks.GRAVEL) || rock.is(Blocks.COBBLESTONE);
         return shallow && salt && stony && level.getFluidState(floor).is(FluidTags.WATER) && level.getBlockState(floor).is(Blocks.WATER) ? floor : null;
@@ -130,7 +130,7 @@ public final class Shore {
     private static BlockPos nest(ServerLevel level, int x, int z) {
         BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
         BlockState ground = level.getBlockState(top.below());
-        boolean lake = !level.getBiome(top).is(Things.SALT_WATER) && nearWater(level, top.below(), 2);
+        boolean lake = !Sea.salt(level, top) && nearWater(level, top.below(), 2);
         return lake && (ground.is(BlockTags.DIRT) || ground.is(Blocks.GRASS_BLOCK)) && level.getBlockState(top).canBeReplaced() && level.getFluidState(top).isEmpty() ? top : null;
     }
 

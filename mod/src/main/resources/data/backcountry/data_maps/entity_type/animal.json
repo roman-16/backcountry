@@ -315,7 +315,7 @@
           "item": "backcountry:animal_fat"
         },
         {
-          "item": "backcountry:pelt"
+          "item": "backcountry:beaver_pelt"
         }
       ],
       "fat": [
@@ -477,7 +477,7 @@
           "item": "backcountry:game_guts"
         },
         {
-          "item": "backcountry:pelt"
+          "item": "backcountry:coyote_pelt"
         },
         {
           "item": "minecraft:bone"
@@ -506,7 +506,7 @@
           "item": "backcountry:animal_fat"
         },
         {
-          "item": "backcountry:pelt"
+          "item": "backcountry:marmot_pelt"
         }
       ],
       "fat": [
@@ -785,8 +785,8 @@
     },
     "minecraft:fox": {
       "habitat": "#minecraft:is_taiga",
-      "per_day": 0.25,
-      "cap": 2,
+      "per_day": 0.5,
+      "cap": 4,
       "kg": 5,
       "scavenger": true,
       "cuts": [

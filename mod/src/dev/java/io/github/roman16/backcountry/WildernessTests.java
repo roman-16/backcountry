@@ -9,6 +9,7 @@ import com.riverfishing.engine.TimeOfDay;
 import com.riverfishing.fish.FishProfile;
 import com.riverfishing.fish.FishProfileManager;
 import com.riverfishing.water.WaterType;
+import io.github.roman16.backcountry.coast.Sea;
 import io.github.roman16.backcountry.fire.Lights;
 import io.github.roman16.backcountry.food.Fish;
 import io.github.roman16.backcountry.gear.WaterVesselItem;
@@ -23,7 +24,6 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -65,7 +65,6 @@ import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -86,6 +85,8 @@ public final class WildernessTests {
     private static final ResourceLocation KEPT_FISH = ResourceLocation.fromNamespaceAndPath("riverfishing", "northern_pike");
     private static final ResourceLocation CUT_FISH = ResourceLocation.fromNamespaceAndPath("riverfishing", "bluegill");
     private static final int BIOME_REACH = 8;
+    private static final long BASIN_SEED = -1177050915582496311L;
+    private static final BlockPos BASIN = new BlockPos(-260, 62, 2780);
     private static final long DROP_OFF_SEED = 1;
     private static final int GRID = 3;
 
@@ -396,27 +397,18 @@ public final class WildernessTests {
     }
 
     @GameTest(template = "empty")
-    public static void theSeaIsSalt(GameTestHelper helper) {
+    public static void waterAwayFromTheOpenSeaIsFresh(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        Registry<Biome> biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
-        for (ResourceKey<Biome> sea : List.of(Biomes.BEACH, Biomes.COLD_OCEAN, Biomes.DEEP_COLD_OCEAN, Biomes.SNOWY_BEACH, Biomes.STONY_SHORE)) {
-            check(helper, biomes.getHolderOrThrow(sea).is(Things.SALT_WATER), sea.location() + " is not salt");
-        }
-        for (ResourceKey<Biome> fresh : List.of(Biomes.FROZEN_RIVER, Biomes.RIVER, Biomes.TAIGA)) {
-            check(helper, !biomes.getHolderOrThrow(fresh).is(Things.SALT_WATER), fresh.location() + " is salt");
-        }
         BlockPos water = new BlockPos(1, 1, 1);
         helper.setBlock(water, Blocks.WATER.defaultBlockState());
+        biome(helper, water, Biomes.COLD_OCEAN);
         ServerPlayer survivor = BackcountryTests.survivor(helper);
         Vec3 above = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
         survivor.moveTo(above.x, above.y, above.z, 0, 90);
         survivor.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Things.WATER_BOTTLE.get()));
-        biome(helper, water, Biomes.COLD_OCEAN);
         survivor.getMainHandItem().use(level, survivor, InteractionHand.MAIN_HAND);
-        check(helper, WaterVesselItem.water(survivor.getMainHandItem()).empty(), "the bottle filled from the sea");
-        biome(helper, water, Biomes.RIVER);
-        survivor.getMainHandItem().use(level, survivor, InteractionHand.MAIN_HAND);
-        check(helper, !WaterVesselItem.water(survivor.getMainHandItem()).empty(), "the bottle did not fill from a river");
+        check(helper, !Sea.salt(level, helper.absolutePos(water)) && !WaterVesselItem.water(survivor.getMainHandItem()).empty(),
+                "an ocean biome's water away from the open sea did not fill the bottle");
         helper.succeed();
     }
 
@@ -426,6 +418,17 @@ public final class WildernessTests {
         MinecraftServer server = helper.getLevel().getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), String.format(Locale.ROOT, "fillbiome %d %d %d %d %d %d %s",
                 from.getX(), from.getY(), from.getZ(), to.getX(), to.getY(), to.getZ(), biome.location()));
+    }
+
+    @GameTest(template = "empty")
+    public static void anOceanBasinInsideTheIslandIsALake(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RegistryAccess access = level.registryAccess();
+        Holder<NoiseGeneratorSettings> settings = access.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        Sea sea = Sea.of(RandomState.create(settings.value(), access.lookupOrThrow(Registries.NOISE), BASIN_SEED));
+        check(helper, !sea.open(BASIN.getX(), BASIN.getZ()), "the ocean basin at " + BASIN.toShortString() + " inside seed " + BASIN_SEED + "'s island counts as open sea");
+        check(helper, sea.open(Balance.get().world().edgeBlocks(), 0), "the world's edge is not open sea");
+        helper.succeed();
     }
 
     @GameTest(template = "empty")
@@ -447,13 +450,15 @@ public final class WildernessTests {
         BlockPos ahead = shore.relative(seaward);
         check(helper, generator.getBaseHeight(ahead.getX(), ahead.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, state) == seaLevel
                 && generator.getBaseHeight(ahead.getX(), ahead.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, level, state) < seaLevel, "the drop-off " + shore.toShortString() + " does not face the sea");
-        DensityFunction continents = state.router().continents();
-        boolean ocean = false;
-        for (int step = 1; step <= Balance.get().dropOff().stepBlocks(); step++) {
-            BlockPos out = shore.relative(seaward, step);
-            ocean |= continents.compute(new DensityFunction.SinglePointContext(out.getX(), 0, out.getZ())) <= IslandShape.LAND;
+        Sea sea = Sea.of(state);
+        boolean open = false;
+        for (int stride = 1; stride <= sea.step(); stride++) {
+            BlockPos out = shore.relative(seaward, stride);
+            open |= sea.open(out.getX(), out.getZ());
         }
-        check(helper, ocean, "the water the drop-off " + shore.toShortString() + " faces is not the ocean");
+        check(helper, open, "the water the drop-off " + shore.toShortString() + " faces is not the open sea");
+        BlockPos inland = shore.relative(seaward.getOpposite(), 2 * sea.step());
+        check(helper, !sea.open(inland.getX(), inland.getZ()), "the land behind the drop-off " + shore.toShortString() + " counts as open sea");
         check(helper, DropOff.find(level, generator, RandomState.create(settings.value(), access.lookupOrThrow(Registries.NOISE), DROP_OFF_SEED)).equals(found),
                 "seed " + DROP_OFF_SEED + " drew a second drop-off");
         helper.succeed();

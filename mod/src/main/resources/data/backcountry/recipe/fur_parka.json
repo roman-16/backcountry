@@ -11,8 +11,7 @@
   },
   "pattern": [
     "LWL",
-    "LLL",
-    "LLL"
+    "L L"
   ],
   "result": {
     "count": 1,

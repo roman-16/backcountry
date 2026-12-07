@@ -14,8 +14,8 @@
   },
   "pattern": [
     "III",
-    "HCH",
-    "HHH"
+    " C ",
+    " H "
   ],
   "result": {
     "count": 1,

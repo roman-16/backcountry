@@ -4,13 +4,14 @@ import com.teamtea.eclipticseasons.api.EclipticSeasonsApi;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.fire.Fire;
+import io.github.roman16.backcountry.fire.FireBlock;
 import io.github.roman16.backcountry.gear.Hotbar;
 import io.github.roman16.backcountry.gear.Worn;
-import io.github.roman16.backcountry.fire.FireBlock;
 import io.github.roman16.backcountry.weather.Weather;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.common.NeoForgeMod;
 
 public final class Warmth {
     private static final int VERTICAL_REACH = 2;
@@ -46,7 +48,14 @@ public final class Warmth {
             body.roomC = outside;
             body.effectiveC = (body.sheltered ? outside + warmth.shelterC() : Climate.feelsC(outside, wind)) + heat;
         }
-        body.clo = clo(player, body, player.isSleeping());
+        body.asleep = player.isSleeping();
+        body.waterC = Climate.waterC(day);
+        boolean swimming = player.getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value()) >= player.getBbHeight() / 2;
+        if (swimming && !body.swimming && body.waterC <= warmth.icyWaterC()) {
+            player.displayClientMessage(Component.translatable("message.backcountry.icy_water"), true);
+        }
+        body.swimming = swimming;
+        body.clo = clo(player, body, body.asleep);
     }
 
     public static double clo(Player player, Body body, boolean asleep) {
@@ -65,9 +74,9 @@ public final class Warmth {
     public static double bedding(Player player) {
         Balance.Kit kit = Balance.get().kit();
         List<ItemStack> carried = Hotbar.carried(player);
-        double bag = carried.stream().anyMatch(Sleep::bag) ? kit.sleepingBagClo() : 0;
-        double pad = carried.stream().anyMatch(stack -> stack.is(Things.SLEEPING_PAD.get())) ? kit.sleepingPadClo() : 0;
-        return bag + pad;
+        boolean padded = carried.stream().anyMatch(stack -> stack.is(Things.SLEEPING_PAD.get()));
+        double bag = carried.stream().anyMatch(Sleep::bag) ? kit.sleepingBagClo() * (padded ? 1 : kit.bareGroundBagShare()) : 0;
+        return bag + (padded ? kit.sleepingPadClo() : 0);
     }
 
     public static boolean tooColdToSleep(Player player, Body body) {
@@ -82,7 +91,11 @@ public final class Warmth {
 
     public static double comfortLowC(Body body) {
         Balance.Warmth warmth = Balance.get().warmth();
-        return warmth.comfortC() - body.clo * warmth.warmCPerClo();
+        return warmth.comfortC() - body.clo * warmth.warmCPerClo() * (body.asleep ? sleepHeatShare() : 1);
+    }
+
+    public static double sleepHeatShare() {
+        return Balance.get().body().sleepKcalPerKgHour() / Exertion.standingKcalPerKgHour();
     }
 
     public static int comfort(Body body) {
@@ -102,6 +115,12 @@ public final class Warmth {
 
     public static void core(Body body, double hours) {
         Balance.Warmth warmth = Balance.get().warmth();
+        body.lastCoreC = body.coreC;
+        if (body.swimming) {
+            double chill = Math.max(0, Math.min(1, (warmth.immersionNeutralC() - body.waterC) / warmth.immersionNeutralC()));
+            body.coreC = Math.max(body.waterC, body.coreC - warmth.immersionCPerHour() * chill * hours);
+            return;
+        }
         double low = comfortLowC(body);
         double high = low + warmth.comfortSpanC();
         double target = warmth.coreC();
@@ -111,7 +130,6 @@ public final class Warmth {
             target += (body.effectiveC - high) * warmth.coolingShare() / 4;
         }
         double step = warmth.coreCPerHour() * hours;
-        body.lastCoreC = body.coreC;
         body.coreC += Math.max(-step, Math.min(step, target - body.coreC));
     }
 
@@ -122,14 +140,15 @@ public final class Warmth {
             body.wetness = 1;
             return;
         }
-        double change = -warmth.dryPerHour();
+        boolean frozen = !body.fire && body.roomC <= 0;
+        double change = frozen ? 0 : -warmth.dryPerHour();
         if (EclipticSeasonsApi.getInstance().isRainOrSnowAt(player.level(), head) && player.level().canSeeSky(head)) {
             change = warmth.rainWetPerHour() * Weather.wetShare(Weather.day(player.level(), Calendar.day(player.level())));
         } else {
             if (body.fire) {
                 change -= warmth.fireDryPerHour();
             }
-            if (body.sheltered) {
+            if (body.sheltered && !frozen) {
                 change -= warmth.shelterDryPerHour();
             }
         }

@@ -4206,6 +4206,35 @@ rows = [
   ".......aa.......",
 ]
 
+[drawn."backcountry:item/beaver_pelt"]
+palette = { o = "24140a", a = "3a2210", b = "52321a", c = "6a4424", d = "84582e", e = "9e6e3c" }
+rows = [
+  "................",
+  ".....oooooo.....",
+  "...oodeeddcoo...",
+  "..odeedddccbbo..",
+  "..oedddcccccbo..",
+  ".odeddcccccbbao.",
+  ".oedddccccccbao.",
+  ".oddcccccccbbao.",
+  ".odccccccccbaao.",
+  ".odcccccccbbaao.",
+  ".occcccccbbbaao.",
+  "..occcccbbbaao..",
+  "..obccbbbbaaao..",
+  "...oobbbaaaoo...",
+  ".....oooooo.....",
+  "................",
+]
+
+[recoloured."backcountry:item/coyote_pelt"]
+base = "backcountry:item/fox_pelt"
+colours = { "4a1c0a" = "3e3426", "7a3212" = "5e5240", a84a1a = "7c6e56", c8642a = "968a70", dc7e3a = "aea288", ec9a52 = "c4b8a0", "2a1a14" = "2a241c", "4a3428" = "4a4032", f4ece0 = "ece6da", c8beb0 = "c0b8a8" }
+
+[recoloured."backcountry:item/marmot_pelt"]
+base = "backcountry:item/fox_pelt"
+colours = { "4a1c0a" = "3a2a1c", "7a3212" = "5a4430", a84a1a = "765c40", c8642a = "907454", dc7e3a = "a88c68", ec9a52 = "bea47e", "2a1a14" = "241a12", "4a3428" = "3e3024", f4ece0 = "b8a688", c8beb0 = "9a8a6e" }
+
 [drawn."backcountry:item/wolverine_pelt"]
 palette = { a = "140c08", b = "241810", c = "38261a", d = "4c3424", e = "624430", y = "8a6a44", Y = "b09068" }
 rows = [

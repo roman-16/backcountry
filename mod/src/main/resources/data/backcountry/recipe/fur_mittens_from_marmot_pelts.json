@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": {
+      "item": "backcountry:cured_hide"
+    },
+    "M": {
+      "item": "backcountry:marmot_pelt"
+    }
+  },
+  "pattern": [
+    "MLM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "backcountry:fur_mittens"
+  }
+}

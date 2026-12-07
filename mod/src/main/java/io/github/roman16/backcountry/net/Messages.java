@@ -11,6 +11,7 @@ import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Skill;
 import io.github.roman16.backcountry.body.Warmth;
 import io.github.roman16.backcountry.client.ClientMessages;
+import io.github.roman16.backcountry.coast.Sea;
 import io.github.roman16.backcountry.fire.Lighting;
 import io.github.roman16.backcountry.gear.Handwork;
 import io.github.roman16.backcountry.gear.MapSheets;
@@ -54,6 +55,16 @@ public final class Messages {
 
         @Override
         public Type<View> type() {
+            return TYPE;
+        }
+    }
+
+    public record Shore(Sea sea) implements CustomPacketPayload {
+        public static final Type<Shore> TYPE = new Type<>(Backcountry.id("shore"));
+        static final StreamCodec<ByteBuf, Shore> STREAM_CODEC = Sea.STREAM_CODEC.map(Shore::new, Shore::sea);
+
+        @Override
+        public Type<Shore> type() {
             return TYPE;
         }
     }
@@ -239,6 +250,7 @@ public final class Messages {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(View.TYPE, View.STREAM_CODEC, (payload, context) -> ClientMessages.view(payload.body(), payload.weather(), payload.guide()));
         registrar.playToClient(Sky.TYPE, Sky.STREAM_CODEC, (payload, context) -> ClientMessages.sky(payload.days()));
+        registrar.playToClient(Shore.TYPE, Shore.STREAM_CODEC, (payload, context) -> Sea.show(payload.sea()));
         registrar.playToClient(BowDrill.TYPE, BowDrill.STREAM_CODEC, (payload, context) -> ClientMessages.bowDrill(payload.fire(), payload.wet()));
         registrar.playToServer(Drilled.TYPE, Drilled.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
@@ -331,6 +343,12 @@ public final class Messages {
     public static void summary(ServerPlayer player, Summary summary) {
         if (!(player instanceof FakePlayer) && player.connection.hasChannel(Shown.TYPE)) {
             PacketDistributor.sendToPlayer(player, new Shown(summary));
+        }
+    }
+
+    public static void shore(ServerPlayer player, Sea sea) {
+        if (!(player instanceof FakePlayer) && player.connection.hasChannel(Shore.TYPE)) {
+            PacketDistributor.sendToPlayer(player, new Shore(sea));
         }
     }
 

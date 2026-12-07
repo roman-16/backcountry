@@ -60,7 +60,15 @@ public final class HeadlampItem extends Item implements ICurioItem {
 
     public static void shine(ServerPlayer player, ItemStack stack, long ticks) {
         BlockPos head = BlockPos.containing(player.getEyePosition());
+        double before = charge(stack);
         shine(stack, ticks, dark(player.level(), head), Climate.airC(player.level(), head, Calendar.day(player.level())));
+        double after = charge(stack);
+        double warn = Balance.get().headlamp().warnHours();
+        if (before > 0 && after <= 0) {
+            player.displayClientMessage(Component.translatable("message.backcountry.headlamp_out"), true);
+        } else if (before > warn && after <= warn) {
+            player.displayClientMessage(Component.translatable("message.backcountry.headlamp_low", Math.round(warn)), true);
+        }
     }
 
     public static void shine(ItemStack stack, long ticks, boolean dark, double airC) {

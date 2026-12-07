@@ -1,6 +1,5 @@
 package io.github.roman16.backcountry;
 
-import com.teamtea.eclipticseasons.common.handler.CustomRandomTickHandler;
 import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.body.Climate;
 import io.github.roman16.backcountry.hunt.Arulaaq;
@@ -8,19 +7,21 @@ import io.github.roman16.backcountry.hunt.Moose;
 import io.github.roman16.backcountry.hunt.Track;
 import io.github.roman16.backcountry.hunt.TrackBlock;
 import io.github.roman16.backcountry.hunt.Tracks;
-import io.github.roman16.backcountry.weather.Day;
+import io.github.roman16.backcountry.weather.Ice;
 import io.github.roman16.backcountry.weather.Snow;
 import io.github.roman16.backcountry.weather.SnowCover;
-import io.github.roman16.backcountry.weather.Weather;
+import io.github.roman16.backcountry.weather.SnowFilledBlock;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -184,7 +185,8 @@ public final class SnowTests {
             Snow.settle(level, cover, column(spot), spot, 0, 12);
             spots.add(spot);
         }
-        check(helper, Snow.buries(block("projectvibrantjourneys:bark_mushroom")), "snow would leave a bark mushroom at a trunk's foot bare");
+        check(helper, Snow.buries(block("projectvibrantjourneys:bark_mushroom")) && Snow.buries(block("projectvibrantjourneys:twigs"))
+                && Snow.buries(block("projectvibrantjourneys:pinecones")), "snow would leave a bark mushroom, twigs or pinecones bare");
         check(helper, !Snow.buries(Blocks.OAK_SIGN.defaultBlockState()) && !Snow.buries(Blocks.SEAGRASS.defaultBlockState()) && !Snow.buries(Blocks.POWDER_SNOW.defaultBlockState())
                 && !Snow.buries(Things.CAMPFIRE.get().defaultBlockState()), "snow would bury a sign, a plant in water, powder snow or a campfire");
         helper.startSequence().thenExecuteAfter(1, () -> {
@@ -208,8 +210,16 @@ public final class SnowTests {
         check(helper, layers(level, slab.above()) == 0, "snow under a block deep lay on a slab");
         Snow.settle(level, cover, 0, slab.above(), 12, 6);
         check(helper, layers(level, slab.above()) == 4, "1.5 blocks of snow left " + layers(level, slab.above()) + " layers over a slab, not the 4 above one block");
+        check(helper, level.getBlockState(slab).is(Things.SNOW_FILLED.get()) && SnowFilledBlock.covered(level, slab).is(Blocks.SPRUCE_SLAB),
+                "deep snow left the slab's upper half empty under the snow above it");
         level.setBlockAndUpdate(slab.above().north(), Blocks.STONE.defaultBlockState());
         check(helper, layers(level, slab.above()) == 4, "the snow over the slab fell away at a neighbour's change");
+        BlockPos stairs = helper.absolutePos(new BlockPos(1, 1, 3));
+        level.setBlockAndUpdate(stairs, Blocks.SPRUCE_STAIRS.defaultBlockState());
+        Snow.settle(level, cover, 4, stairs.above(), 12, -1);
+        check(helper, SnowFilledBlock.covered(level, stairs).is(Blocks.SPRUCE_STAIRS), "deep snow left the stairs' empty quarter open");
+        Snow.settle(level, cover, 4, stairs.above(), 0, 12);
+        check(helper, level.getBlockState(stairs).is(Blocks.SPRUCE_STAIRS), "the thaw did not give the stairs back");
         BlockPos fire = helper.absolutePos(new BlockPos(3, 1, 1));
         level.setBlockAndUpdate(fire, Things.CAMPFIRE.get().defaultBlockState().setValue(BlockStateProperties.LIT, false));
         Snow.settle(level, cover, 1, fire.above(), 16, -1);
@@ -366,7 +376,7 @@ public final class SnowTests {
     }
 
     @GameTest(template = "empty", batch = "freeze")
-    public static void lakesFreezeInEveryBiome(GameTestHelper helper) {
+    public static void inlandWaterFreezesWhereverItIsAndThaws(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos water = helper.absolutePos(new BlockPos(2, 2, 2));
         for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -374,12 +384,31 @@ public final class SnowTests {
         }
         level.setBlockAndUpdate(water.below(), Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
-        int day = Calendar.day(level);
-        double air = Climate.airC(level, water, day);
-        Weather.set(new Day(day, (float) (Weather.day(level, day).driftC() + 2 * (Balance.get().ice().freezeAtC() - 16 - air)), 0, 0, 0, Day.DRY, 0, 0, false));
-        boolean freezes = CustomRandomTickHandler.checkExtraFreezeCondition(level, level.getBiome(water), water);
-        Weather.unset(day);
-        check(helper, freezes, "still water in " + level.getBiome(water).getRegisteredName() + " did not freeze in hard cold");
+        server(helper).getCommands().performPrefixedCommand(server(helper).createCommandSourceStack().withSuppressedOutput(),
+                String.format(Locale.ROOT, "fillbiome %d %d %d %d %d %d minecraft:cold_ocean", water.getX(), level.getMinBuildHeight(), water.getZ(), water.getX(), water.getY(), water.getZ()));
+        double heightC = Climate.heightC(water);
+        long frozen = -1;
+        long thawed = -1;
+        for (long hour = 0; hour < (long) Balance.get().year().days() * HOURS && (frozen < 0 || thawed < 0); hour++) {
+            double days = Snow.frostDays(level.getSeed(), heightC, hour);
+            if (frozen < 0 && days >= 3 * Balance.get().ice().thickenDays()) {
+                frozen = hour;
+            } else if (frozen >= 0 && days <= 0) {
+                thawed = hour;
+            }
+        }
+        check(helper, frozen >= 0 && thawed > frozen, "the year has no 3 frosty days followed by a thaw");
+        Ice.settle(level, water, frozen, SnowCover.UNSEEN);
+        check(helper, level.getBlockState(water).is(Blocks.ICE), "3 days of frost left an ocean biome's inland water as " + level.getBlockState(water));
+        Ice.settle(level, water, thawed, frozen);
+        check(helper, level.getBlockState(water).is(Blocks.WATER), "a thaw left " + level.getBlockState(water) + " on the lake");
+        level.setBlockAndUpdate(water.above(), Things.TIP_UP.get().defaultBlockState());
+        Ice.settle(level, water, frozen, SnowCover.UNSEEN);
+        check(helper, level.getBlockState(water).is(Blocks.WATER), "water under a Tip-Up froze");
         helper.succeed();
+    }
+
+    private static MinecraftServer server(GameTestHelper helper) {
+        return helper.getLevel().getServer();
     }
 }

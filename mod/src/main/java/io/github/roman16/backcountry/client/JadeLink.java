@@ -1,7 +1,7 @@
 package io.github.roman16.backcountry.client;
 
 import io.github.roman16.backcountry.Inspect;
-import io.github.roman16.backcountry.Things;
+import io.github.roman16.backcountry.coast.Sea;
 import io.github.roman16.backcountry.fire.FireBlock;
 import io.github.roman16.backcountry.gear.CampPotBlock;
 import io.github.roman16.backcountry.gear.CampPotEntity;
@@ -164,7 +164,7 @@ public final class JadeLink implements IWailaPlugin {
             if (!accessor.getLevel().getFluidState(accessor.getPosition()).is(FluidTags.WATER)) {
                 return;
             }
-            boolean salt = accessor.getLevel().getBiome(accessor.getPosition()).is(Things.SALT_WATER);
+            boolean salt = Sea.salt(accessor.getLevel(), accessor.getPosition());
             boolean moving = Water.Source.at(accessor.getLevel(), accessor.getPosition()) == Water.Source.STREAM;
             tooltip.add(Component.translatable(salt ? "jade.backcountry.water.sea" : moving ? "jade.backcountry.water.stream" : "jade.backcountry.water.lake"));
         }

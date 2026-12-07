@@ -8,6 +8,8 @@ import io.github.roman16.backcountry.body.Load;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Nutrition;
 import io.github.roman16.backcountry.fire.Lights;
+import io.github.roman16.backcountry.food.CacheEntity;
+import io.github.roman16.backcountry.food.CacheMenu;
 import io.github.roman16.backcountry.food.Fish;
 import io.github.roman16.backcountry.food.Spoilage;
 import io.github.roman16.backcountry.gear.Hotbar;
@@ -243,8 +245,20 @@ public final class ClientEvents {
         if (Spoilage.spoiled(stack)) {
             return Optional.of(Component.translatable("tooltip.backcountry.spoiled").withStyle(ChatFormatting.RED));
         }
-        double air = ClientState.weather.airC();
-        return Spoilage.daysLeft(stack, air).map(days -> Component.translatable("tooltip.backcountry.spoils", Words.days(days), Words.degrees(air)).withStyle(ChatFormatting.GRAY));
+        double air = airWhereItLies();
+        return Spoilage.daysLeft(stack, air).map(days -> (days > Balance.get().year().days()
+                ? Component.translatable("tooltip.backcountry.keeps", Words.degrees(air))
+                : Component.translatable("tooltip.backcountry.spoils", Words.days(days), Words.degrees(air))).withStyle(ChatFormatting.GRAY));
+    }
+
+    private static double airWhereItLies() {
+        if (Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen && screen.getMenu() instanceof CacheMenu cache) {
+            Slot hovered = screen.getSlotUnderMouse();
+            if (hovered != null && hovered.index < CacheEntity.SLOTS) {
+                return cache.airC();
+            }
+        }
+        return ClientState.view == BodyView.NONE ? ClientState.weather.airC() : ClientState.view.roomC();
     }
 
     @SubscribeEvent

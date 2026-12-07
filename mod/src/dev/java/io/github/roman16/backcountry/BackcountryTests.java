@@ -682,6 +682,13 @@ public final class BackcountryTests {
         helper.succeed();
     }
     @GameTest(template = "empty")
+    public static void everyItemHasItsWeight(GameTestHelper helper) {
+        List<ResourceLocation> unweighed = Load.unweighed();
+        check(helper, unweighed.isEmpty(), "balance.toml [weight] weighs nothing for " + unweighed);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void everyItemHasItsBulk(GameTestHelper helper) {
         List<ResourceLocation> uncovered = Bulk.uncovered();
         check(helper, uncovered.isEmpty(), "balance.toml [bulk] covers no size for " + uncovered);

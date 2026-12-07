@@ -14,10 +14,14 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -50,6 +54,7 @@ public final class Hunting {
     private static final double TICKS_AN_HOUR = 1000;
     private static final int TICKS_A_SECOND = 20;
     private static final int FULL_DRAW_TICKS = 20;
+    private static final int SNAP_PARTICLES = 8;
     private static final int CLIMB = 3;
     private static final int FLEE_HEIGHT = 7;
     private static final ResourceLocation TOUGH = Backcountry.id("tough");
@@ -109,8 +114,12 @@ public final class Hunting {
             }
         }
         if (event.getBow().getItem() instanceof HuntingBowItem bow && bow.heavy()) {
-            int drawn = (int) Math.floor(FULL_DRAW_TICKS * strength(event.getEntity()));
-            event.setCharge(Math.min(event.getCharge(), Math.max(1, drawn)));
+            int drawn = Math.max(1, (int) Math.floor(FULL_DRAW_TICKS * strength(event.getEntity())));
+            if (event.getCharge() > drawn && event.getEntity() instanceof ServerPlayer player) {
+                boolean tired = Metabolism.body(player).energy < Balance.get().hunting().strongEnergy();
+                player.displayClientMessage(Component.translatable(tired ? "message.backcountry.bow_tired" : "message.backcountry.bow_thin"), true);
+            }
+            event.setCharge(Math.min(event.getCharge(), drawn));
         }
     }
 
@@ -123,9 +132,12 @@ public final class Hunting {
 
     @SubscribeEvent
     static void struck(ProjectileImpactEvent event) {
-        if (event.getProjectile() instanceof AbstractArrow arrow && event.getRayTraceResult().getType() == HitResult.Type.BLOCK
-                && arrow.getPickupItemStackOrigin().getItem() instanceof HuntArrowItem kind && arrow.level().random.nextDouble() >= recovered(kind.fromBlocks(), arrow)) {
-            arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+        if (event.getProjectile() instanceof AbstractArrow arrow && arrow.level() instanceof ServerLevel level && event.getRayTraceResult().getType() == HitResult.Type.BLOCK
+                && arrow.getPickupItemStackOrigin().getItem() instanceof HuntArrowItem kind && level.random.nextDouble() >= recovered(kind.fromBlocks(), arrow)) {
+            level.playSound(null, arrow.getX(), arrow.getY(), arrow.getZ(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1, 1);
+            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, arrow.getPickupItemStackOrigin()), arrow.getX(), arrow.getY(), arrow.getZ(), SNAP_PARTICLES, 0.1, 0.1, 0.1, 0.05);
+            arrow.discard();
+            event.setCanceled(true);
         }
     }
 

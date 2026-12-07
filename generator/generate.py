@@ -402,6 +402,7 @@ def blocks():
     )
     for name in ("cairn", "left_pack", "mussel_bed", "overflow", "supply_crate", "tarp"):
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": {"model": f"backcountry:block/{name}"}}})
+    write_json(ASSETS / "blockstates/snow_filled.json", {"variants": {"": {"model": "minecraft:block/snow_block"}}})
 
 
 def arulaaq():

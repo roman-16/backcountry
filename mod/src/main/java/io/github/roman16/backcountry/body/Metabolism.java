@@ -165,8 +165,10 @@ public final class Metabolism {
             Mosquitoes.swarm(player);
         }
         if (asleep) {
+            boolean cold = Warmth.comfort(body) < 0;
+            body.sleptCold |= cold;
             body.energy += hours / energy.sleepHoursToFull() * (bitten ? balance.mosquitoes().sleepShare() : 1) * (body.smoky ? balance.rooms().smokySleep() : 1)
-                    * (Spirits.low(body.spirits) ? balance.spirits().lowSleep() : 1);
+                    * (Spirits.low(body.spirits) ? balance.spirits().lowSleep() : 1) * (cold ? balance.sleep().coldShare() : 1);
         } else {
             body.energy -= hours / energy.awakeHoursToEmpty() + (bitten ? hours * balance.mosquitoes().energyPerHour() : 0);
         }

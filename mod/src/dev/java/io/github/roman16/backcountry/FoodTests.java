@@ -135,6 +135,22 @@ public final class FoodTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", batch = "ration_surplus")
+    public static void aMealThatWentOverShrinksTheNext(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        Body body = Metabolism.body(player);
+        double ration = Balance.get().rations().normalKcal();
+        body.mealSurplusKcal = ration + 100;
+        check(helper, Rations.eat(player, ration, true) == 0 && Math.abs(body.mealSurplusKcal - 100) < 1, "a meal the last one covered still ate, or lost the rest of the surplus");
+        body.mealSurplusKcal = ration / 2;
+        CacheEntity cache = cache(helper, new BlockPos(3, 1, 3));
+        cache.setItem(0, new ItemStack(Items.COOKED_RABBIT, 16));
+        double eaten = Rations.eat(player, ration, false);
+        check(helper, eaten >= ration / 2 && eaten < ration, "after a surplus of half a meal the ration ate " + eaten + " kcal");
+        Team.get(helper.getLevel().getServer()).emptied(helper.absolutePos(new BlockPos(3, 1, 3)));
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void carriedFoodFeedsTheRationInTheField(GameTestHelper helper) {
         ServerPlayer player = BackcountryTests.survivor(helper);

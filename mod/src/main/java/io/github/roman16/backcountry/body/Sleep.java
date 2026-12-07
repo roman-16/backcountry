@@ -220,9 +220,13 @@ public final class Sleep {
         if (!(event.getEntity() instanceof ServerPlayer player) || !Metabolism.lives(player)) {
             return;
         }
-        long hours = Math.round(sleptTonight(player.level().getDayTime(), Metabolism.body(player)));
-        if (hours >= 1) {
+        Body body = Metabolism.body(player);
+        long hours = Math.round(sleptTonight(player.level().getDayTime(), body));
+        if (body.sleptCold && hours >= 1) {
+            player.displayClientMessage(Component.translatable("message.backcountry.slept_cold"), true);
+        } else if (hours >= 1) {
             player.displayClientMessage(Component.translatable(hours == 1 ? "message.backcountry.slept_hour" : "message.backcountry.slept_hours", hours), true);
         }
+        body.sleptCold = false;
     }
 }

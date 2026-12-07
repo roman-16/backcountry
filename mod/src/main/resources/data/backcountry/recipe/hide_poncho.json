@@ -2,13 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "R": {
+    "L": {
       "item": "backcountry:cured_hide"
     }
   },
   "pattern": [
-    "R R",
-    "RRR"
+    "LLL"
   ],
   "result": {
     "count": 1,

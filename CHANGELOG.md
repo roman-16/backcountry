@@ -4,6 +4,39 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.15.0] - 2026-12-07
+
+### Highlights
+
+- **Lakes freeze** - every lake inland freezes in a cold spell, far ones and the basins the world calls ocean included; only the sea around the island stays open and salt.
+- **Snow on slabs and stairs** - snow lies straight on a slab roof, a pier and stairs instead of floating above them.
+- **Clothes from real skins** - a Fur Hat takes one fox pelt, hide clothes about half the hides, and coyotes, beavers and marmots give furs of their own.
+- **Cold nights and icy water** - a night out in the cold and a swim in icy water cost what they really would.
+
+### Added
+
+- Coyote, Beaver and Marmot Pelts, furs for the Fur Hat and Fur Mittens; a marmot's take two.
+- The Headlamp warns on the action bar at an hour left and when it goes out.
+- The Heavy Hunting Bow says when you are too tired or too thin to draw it fully.
+
+### Changed
+
+- Every lake freezes below 0 °C wherever it lies, ones far from any player and ocean basins inside the island included; only water joined to the sea around the island stays open and salt, so the Camp Pot fills with fresh water at those basins.
+- Walking no longer wears a trail through snow.
+- A ration meal that goes over its share makes the next one smaller: "Dawn ration: none, the last meal covered it" when it covers it all.
+- Recipes take the skins a real one does: the Fur Hat 1 Fox, Coyote or Beaver Pelt and Rawhide Strips, the Hide Hat 1 cured hide, the Poncho 3, the Coat 4, the Pants 4, the Fur Parka 4 and a Wolverine Pelt, the Hide Pack 2, the small tackle box 1 Scraped Hide, and 8 rabbit hides make a Scraped Hide.
+- Every item weighs about what it really does: a torch, a knife, a hat or mittens 250 g, a door 16 kg, a chest 8 kg, stone and dirt 2 kg.
+- Foxes come twice as often, up to 4 near you.
+- Asleep you make less heat, a Sleeping Bag without the Sleeping Pad keeps half its warmth, and a cold night leaves you half rested ("Slept cold").
+- In water to the waist clothes keep no warmth and the core cools at real rates, a minute in icy water bringing severe hypothermia; below freezing wet clothes dry only by a fire or in a warm room.
+- An arrow lost against a block snaps instead of staying stuck where it can't be picked up.
+
+### Fixed
+
+- Snow floating half a block above slab roofs, piers and stairs: it fills the slab's block and lies on it.
+- Pits in the snow around twigs, pinecones and other ground litter, and brown streaks where snow was trodden.
+- Food tooltips in a cellar or a cache read the air outside; they read the food's own place, and "Keeps over a year here" past a year.
+
 ## [3.14.0] - 2026-12-07
 
 ### Highlights

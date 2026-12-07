@@ -1,7 +1,8 @@
 {
   "erosion": {
     "leavesEnabled": false,
-    "sandEnabled": false
+    "sandEnabled": false,
+    "snowEnabled": false
   },
   "pathSpeedBuff": {
     "enabled": false

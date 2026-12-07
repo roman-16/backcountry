@@ -55,6 +55,13 @@ public final class Climate {
         return (high + low) / 2 + swing * (high - low) / 2 + driftC + heightC;
     }
 
+    public static double waterC(int day) {
+        Balance.Climate climate = Balance.get().climate();
+        LocalDate date = Calendar.date(day);
+        double mean = (monthly(climate.highsC(), date) + monthly(climate.lowsC(), date)) / 2;
+        return Math.max(0, Math.min(Balance.get().warmth().warmestWaterC(), mean));
+    }
+
     public static double heightC(BlockPos pos) {
         Balance.Climate climate = Balance.get().climate();
         return -(pos.getY() - climate.seaLevel()) * climate.lapseCPerBlock();

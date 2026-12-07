@@ -62,6 +62,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public int spiritCauses;
     public final List<String> mealItems = new ArrayList<>();
     public final List<Long> mealTicks = new ArrayList<>();
+    public double mealSurplusKcal;
     public final EnumMap<Skill, Integer> skills = new EnumMap<>(Skill.class);
     public long sleepNight;
     public double sleptHours;
@@ -84,6 +85,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public int yearSeen;
     public int yearSent;
 
+    public transient boolean asleep;
     public transient double clo;
     public transient Rooms.Kind room = Rooms.Kind.OPEN;
     public transient double roomC;
@@ -97,7 +99,10 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public transient double loadKg;
     public transient boolean overloaded;
     public transient boolean sheltered;
+    public transient boolean sleptCold;
     public transient double snowBlocks;
+    public transient boolean swimming;
+    public transient double waterC;
     public final transient Exertion.Strides strides = new Exertion.Strides();
     public transient Vec3 snowFrom;
     public transient boolean windy;
@@ -158,6 +163,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
         stomachVitaminC = 0;
         stumbleTicks = 0;
         thirstSeconds = 0;
+        mealSurplusKcal = 0;
         rationsTold = false;
         unread = false;
         vitaminCMg = balance.body().vitaminCMgDay() * balance.body().vitaminCStoreDays();
@@ -285,6 +291,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
         tag.putDouble("stomach_protein", stomachProtein);
         tag.putDouble("stomach_vitamin_c", stomachVitaminC);
         tag.putDouble("thirst_seconds", thirstSeconds);
+        tag.putDouble("meal_surplus_kcal", mealSurplusKcal);
         tag.putBoolean("rations_told", rationsTold);
         tag.putBoolean("unread", unread);
         tag.putDouble("vitamin_c_mg", vitaminCMg);
@@ -375,6 +382,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
         stomachProtein = tag.getDouble("stomach_protein");
         stomachVitaminC = tag.getDouble("stomach_vitamin_c");
         thirstSeconds = tag.getDouble("thirst_seconds");
+        mealSurplusKcal = tag.getDouble("meal_surplus_kcal");
         rationsTold = tag.getBoolean("rations_told");
         unread = tag.getBoolean("unread");
         vitaminCMg = tag.getDouble("vitamin_c_mg");

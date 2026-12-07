@@ -1,8 +1,11 @@
 package io.github.roman16.backcountry;
 
+import io.github.roman16.backcountry.Balance;
+import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Afflictions;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.Condition;
+import io.github.roman16.backcountry.body.Load;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Rooms;
 import io.github.roman16.backcountry.body.Spirits;
@@ -349,9 +352,44 @@ public final class ShelterTests {
         body.effectiveC = -10;
         check(helper, Warmth.tooColdToSleep(player, body), "a survivor without a bag slept at -10 °C");
         player.getInventory().add(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("sleeping_bags", "brown_sleeping_bag")).getDefaultInstance());
-        check(helper, !Warmth.tooColdToSleep(player, body), "the Sleeping Bag did not keep out -10 °C");
+        check(helper, Warmth.tooColdToSleep(player, body), "the Sleeping Bag on the bare ground kept out -10 °C");
+        player.getInventory().add(new ItemStack(Things.SLEEPING_PAD.get()));
+        check(helper, !Warmth.tooColdToSleep(player, body), "the Sleeping Bag on its Pad did not keep out -10 °C");
         body.effectiveC = -40;
         check(helper, Warmth.tooColdToSleep(player, body), "the Sleeping Bag kept out -40 °C");
+        helper.succeed();
+    }
+    @GameTest(template = "empty")
+    public static void icyWaterTakesTheCoreAtRealRates(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        Body body = Metabolism.body(player);
+        body.coreC = Balance.get().warmth().coreC();
+        body.swimming = true;
+        body.waterC = 0;
+        Warmth.core(body, 0.5);
+        check(helper, Math.abs(body.coreC - (Balance.get().warmth().coreC() - Balance.get().warmth().immersionCPerHour() / 2)) < 0.01,
+                "half an hour in water at 0 °C left the core at " + body.coreC + " °C");
+        body.swimming = false;
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aSleepingBodyMakesLessHeat(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        Body body = Metabolism.body(player);
+        body.clo = 8;
+        body.asleep = false;
+        double awake = Warmth.comfortLowC(body);
+        body.asleep = true;
+        double asleep = Warmth.comfortLowC(body);
+        body.asleep = false;
+        check(helper, asleep > awake + 1, "asleep, 8 clo kept the body warm down to " + asleep + " °C, as awake (" + awake + " °C)");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aTorchWeighsAQuarterKilo(GameTestHelper helper) {
+        check(helper, Load.kg(new ItemStack(Items.TORCH)) == 0.25 && Load.kg(new ItemStack(Things.FUR_HAT.get())) == 0.25, "a torch or a fur hat weighs what a block or clothing weighs");
         helper.succeed();
     }
 }

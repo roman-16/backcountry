@@ -95,6 +95,8 @@ import io.github.roman16.backcountry.trap.TrapBlock;
 import io.github.roman16.backcountry.trap.TrapEntity;
 import io.github.roman16.backcountry.weather.OverflowBlock;
 import io.github.roman16.backcountry.weather.SnowCover;
+import io.github.roman16.backcountry.weather.SnowFilledBlock;
+import io.github.roman16.backcountry.weather.SnowFilledEntity;
 import io.github.roman16.backcountry.weather.ThinIceBlock;
 import java.util.EnumMap;
 import java.util.List;
@@ -131,7 +133,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
@@ -180,7 +181,6 @@ public final class Things {
     public static final TagKey<Item> SHELLFISH = TagKey.create(Registries.ITEM, Backcountry.id("shellfish"));
     public static final TagKey<Item> ROCKS = TagKey.create(Registries.ITEM, Backcountry.id("rocks"));
     public static final TagKey<Item> STRIKERS = TagKey.create(Registries.ITEM, Backcountry.id("strikers"));
-    public static final TagKey<Biome> SALT_WATER = TagKey.create(Registries.BIOME, Backcountry.id("salt_water"));
     public static final TagKey<Fluid> MOVING_WATER = TagKey.create(Registries.FLUID, Backcountry.id("moving_water"));
     public static final TagKey<Block> SOLID_ROCK = TagKey.create(Registries.BLOCK, Backcountry.id("solid_rock"));
     public static final TagKey<Block> STAYS_BARE = TagKey.create(Registries.BLOCK, Backcountry.id("stays_bare"));
@@ -335,17 +335,21 @@ public final class Things {
     public static final DeferredBlock<FishWheelBlock> FISH_WHEEL = BLOCKS.registerBlock("fish_wheel", FishWheelBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<ThinIceBlock> THIN_ICE = BLOCKS.registerBlock("thin_ice", ThinIceBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.ICE).randomTicks());
+            BlockBehaviour.Properties.ofFullCopy(Blocks.ICE));
     public static final DeferredBlock<OverflowBlock> OVERFLOW = BLOCKS.registerBlock("overflow", OverflowBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WATER).noCollission().instabreak().replaceable().randomTicks().noLootTable().sound(SoundType.SNOW)
                     .pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<TarpBlock> TARP_BLOCK = BLOCKS.registerBlock("tarp", TarpBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.2F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
+    public static final DeferredBlock<SnowFilledBlock> SNOW_FILLED = BLOCKS.registerBlock("snow_filled", SnowFilledBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.2F).sound(SoundType.SNOW).pushReaction(PushReaction.BLOCK));
     public static final DeferredBlock<SupplyCrateBlock> SUPPLY_CRATE = BLOCKS.registerBlock("supply_crate", SupplyCrateBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable());
 
     public static final Supplier<BlockEntityType<CampPotEntity>> CAMP_POT_ENTITY = BLOCK_ENTITIES.register("camp_pot",
             () -> BlockEntityType.Builder.of(CampPotEntity::new, CAMP_POT_BLOCK.get()).build(null));
+    public static final Supplier<BlockEntityType<SnowFilledEntity>> SNOW_FILLED_ENTITY = BLOCK_ENTITIES.register("snow_filled",
+            () -> BlockEntityType.Builder.of(SnowFilledEntity::new, SNOW_FILLED.get()).build(null));
     public static final Supplier<BlockEntityType<TrackEntity>> TRACK_ENTITY = BLOCK_ENTITIES.register("track",
             () -> BlockEntityType.Builder.of(TrackEntity::new, TRACKS.get(), DROPPINGS.get()).build(null));
     public static final Supplier<BlockEntityType<CarcassEntity>> CARCASS_ENTITY = BLOCK_ENTITIES.register("carcass",
@@ -421,7 +425,10 @@ public final class Things {
     public static final DeferredItem<BlockItem> EMPTY_LANTERN_ITEM = ITEMS.registerSimpleBlockItem(EMPTY_LANTERN);
     public static final DeferredItem<BlockItem> FOOD_CACHE_ITEM = ITEMS.registerSimpleBlockItem(FOOD_CACHE);
     public static final DeferredItem<Item> FERRO_ROD = ITEMS.registerSimpleItem("ferro_rod", new Item.Properties().durability(Balance.get().kit().ferroRodStrikes()));
+    public static final DeferredItem<Item> BEAVER_PELT = ITEMS.registerSimpleItem("beaver_pelt", new Item.Properties());
+    public static final DeferredItem<Item> COYOTE_PELT = ITEMS.registerSimpleItem("coyote_pelt", new Item.Properties());
     public static final DeferredItem<Item> FOX_PELT = ITEMS.registerSimpleItem("fox_pelt", new Item.Properties());
+    public static final DeferredItem<Item> MARMOT_PELT = ITEMS.registerSimpleItem("marmot_pelt", new Item.Properties());
     public static final DeferredItem<Item> STOAT_PELT = ITEMS.registerSimpleItem("stoat_pelt", new Item.Properties());
     public static final DeferredItem<Item> FUR_HAT = ITEMS.registerItem("fur_hat", properties -> new ArmorItem(FUR, ArmorItem.Type.HELMET, properties),
             new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(8)));

@@ -21,10 +21,13 @@ import java.util.function.IntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -36,6 +39,7 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -79,6 +83,10 @@ public final class Snow {
 
     public static synchronized double depth(long seed, double heightC, long hour) {
         return MODELS.computeIfAbsent(seed, Model::new).depth(heightC, hour);
+    }
+
+    public static synchronized double frostDays(long seed, double heightC, long hour) {
+        return MODELS.computeIfAbsent(seed, Model::new).frost(heightC, hour);
     }
 
     public static int open(double depth) {
@@ -233,12 +241,15 @@ public final class Snow {
     private static void sweepColumn(ServerLevel level, LevelChunk chunk, SnowCover cover, long hour, int localX, int localZ, int x, int z) {
         int groundY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, localX, localZ) + 1;
         int topY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, localX, localZ) + 1;
-        BlockPos ground = new BlockPos(x, groundY, z);
+        BlockPos heightmapped = new BlockPos(x, groundY, z);
+        BlockPos ground = buries(level.getBlockState(heightmapped.below())) ? heightmapped.below() : heightmapped;
         double heightC = Climate.heightC(ground);
         boolean seen = cover.hour != SnowCover.UNSEEN;
         double now = depth(level.getSeed(), heightC, hour);
         double then = seen ? depth(level.getSeed(), heightC, cover.hour) : 0;
         int column = key(localX, localZ);
+        BlockPos surface = heightmapped.below();
+        Ice.settle(level, buries(level.getBlockState(surface)) ? surface.below() : surface, hour, seen ? cover.hour : SnowCover.UNSEEN);
         if (topY > groundY) {
             settle(level, cover, column, new BlockPos(x, topY, z), onLeaves(now), seen ? onLeaves(then) : -1);
             settle(level, cover, column, ground, underTrees(now), seen ? underTrees(then) : -1);
@@ -269,6 +280,9 @@ public final class Snow {
         if (below.is(Things.STAYS_BARE)) {
             return 0;
         }
+        if (below.is(Things.SNOW_FILLED.get())) {
+            return Math.max(0, target - LAYERS_A_BLOCK);
+        }
         if (Block.isFaceFull(below.getCollisionShape(level, pos.below()), Direction.UP) || layers(below) == LAYERS_A_BLOCK) {
             return target;
         }
@@ -276,6 +290,19 @@ public final class Snow {
     }
 
     public static void settle(ServerLevel level, SnowCover cover, int column, BlockPos pos, int target, int before) {
+        BlockPos under = pos.below();
+        BlockState beneath = level.getBlockState(under);
+        if (target >= LAYERS_A_BLOCK && (before < LAYERS_A_BLOCK || layers(level.getBlockState(pos)) > 0) && SnowFilledBlock.fills(level, under, beneath)
+                && level.getBrightness(LightLayer.BLOCK, pos) < LIGHT_THAT_KEEPS_SNOW_OFF && level.getEntities((Entity) null, new AABB(under)).isEmpty()) {
+            SnowFilledBlock.fill(level, under, beneath);
+        }
+        lie(level, cover, column, pos, target, before);
+        if (target < LAYERS_A_BLOCK && level.getBlockState(under).is(Things.SNOW_FILLED.get()) && layers(level.getBlockState(pos)) == 0) {
+            SnowFilledBlock.thaw(level, under);
+        }
+    }
+
+    private static void lie(ServerLevel level, SnowCover cover, int column, BlockPos pos, int target, int before) {
         int reachNow = reach(level, pos, target);
         BlockState state = level.getBlockState(pos);
         int current = layers(state) > 0 ? upward(level, pos) : 0;
@@ -309,7 +336,10 @@ public final class Snow {
     }
 
     public static boolean buries(BlockState state) {
-        return !Heightmap.Types.MOTION_BLOCKING.isOpaque().test(state) && !state.hasBlockEntity() && !state.is(Things.STAYS_BARE);
+        VoxelShape body = state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        boolean flat = body.isEmpty() || body.max(Direction.Axis.Y) * LAYERS_A_BLOCK <= 1;
+        return !state.isAir() && layers(state) == 0 && (flat || !Heightmap.Types.MOTION_BLOCKING.isOpaque().test(state)) && !state.hasBlockEntity()
+                && state.getFluidState().isEmpty() && !state.is(BlockTags.SNOW) && !state.is(Things.STAYS_BARE);
     }
 
     private static void lay(ServerLevel level, BlockPos pos, int current, int next) {
@@ -410,6 +440,7 @@ public final class Snow {
         private final DoubleArrayList air = new DoubleArrayList();
         private final ByteArrayList falling = new ByteArrayList();
         private final Int2ObjectMap<DoubleArrayList> depths = new Int2ObjectOpenHashMap<>();
+        private final Int2ObjectMap<DoubleArrayList> frosts = new Int2ObjectOpenHashMap<>();
 
         private Model(long seed) {
             this.seed = seed;
@@ -440,6 +471,30 @@ public final class Snow {
                 layers.add(Math.max(0, Math.min(rules.deepestLayers(), depth)));
             }
             return layers.getDouble((int) index);
+        }
+
+        private double frost(double heightC, long hour) {
+            long index = hour - (long) firstDay * HOURS;
+            if (index <= 0) {
+                return 0;
+            }
+            Balance.Ice ice = Balance.get().ice();
+            int bucket = (int) Math.round(heightC / Balance.get().snow().airStepC());
+            double shift = bucket * Balance.get().snow().airStepC();
+            DoubleArrayList days = frosts.computeIfAbsent(bucket, key -> DoubleArrayList.of(0));
+            weather((int) index);
+            while (days.size() <= index) {
+                int i = days.size() - 1;
+                double airC = air.getDouble(i) + shift;
+                double frost = days.getDouble(i);
+                if (airC <= ice.freezeAtC()) {
+                    frost += 1.0 / HOURS;
+                } else if (airC > ice.thawAboveC()) {
+                    frost = 0;
+                }
+                days.add(frost);
+            }
+            return days.getDouble((int) index);
         }
 
         private void weather(int hours) {

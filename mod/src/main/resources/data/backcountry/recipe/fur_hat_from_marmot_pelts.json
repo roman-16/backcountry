@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "backcountry:marmot_pelt"
+    },
+    {
+      "item": "backcountry:marmot_pelt"
+    },
+    {
+      "item": "backcountry:rawhide_strips"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "backcountry:fur_hat"
+  }
+}

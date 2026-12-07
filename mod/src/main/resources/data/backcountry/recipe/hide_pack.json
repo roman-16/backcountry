@@ -4,15 +4,11 @@
   "key": {
     "L": {
       "item": "backcountry:cured_hide"
-    },
-    "S": {
-      "item": "backcountry:cured_hide"
     }
   },
   "pattern": [
-    "LSL",
-    "L L",
-    "LLL"
+    "L",
+    "L"
   ],
   "result": {
     "count": 1,
