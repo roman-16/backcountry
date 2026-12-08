@@ -32,7 +32,8 @@ public final class Warmth {
         Level level = player.level();
         BlockPos feet = player.blockPosition();
         Rooms.Room room = Rooms.at(level, feet);
-        body.room = room.kind();
+        body.room = room.sealed() ? room.kind() : Rooms.Kind.OPEN;
+        body.openRoom = room.open() ? room.kind() : Rooms.Kind.OPEN;
         body.smoky = room.smoky();
         body.sheltered = room.sealed() || roofed(level, feet, warmth.roofBlocks());
         double heat = heat(level, feet, warmth.heatReachBlocks());
@@ -44,6 +45,9 @@ public final class Warmth {
         if (room.sealed()) {
             body.roomC = Rooms.airC(level, room, outside);
             body.effectiveC = body.roomC + heat * Balance.get().rooms().radiantShare();
+        } else if (room.open()) {
+            body.roomC = Rooms.airC(level, room, outside);
+            body.effectiveC = Math.max(body.roomC, outside + warmth.shelterC()) + heat;
         } else {
             body.roomC = outside;
             body.effectiveC = (body.sheltered ? outside + warmth.shelterC() : Climate.feelsC(outside, wind)) + heat;

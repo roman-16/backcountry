@@ -1,5 +1,6 @@
 package io.github.roman16.backcountry;
 
+import com.teamtea.eclipticseasons.common.core.solar.SolarDataManager;
 import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.body.Climate;
 import io.github.roman16.backcountry.hunt.Arulaaq;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -365,13 +367,43 @@ public final class SnowTests {
     }
 
     @GameTest(template = "empty", batch = "snow")
-    public static void theArulaaqKeepsTheNight(GameTestHelper helper) {
-        long nine = Math.round((21 - CLOCK_AT_TICK_ZERO) * TICKS_AN_HOUR);
-        long eight = Math.round((8 - CLOCK_AT_TICK_ZERO) * TICKS_AN_HOUR);
-        long ten = Math.round((22 - CLOCK_AT_TICK_ZERO) * TICKS_AN_HOUR);
-        check(helper, Arulaaq.night(TICKS_A_DAY + nine), "21:00 was not the Arula'aq's night");
-        check(helper, !Arulaaq.night(TICKS_A_DAY + eight), "08:00 was the Arula'aq's night");
-        check(helper, Arulaaq.untilFirstLight(TICKS_A_DAY + ten) == 7 * TICKS_AN_HOUR, "first light came " + Arulaaq.untilFirstLight(TICKS_A_DAY + ten) + " ticks after 22:00, not at 05:00");
+    public static void theNightIsTheDarkOfTheSeason(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        long daylight = SolarDataManager.get(level).getSolarTerm().getDayTime();
+        long noon = Math.round((12 - CLOCK_AT_TICK_ZERO) * TICKS_AN_HOUR);
+        check(helper, !Climate.dark(level, noon), "noon was dark");
+        check(helper, !Climate.dark(level, noon + daylight / 2 - TICKS_AN_HOUR), "an hour before sunset was dark");
+        check(helper, Climate.dark(level, noon + daylight / 2 + TICKS_AN_HOUR), "an hour after sunset was not dark");
+        check(helper, Climate.dark(level, noon - daylight / 2 - TICKS_AN_HOUR + TICKS_A_DAY), "an hour before sunrise was not dark");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "snow")
+    public static void aSignOnDeepSnowIsSeenAndTearsBarkAboveIt(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SnowCover cover = new SnowCover();
+        BlockPos trunk = new BlockPos(6, 2, 6);
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 8; z++) {
+                BlockPos ground = ground(helper, x, z);
+                if (x != trunk.getX() || z != trunk.getZ()) {
+                    Snow.settle(level, cover, x * 16 + z, ground, 12, -1);
+                }
+            }
+        }
+        for (int y = trunk.getY(); y < 8; y++) {
+            helper.setBlock(new BlockPos(trunk.getX(), y, trunk.getZ()), Blocks.SPRUCE_LOG);
+        }
+        ServerPlayer survivor = BackcountryTests.survivor(helper);
+        BlockPos stand = Snow.surface(level, helper.absolutePos(new BlockPos(1, 2, 1)));
+        survivor.moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0, 0);
+        BlockPos spot = helper.absolutePos(new BlockPos(5, 2, 1));
+        check(helper, Arulaaq.inView(level, survivor, spot, 0), "open snow 4 blocks off was out of sight");
+        Optional<BlockPos> torn = Arulaaq.tearBark(level, helper.absolutePos(new BlockPos(5, 2, 3)), survivor.blockPosition());
+        check(helper, torn.isPresent(), "no bark was torn on the spruce beside the prints");
+        BlockPos beside = Snow.surface(level, new BlockPos(torn.get().getX(), helper.absolutePos(trunk).getY(), torn.get().getZ()));
+        check(helper, torn.get().getY() - beside.getY() == Balance.get().arulaaq().barkHeight() - 1,
+                "the bark was torn " + (torn.get().getY() - beside.getY() + 1) + " blocks above the snow, not " + Balance.get().arulaaq().barkHeight());
         helper.succeed();
     }
 

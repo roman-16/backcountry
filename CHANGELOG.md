@@ -4,6 +4,34 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.16.0] - 2026-12-08
+
+### Highlights
+
+- **The Arula'aq comes most days** - on 3 days in 4 it gives a sign and waits until one of you can meet it; in winter its knocks come on the dark evenings and mornings you are awake for.
+- **Its trail in the snow** - its prints and torn bark show on deep snow, and you hear the bark tear.
+- **An open door lets the cold in** - a cabin with its door open or a wall broken cools over half a game hour, and the Messenger shows the air where you stand.
+
+### Added
+
+- The bark the Arula'aq tears cracks loudly enough to hear 48 blocks off, so you turn and find its prints.
+- The server log says what the Arula'aq did each day without naming it: "Day 34: three knocks on a room at -289 64 2890, heard by Carinthia".
+
+### Changed
+
+- The Arula'aq gives a sign on 3 days in 4, and the sign waits until one of you can meet it: out in the open by daylight, or outdoors or awake in a room in the dark.
+- The Arula'aq's night is the dark from sunset to sunrise instead of 20:00 to 05:00, so in winter its knocks and lures come in the evenings and mornings you are awake for, and a lured one leaves at sunrise; from mid-April to early August it neither knocks nor comes to bait.
+- Answering the Arula'aq's knock brings it within the hour, one time in four.
+- The Arula'aq's figure shows itself by daylight only.
+- Mosquitoes bite at any hour from June to August, and never inside a closed room.
+- An open door or a block broken out of a room lets its warmth out over about half a game hour, and it warms back from there once shut; the Warmth page shows "Cabin, open · 2 °C inside".
+- The Messenger's Weather page and your Discord status show the air where you stand, "12 °C inside" in a room.
+
+### Fixed
+
+- The Arula'aq's prints and torn bark never appearing on snow.
+- The Arula'aq's prints fading almost as soon as they were laid in a world where nights had been slept through.
+
 ## [3.15.0] - 2026-12-07
 
 ### Highlights

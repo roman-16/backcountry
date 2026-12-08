@@ -13,9 +13,9 @@ import net.minecraft.network.codec.StreamCodec;
 public record BodyView(float energy, float water, float waterL, float needL, List<Condition> conditions, float weightKg, float coreC, int comfort, int trend, float wetness,
         float kcalEaten, float kcalBurned, float protein, float carbs, float fat, float stomach, float loadKg, float overloadKg, int day, int blackout,
         boolean fire, boolean sheltered, boolean windy, float clo, List<Alert> alerts, boolean unread, int ration, float storesDays, List<Float> burned, float metresToday,
-        List<Integer> skills, int room, float roomC, boolean smoky, float spirits, int spiritCauses, int fattyDays, Map<Condition, Component> from,
+        List<Integer> skills, int room, int openRoom, float roomC, boolean smoky, float spirits, int spiritCauses, int fattyDays, Map<Condition, Component> from,
         Map<Condition, Component> states) {
-    public static final BodyView NONE = new BodyView(1, 1, 0, 0, List.of(), 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, false, 0, List.of(), false, 1, 0, List.of(), 0, List.of(1, 1, 1, 1, 1), 0, 0, false, 0.5F, 0, 0, Map.of(), Map.of());
+    public static final BodyView NONE = new BodyView(1, 1, 0, 0, List.of(), 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, false, 0, List.of(), false, 1, 0, List.of(), 0, List.of(1, 1, 1, 1, 1), 0, 0, 0, false, 0.5F, 0, 0, Map.of(), Map.of());
     public static final StreamCodec<RegistryFriendlyByteBuf, BodyView> STREAM_CODEC = StreamCodec.of(BodyView::write, BodyView::read);
     private static final int FLOATS = 17;
     private static final float KCAL_A_GRAM_OF_FAT = 9;
@@ -52,6 +52,7 @@ public record BodyView(float energy, float water, float waterL, float needL, Lis
         buffer.writeVarInt(view.skills.size());
         view.skills.forEach(buffer::writeVarInt);
         buffer.writeVarInt(view.room);
+        buffer.writeVarInt(view.openRoom);
         buffer.writeFloat(view.roomC);
         buffer.writeBoolean(view.smoky);
         buffer.writeFloat(view.spirits);
@@ -114,6 +115,7 @@ public record BodyView(float energy, float water, float waterL, float needL, Lis
             skills.add(buffer.readVarInt());
         }
         int room = buffer.readVarInt();
+        int openRoom = buffer.readVarInt();
         float roomC = buffer.readFloat();
         boolean smoky = buffer.readBoolean();
         float spirits = buffer.readFloat();
@@ -122,7 +124,7 @@ public record BodyView(float energy, float water, float waterL, float needL, Lis
         Map<Condition, Component> from = readConditions(buffer);
         Map<Condition, Component> states = readConditions(buffer);
         return new BodyView(n[0], n[1], n[2], n[3], List.copyOf(conditions), n[4], n[5], comfort, trend, n[6], n[7], n[8], n[9], n[10], n[11], n[12], n[13], n[14],
-                day, blackout, fire, sheltered, windy, n[15], List.copyOf(alerts), unread, ration, storesDays, List.copyOf(burned), n[16], List.copyOf(skills), room, roomC, smoky,
+                day, blackout, fire, sheltered, windy, n[15], List.copyOf(alerts), unread, ration, storesDays, List.copyOf(burned), n[16], List.copyOf(skills), room, openRoom, roomC, smoky,
                 spirits, spiritCauses, fattyDays, from, states);
     }
 }

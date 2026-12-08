@@ -19,16 +19,22 @@ public final class Mosquitoes {
     private Mosquitoes() {}
 
     public static boolean biting(ServerPlayer player, Body body) {
+        return swarming(player.level()) && near(player, body);
+    }
+
+    private static boolean swarming(Level level) {
         Balance.Mosquitoes mosquitoes = Balance.get().mosquitoes();
-        Level level = player.level();
-        int hour = (int) Climate.clock(level);
-        boolean night = hour >= mosquitoes.firstHour() || hour <= mosquitoes.lastHour();
-        if (!night || body.fire || level.isRaining() || !Hunting.months(Seasons.month(level), mosquitoes.months())
-                || Weather.day(level, Calendar.day(level)).windKmh() >= mosquitoes.calmKmh()) {
+        return !level.isRaining() && Hunting.months(Seasons.month(level), mosquitoes.months())
+                && Weather.day(level, Calendar.day(level)).windKmh() < mosquitoes.calmKmh();
+    }
+
+    public static boolean near(ServerPlayer player, Body body) {
+        if (body.fire || body.room != Rooms.Kind.OPEN) {
             return false;
         }
+        Level level = player.level();
         BlockPos feet = player.blockPosition();
-        int reach = mosquitoes.waterBlocks();
+        int reach = Balance.get().mosquitoes().waterBlocks();
         for (BlockPos at : BlockPos.betweenClosed(feet.offset(-reach, -2, -reach), feet.offset(reach, 1, reach))) {
             if ((at.getX() + at.getZ()) % SCAN_STEP == 0 && level.getFluidState(at).is(FluidTags.WATER)) {
                 return true;

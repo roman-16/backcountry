@@ -88,6 +88,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public transient boolean asleep;
     public transient double clo;
     public transient Rooms.Kind room = Rooms.Kind.OPEN;
+    public transient Rooms.Kind openRoom = Rooms.Kind.OPEN;
     public transient double roomC;
     public transient boolean smoky;
     public transient double effectiveC;

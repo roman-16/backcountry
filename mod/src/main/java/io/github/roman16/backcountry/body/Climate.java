@@ -1,5 +1,6 @@
 package io.github.roman16.backcountry.body;
 
+import com.teamtea.eclipticseasons.common.core.solar.SolarAngelHelper;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.weather.Weather;
 import java.time.LocalDate;
@@ -18,8 +19,17 @@ public final class Climate {
     private static final int TICKS_A_DAY = 24000;
     private static final double TICKS_AN_HOUR = 1000;
     private static final int MIDNIGHT_HOUR_OFFSET = 6;
+    private static final int SUNSET = TICKS_A_DAY / 2;
 
     private Climate() {}
+
+    public static boolean dark(Level level) {
+        return dark(level, level.getDayTime());
+    }
+
+    public static boolean dark(Level level, long dayTime) {
+        return SolarAngelHelper.getSolarAngelTime(level, dayTime) > SUNSET;
+    }
 
     public static double hour(Level level) {
         return (level.getDayTime() % TICKS_A_DAY) / TICKS_AN_HOUR;

@@ -258,7 +258,7 @@ public final class ClientEvents {
                 return cache.airC();
             }
         }
-        return ClientState.view == BodyView.NONE ? ClientState.weather.airC() : ClientState.view.roomC();
+        return ClientState.airC();
     }
 
     @SubscribeEvent

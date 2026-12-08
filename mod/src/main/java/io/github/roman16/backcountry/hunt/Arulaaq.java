@@ -3,6 +3,7 @@ package io.github.roman16.backcountry.hunt;
 import io.github.roman16.backcountry.Backcountry;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
+import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.body.Climate;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Rooms;
@@ -24,6 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.DoubleSupplier;
 import java.util.stream.Collectors;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,6 +37,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -63,16 +66,21 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @EventBusSubscriber(modid = Backcountry.MODID)
 public final class Arulaaq {
     public static final ResourceLocation TYPE = ResourceLocation.fromNamespaceAndPath("cnc", "sasquatch");
     public static final ResourceLocation KNOCK = ResourceLocation.fromNamespaceAndPath("cnc", "entity.sasquatch.knock");
     public static final String NOTE = FieldNotes.Kind.ANIMAL.id() + ":" + TYPE;
+    public static final long UNTIL_SUNRISE = Long.MAX_VALUE;
+    private static final Logger LOGGER = LoggerFactory.getLogger(Backcountry.MODID);
     private static final int TICKS_A_SECOND = 20;
     private static final double TICKS_AN_HOUR = 1000;
-    private static final double HOURS_A_DAY = 24;
+    private static final double MORNING_HOURS = 6;
     private static final float BLOCKS_A_VOLUME = 16;
+    private static final float TEAR_PITCH = 0.8F;
     private static final float LOOK_BLOCKS = 128;
     private static final int AWAY_BLOCKS = 16;
     private static final int AWAY_HEIGHT = 7;
@@ -84,9 +92,9 @@ public final class Arulaaq {
     private static final int ROOM_BLOCKS = 16;
     private static final int TRUNK_SEARCH = 4;
     private static final double HEAD_SHARE = 0.9;
+    private static final double SURFACE_LIFT = 0.125;
     private static final double REACH_BLOCKS = 4;
     private static Optional<Knock> knock = Optional.empty();
-    private static Optional<Answer> answer = Optional.empty();
     private static Optional<Door> door = Optional.empty();
 
     private Arulaaq() {}
@@ -101,7 +109,7 @@ public final class Arulaaq {
     public record Visit(Reason reason, long leaveAt, Set<UUID> watchers) {
         public static final Visit NONE = new Visit(Reason.SIGN, Long.MIN_VALUE, Set.of());
 
-        Visit(Reason reason, long leaveAt) {
+        public Visit(Reason reason, long leaveAt) {
             this(reason, leaveAt, new HashSet<>());
         }
 
@@ -111,8 +119,6 @@ public final class Arulaaq {
     }
 
     private record Knock(long at, BlockPos from) {}
-
-    private record Answer(long at, UUID by, BlockPos from) {}
 
     private record Door(long at, Set<UUID> hearers) {}
 
@@ -129,43 +135,67 @@ public final class Arulaaq {
     @SubscribeEvent
     static void tick(ServerTickEvent.Post event) {
         ServerLevel level = event.getServer().overworld();
-        int interval = Balance.get().director().checkSeconds() * TICKS_A_SECOND;
-        if (level.getGameTime() % interval != 0) {
+        if (level.getGameTime() % ((long) Balance.get().director().checkSeconds() * TICKS_A_SECOND) != 0) {
             return;
         }
         Optional<EntityType<?>> type = BuiltInRegistries.ENTITY_TYPE.getOptional(TYPE);
-        List<ServerPlayer> living = level.players().stream().filter(Metabolism::lives).toList();
-        if (type.isEmpty() || living.isEmpty()) {
+        if (type.isEmpty()) {
             return;
         }
-        Balance.Arulaaq rules = Balance.get().arulaaq();
-        double rollsADay = HOURS_A_DAY * TICKS_AN_HOUR / interval;
-        if (level.random.nextDouble() < rules.signPerDay() / rollsADay) {
-            sign(level, type.get(), living.get(level.random.nextInt(living.size())));
+        ArulaaqDays days = ArulaaqDays.get(level.getServer());
+        roll(days, Calendar.day(level), level.random);
+        List<ServerPlayer> living = level.players().stream().filter(Metabolism::lives).toList();
+        boolean dark = Climate.dark(level);
+        if (days.waiting() && Climate.hour(level) >= days.dueHours() && meet(level, type.get(), living, dark)) {
+            days.met();
         }
-        if (night(level)) {
-            double rollsANight = (HOURS_A_DAY - rules.duskHour() + rules.firstLightHour()) * TICKS_AN_HOUR / interval;
-            lure(level, type.get(), rules.lurePerNight() / rollsANight);
+        if (dark) {
+            lure(level, type.get(), days, living);
+        } else {
+            days.answer(Optional.empty());
         }
     }
 
-    private static boolean night(ServerLevel level) {
-        return night(level.getDayTime());
+    public static void roll(ArulaaqDays days, int day, RandomSource random) {
+        if (days.day() == day) {
+            return;
+        }
+        if (days.waiting()) {
+            LOGGER.info("Day {}: today's sign found no one to meet it", Calendar.dayOfYear(days.day()));
+        }
+        boolean comes = random.nextDouble() < Balance.get().arulaaq().signShare();
+        days.begin(day, comes, random.nextDouble() * (Balance.get().sleep().bedHour() - Climate.clock(0L)));
+        if (!comes) {
+            LOGGER.info("Day {}: nothing today", Calendar.dayOfYear(day));
+        }
     }
 
-    public static boolean night(long dayTime) {
-        Balance.Arulaaq rules = Balance.get().arulaaq();
-        double clock = Climate.clock(dayTime);
-        return clock >= rules.duskHour() || clock < rules.firstLightHour();
+    public static boolean meet(ServerLevel level, EntityType<?> type, List<ServerPlayer> survivors, boolean dark) {
+        List<ServerPlayer> awake = new ArrayList<>(survivors.stream().filter(player -> !player.isSleeping()).toList());
+        Util.shuffle(awake, level.random);
+        for (ServerPlayer player : awake) {
+            if (dark ? knockFor(level, player, survivors) : marks(level, type, player)) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    private static long firstLight(ServerLevel level) {
-        return level.getGameTime() + untilFirstLight(level.getDayTime());
+    private static String day(ServerLevel level) {
+        return Integer.toString(Calendar.dayOfYear(Calendar.day(level)));
     }
 
-    public static long untilFirstLight(long dayTime) {
-        long day = (long) (HOURS_A_DAY * TICKS_AN_HOUR);
-        return Math.floorMod((long) Math.ceil((Balance.get().arulaaq().firstLightHour() - Climate.clock(dayTime)) * TICKS_AN_HOUR), day);
+    private static String at(BlockPos pos) {
+        return pos.getX() + " " + pos.getY() + " " + pos.getZ();
+    }
+
+    private static String names(List<ServerPlayer> players) {
+        return players.stream().map(player -> player.getGameProfile().getName()).collect(Collectors.joining(", "));
+    }
+
+    private static int night(ServerLevel level) {
+        int day = Calendar.day(level);
+        return Climate.hour(level) < MORNING_HOURS ? day - 1 : day;
     }
 
     private static BlockPos ground(ServerLevel level, Vec3 from, double angle, double blocks) {
@@ -205,6 +235,12 @@ public final class Arulaaq {
         return level.clip(new ClipContext(eye, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, looker)).getType() == HitResult.Type.MISS;
     }
 
+    public static boolean inView(ServerLevel level, ServerPlayer player, BlockPos ground, double high) {
+        BlockPos surface = Snow.surface(level, ground);
+        return firm(level, ground) && level.canSeeSky(surface)
+                && clear(level, player.getEyePosition(), Vec3.atBottomCenterOf(surface).add(0, SURFACE_LIFT + high, 0), player);
+    }
+
     private static Optional<Spot> inSight(ServerLevel level, ServerPlayer player, double near, double far, double high) {
         Balance.Arulaaq rules = Balance.get().arulaaq();
         Vec3 eye = player.getEyePosition();
@@ -219,7 +255,7 @@ public final class Arulaaq {
                 continue;
             }
             BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-            if (firm(level, ground) && level.canSeeSky(ground.above()) && clear(level, eye, Vec3.atBottomCenterOf(ground).add(0, high, 0), player)) {
+            if (inView(level, player, ground, high)) {
                 return Optional.of(new Spot(angle, ground));
             }
         }
@@ -249,50 +285,53 @@ public final class Arulaaq {
         return hidden(player) ? rules.hiddenVanishBlocks() : rules.vanishBlocks();
     }
 
-    private static void sign(ServerLevel level, EntityType<?> type, ServerPlayer player) {
-        Balance.Arulaaq rules = Balance.get().arulaaq();
-        boolean night = night(level);
-        if (night && Rooms.around(level, player.blockPosition()).sealed()) {
-            knockOnRoom(level, player);
-            return;
-        }
-        if (!level.canSeeSky(BlockPos.containing(player.getEyePosition()))) {
-            return;
-        }
-        Optional<Spot> figure = level.random.nextDouble() < rules.glimpseShare() ? inSight(level, player, rules.nearBlocks(), rules.farBlocks(), headHeight())
-                : Optional.empty();
-        if (night) {
-            double angle = figure.map(Spot::angle).orElseGet(() -> direction(level));
-            knock(level, ground(level, player.position(), angle, rules.knockBlocks()));
+    private static boolean knockFor(ServerLevel level, ServerPlayer player, List<ServerPlayer> survivors) {
+        if (Rooms.around(level, player.blockPosition()).sealed()) {
+            knockOnRoom(level, player, survivors);
         } else {
-            marks(level, player);
+            knock(level, ground(level, player.position(), direction(level), Balance.get().arulaaq().knockBlocks()), survivors);
         }
-        figure.ifPresent(spot -> appear(level, type, spot.ground(), new Visit(Reason.SIGN, level.getGameTime() + (long) (rules.stayHours() * TICKS_AN_HOUR))));
+        return true;
     }
 
-    private static void knock(ServerLevel level, BlockPos from) {
+    private static boolean marks(ServerLevel level, EntityType<?> type, ServerPlayer player) {
+        Balance.Arulaaq rules = Balance.get().arulaaq();
+        Optional<Spot> prints = inSight(level, player, rules.printsNearBlocks(), rules.printsFarBlocks(), 0);
+        if (prints.isEmpty()) {
+            return false;
+        }
+        Optional<BlockPos> bark = lay(level, prints.get().ground(), prints.get().angle(), player.blockPosition());
+        LOGGER.info("Day {}: {} at {}, for {}", day(level), bark.isPresent() ? "prints and torn bark" : "prints", at(prints.get().ground()), names(List.of(player)));
+        if (abroad(level, type).isEmpty() && level.random.nextDouble() < rules.glimpseShare()) {
+            inSight(level, player, rules.nearBlocks(), rules.farBlocks(), headHeight()).ifPresent(spot -> {
+                if (appear(level, type, spot.ground(), new Visit(Reason.SIGN, level.getGameTime() + (long) (rules.stayHours() * TICKS_AN_HOUR)))) {
+                    LOGGER.info("Day {}: a figure at {}, in sight of {}", day(level), at(spot.ground()), names(List.of(player)));
+                }
+            });
+        }
+        return true;
+    }
+
+    private static void knock(ServerLevel level, BlockPos from, List<ServerPlayer> survivors) {
         double heard = Balance.get().arulaaq().knockHeardBlocks();
         sound(level, from, (float) (heard / BLOCKS_A_VOLUME));
         knock = Optional.of(new Knock(level.getGameTime(), from));
-        for (ServerPlayer player : level.players()) {
-            if (Metabolism.lives(player) && !player.isSleeping() && player.blockPosition().distSqr(from) <= heard * heard) {
-                player.displayClientMessage(Component.translatable("message.backcountry.arulaaq.knock"), true);
-                Guide.did(player, Deed.HEARD_KNOCK);
-            }
+        List<ServerPlayer> hearers = survivors.stream().filter(player -> !player.isSleeping() && player.blockPosition().distSqr(from) <= heard * heard).toList();
+        for (ServerPlayer player : hearers) {
+            player.displayClientMessage(Component.translatable("message.backcountry.arulaaq.knock"), true);
+            Guide.did(player, Deed.HEARD_KNOCK);
         }
+        LOGGER.info("Day {}: a knock on wood at {}, heard by {}", day(level), at(from), names(hearers));
     }
 
     private static void sound(ServerLevel level, BlockPos at, float volume) {
         BuiltInRegistries.SOUND_EVENT.getOptional(KNOCK).ifPresent(sound -> level.playSound(null, at, sound, SoundSource.AMBIENT, volume, 1));
     }
 
-    private static void knockOnRoom(ServerLevel level, ServerPlayer knocked) {
+    private static void knockOnRoom(ServerLevel level, ServerPlayer knocked, List<ServerPlayer> survivors) {
         BlockPos centre = knocked.blockPosition();
-        List<ServerPlayer> hearers = level.players().stream().filter(player -> Metabolism.lives(player) && !player.isSleeping()
-                && player.blockPosition().closerThan(centre, ROOM_BLOCKS) && Rooms.around(level, player.blockPosition()).sealed()).toList();
-        if (hearers.isEmpty()) {
-            return;
-        }
+        List<ServerPlayer> hearers = survivors.stream().filter(player -> !player.isSleeping() && player.blockPosition().closerThan(centre, ROOM_BLOCKS)
+                && Rooms.around(level, player.blockPosition()).sealed()).toList();
         sound(level, centre.relative(Direction.Plane.HORIZONTAL.getRandomDirection(level.random), WALL_BLOCKS), 1);
         for (ServerPlayer player : hearers) {
             player.displayClientMessage(Component.translatable("message.backcountry.arulaaq.wall"), true);
@@ -300,11 +339,12 @@ public final class Arulaaq {
         }
         door = Optional.of(new Door(level.getGameTime(), hearers.stream().map(Entity::getUUID).collect(Collectors.toSet())));
         ring(level, centre);
+        LOGGER.info("Day {}: three knocks on a room at {}, heard by {}", day(level), at(centre), names(hearers));
     }
 
     private static void ring(ServerLevel level, BlockPos centre) {
         double radius = Balance.get().arulaaq().ringBlocks();
-        long now = level.getGameTime();
+        long now = level.getDayTime();
         Vec3 middle = Vec3.atBottomCenterOf(centre);
         BlockPos last = centre;
         for (int print = 0; print < RING_PRINTS; print++) {
@@ -323,20 +363,21 @@ public final class Arulaaq {
         }
     }
 
-    private static void marks(ServerLevel level, ServerPlayer player) {
+    public static Optional<BlockPos> lay(ServerLevel level, BlockPos spot, double angle, BlockPos watcher) {
         Balance.Arulaaq rules = Balance.get().arulaaq();
-        inSight(level, player, rules.printsNearBlocks(), rules.printsFarBlocks(), 0).ifPresent(spot -> {
-            Direction across = Direction.getNearest(Math.cos(spot.angle() + Math.PI / 2), 0, Math.sin(spot.angle() + Math.PI / 2));
-            BlockPos start = spot.ground().relative(across.getOpposite(), rules.prints() / 2 * PRINT_STEP);
-            for (int print = 0; print < rules.prints(); print++) {
-                BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, start.relative(across, print * PRINT_STEP));
-                Tracks.mark(level, at, Track.ARULAAQ, across, level.getGameTime(), false);
-            }
-            tearBark(level, spot.ground(), player.blockPosition());
-        });
+        Direction across = Direction.getNearest(Math.cos(angle + Math.PI / 2), 0, Math.sin(angle + Math.PI / 2));
+        BlockPos start = spot.relative(across.getOpposite(), rules.prints() / 2 * PRINT_STEP);
+        long now = level.getDayTime();
+        for (int print = 0; print < rules.prints(); print++) {
+            BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, start.relative(across, print * PRINT_STEP));
+            Tracks.mark(level, at, Track.ARULAAQ, across, now, false);
+        }
+        Optional<BlockPos> bark = tearBark(level, spot, watcher);
+        bark.ifPresent(torn -> level.playSound(null, torn, SoundEvents.AXE_STRIP, SoundSource.AMBIENT, (float) (rules.tearHeardBlocks() / BLOCKS_A_VOLUME), TEAR_PITCH));
+        return bark;
     }
 
-    private static void tearBark(ServerLevel level, BlockPos near, BlockPos watcher) {
+    public static Optional<BlockPos> tearBark(ServerLevel level, BlockPos near, BlockPos watcher) {
         Balance.Arulaaq rules = Balance.get().arulaaq();
         int reach = rules.barkSearchBlocks();
         List<BlockPos> columns = new ArrayList<>();
@@ -352,22 +393,19 @@ public final class Arulaaq {
                 if (!level.getBlockState(base).is(BlockTags.LOGS) || level.getBlockState(base.below()).is(BlockTags.LOGS)) {
                     continue;
                 }
-                BlockPos torn = base.above(rules.barkHeight() - 1);
-                if (!level.getBlockState(torn).is(BlockTags.LOGS)) {
-                    break;
-                }
                 List<Direction> faces = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
-                faces.sort(Comparator.comparingDouble(face -> torn.relative(face).distSqr(watcher)));
+                faces.sort(Comparator.comparingDouble(face -> base.relative(face).distSqr(watcher)));
                 for (Direction face : faces) {
-                    BlockPos cell = torn.relative(face);
-                    if (level.getBlockState(cell).isAir()) {
+                    BlockPos cell = Snow.surface(level, base.relative(face)).above(rules.barkHeight() - 1);
+                    if (level.getBlockState(cell.relative(face.getOpposite())).is(BlockTags.LOGS) && level.getBlockState(cell).isAir()) {
                         level.setBlockAndUpdate(cell, Things.TORN_BARK.get().defaultBlockState().setValue(TornBarkBlock.FACING, face));
-                        return;
+                        return Optional.of(cell);
                     }
                 }
                 break;
             }
         }
+        return Optional.empty();
     }
 
     private static Optional<Mob> abroad(ServerLevel level, EntityType<?> type) {
@@ -378,43 +416,56 @@ public final class Arulaaq {
         return entity.hasData(Things.VISIT);
     }
 
-    public static void appear(ServerLevel level, EntityType<?> type, BlockPos ground, Visit visit) {
+    public static boolean appear(ServerLevel level, EntityType<?> type, BlockPos ground, Visit visit) {
         if (abroad(level, type).isPresent() || !(type.create(level) instanceof Mob figure)) {
-            return;
+            return false;
         }
         BlockPos at = Snow.surface(level, ground);
         figure.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
         figure.setData(Things.VISIT, visit);
-        level.addFreshEntity(figure);
+        return level.addFreshEntity(figure);
     }
 
-    private static void lure(ServerLevel level, EntityType<?> type, double chance) {
+    private static void lure(ServerLevel level, EntityType<?> type, ArulaaqDays days, List<ServerPlayer> living) {
+        Balance.Arulaaq rules = Balance.get().arulaaq();
+        int night = night(level);
+        if (days.night() != night) {
+            days.night(night, level.random.nextDouble() < rules.lurePerNight());
+        }
+        days.answer().filter(answer -> level.getGameTime() >= answer.arriveAt()).ifPresent(answer -> arrive(level, type, days, answer));
+        if (!days.lured() || abroad(level, type).isPresent()) {
+            return;
+        }
+        for (ItemEntity bait : level.getEntities(EntityType.ITEM, item -> item.hasData(Things.BAIT) && !item.isInWater() && level.isPositionEntityTicking(item.blockPosition()))) {
+            boolean watchedClose = living.stream().anyMatch(player -> player.distanceTo(bait) < rules.vanishBlocks() && !hidden(player));
+            boolean watched = living.stream().anyMatch(player -> player.distanceTo(bait) <= rules.goneBlocks());
+            if (watched && !watchedClose && appear(level, type, bait.blockPosition(), new Visit(Reason.BAIT, UNTIL_SUNRISE))) {
+                LOGGER.info("Day {}: came to the bait at {}", day(level), at(bait.blockPosition()));
+                return;
+            }
+        }
+    }
+
+    private static void arrive(ServerLevel level, EntityType<?> type, ArulaaqDays days, ArulaaqDays.Answer answer) {
+        long late = answer.arriveAt() + (long) (Balance.get().arulaaq().answerHours() * TICKS_AN_HOUR);
+        if (!(level.getPlayerByUUID(answer.by()) instanceof ServerPlayer player) || !Metabolism.lives(player) || player.isSleeping() || level.getGameTime() > late) {
+            days.answer(Optional.empty());
+            return;
+        }
         if (abroad(level, type).isPresent()) {
             return;
         }
-        Balance.Arulaaq rules = Balance.get().arulaaq();
-        boolean answered = answer.filter(heard -> level.getGameTime() - heard.at() <= nightTicks(rules)).isPresent();
-        for (ItemEntity bait : level.getEntities(EntityType.ITEM, item -> item.hasData(Things.BAIT) && !item.isInWater())) {
-            boolean watchedClose = level.players().stream().anyMatch(player -> Metabolism.lives(player) && player.distanceTo(bait) < rules.vanishBlocks() && !hidden(player));
-            if (!watchedClose && level.random.nextDouble() < chance * (answered ? 2 : 1)) {
-                appear(level, type, bait.blockPosition(), new Visit(Reason.BAIT, firstLight(level)));
-                return;
+        double toward = Math.atan2(answer.from().getZ() - player.getZ(), answer.from().getX() - player.getX());
+        firmGround(level, player.position(), () -> toward).ifPresent(spot -> {
+            if (appear(level, type, spot.ground(), new Visit(Reason.ANSWER, UNTIL_SUNRISE))) {
+                LOGGER.info("Day {}: came to an answered knock at {}, for {}", day(level), at(spot.ground()), names(List.of(player)));
             }
-        }
-        answer.filter(heard -> level.getGameTime() - heard.at() <= nightTicks(rules)).ifPresent(heard -> {
-            if (!(level.getPlayerByUUID(heard.by()) instanceof ServerPlayer player) || !Metabolism.lives(player) || level.random.nextDouble() >= chance) {
-                return;
-            }
-            double toward = Math.atan2(heard.from().getZ() - player.getZ(), heard.from().getX() - player.getX());
-            firmGround(level, player.position(), () -> toward).ifPresent(spot -> {
-                appear(level, type, spot.ground(), new Visit(Reason.ANSWER, firstLight(level)));
-                answer = Optional.empty();
-            });
+            days.answer(Optional.empty());
         });
     }
 
-    private static long nightTicks(Balance.Arulaaq rules) {
-        return (long) ((HOURS_A_DAY - rules.duskHour() + rules.firstLightHour()) * TICKS_AN_HOUR);
+    public static Visit dawn(Visit visit, boolean dark, long now) {
+        return visit.leaveAt() == UNTIL_SUNRISE && !dark ? new Visit(visit.reason(), now, visit.watchers()) : visit;
     }
 
     @SubscribeEvent
@@ -435,7 +486,9 @@ public final class Arulaaq {
             return;
         }
         inSight(level, player, rules.doorNearBlocks(), rules.doorFarBlocks(), headHeight()).ifPresent(spot -> {
-            appear(level, type.get(), spot.ground(), new Visit(Reason.DOOR, level.getGameTime()));
+            if (appear(level, type.get(), spot.ground(), new Visit(Reason.DOOR, level.getGameTime()))) {
+                LOGGER.info("Day {}: walking off at {}, for {}", day(level), at(spot.ground()), names(List.of(player)));
+            }
             door = Optional.empty();
         });
     }
@@ -464,8 +517,9 @@ public final class Arulaaq {
         }
         ServerLevel level = (ServerLevel) figure.level();
         Balance.Arulaaq rules = Balance.get().arulaaq();
-        Visit visit = figure.getData(Things.VISIT);
         long now = level.getGameTime();
+        Visit visit = dawn(figure.getData(Things.VISIT), Climate.dark(level), now);
+        figure.setData(Things.VISIT, visit);
         List<ServerPlayer> living = level.players().stream().filter(Metabolism::lives).toList();
         Optional<ServerPlayer> nearest = living.stream().min(Comparator.comparingDouble(player -> player.distanceToSqr(figure)));
         if (nearest.isEmpty() || nearest.get().distanceTo(figure) > rules.goneBlocks()
@@ -489,7 +543,11 @@ public final class Arulaaq {
             return;
         }
         if (visit.reason() == Reason.BAIT && now < visit.leaveAt() + TICKS_A_SECOND) {
-            level.getEntities(EntityType.ITEM, item -> item.hasData(Things.BAIT) && item.distanceTo(figure) <= REACH_BLOCKS).forEach(Entity::discard);
+            List<? extends ItemEntity> taken = level.getEntities(EntityType.ITEM, item -> item.hasData(Things.BAIT) && item.distanceTo(figure) <= REACH_BLOCKS);
+            taken.forEach(Entity::discard);
+            if (!taken.isEmpty()) {
+                LOGGER.info("Day {}: took the bait at {}", day(level), at(figure.blockPosition()));
+            }
         }
         if (visit.reason() != Reason.DOOR && now >= visit.leaveAt() + WALK_OFF_TICKS) {
             figure.discard();
@@ -539,13 +597,20 @@ public final class Arulaaq {
             return;
         }
         Balance.Arulaaq rules = Balance.get().arulaaq();
+        RandomSource random = player.level().getRandom();
         long now = player.level().getGameTime();
         knock.filter(heard -> now - heard.at() <= (long) rules.answerSeconds() * TICKS_A_SECOND
                 && heard.from().distSqr(player.blockPosition()) <= 4 * rules.knockBlocks() * rules.knockBlocks()).ifPresent(heard -> {
-                    answer = Optional.of(new Answer(now, player.getUUID(), heard.from()));
                     knock = Optional.empty();
                     Guide.did(player, Deed.ANSWERED_KNOCK);
                     player.displayClientMessage(Component.translatable("message.backcountry.arulaaq.answered"), true);
+                    ArulaaqDays days = ArulaaqDays.get(player.server);
+                    if (random.nextDouble() < rules.answerShare()) {
+                        days.answer(Optional.of(new ArulaaqDays.Answer(player.getUUID(), heard.from(), now + (long) (random.nextDouble() * rules.answerHours() * TICKS_AN_HOUR))));
+                    }
+                    if (!days.lured() && random.nextDouble() < rules.lurePerNight() / (1 - rules.lurePerNight())) {
+                        days.lure();
+                    }
                 });
     }
 
@@ -594,7 +659,6 @@ public final class Arulaaq {
     @SubscribeEvent
     static void stopped(ServerStoppedEvent event) {
         knock = Optional.empty();
-        answer = Optional.empty();
         door = Optional.empty();
     }
 

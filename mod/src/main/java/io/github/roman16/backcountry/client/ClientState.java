@@ -2,6 +2,7 @@ package io.github.roman16.backcountry.client;
 
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.body.BodyView;
+import io.github.roman16.backcountry.body.Rooms;
 import io.github.roman16.backcountry.coast.Sea;
 import io.github.roman16.backcountry.guide.FieldNotes;
 import io.github.roman16.backcountry.guide.GuideView;
@@ -31,6 +32,14 @@ public final class ClientState {
 
     public static double stomachKcal() {
         return view.stomach() * Balance.get().body().stomachKcal();
+    }
+
+    public static boolean indoors() {
+        return view.room() != Rooms.Kind.OPEN.ordinal() || view.openRoom() != Rooms.Kind.OPEN.ordinal();
+    }
+
+    public static float airC() {
+        return indoors() ? view.roomC() : weather.airC();
     }
 
     public static boolean hungry() {

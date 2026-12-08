@@ -4,6 +4,7 @@ import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Afflictions;
 import io.github.roman16.backcountry.body.Body;
+import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.body.Condition;
 import io.github.roman16.backcountry.body.Load;
 import io.github.roman16.backcountry.body.Metabolism;
@@ -19,18 +20,22 @@ import io.github.roman16.backcountry.weather.Ice;
 import io.github.roman16.backcountry.weather.ThinIceBlock;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -41,6 +46,9 @@ public final class ShelterTests {
     private static final int SIDE = 5;
     private static final int HEIGHT = 4;
     private static final int LIGHT_TICKS = 8;
+    private static final double OUTSIDE_C = -25;
+    private static final double CLOSE_C = 0.5;
+    private static final double TICKS_AN_HOUR = 1000;
 
     private ShelterTests() {}
 
@@ -166,6 +174,82 @@ public final class ShelterTests {
             check(helper, !room(helper, new BlockPos(3, 1, 3)).sealed(), "a hut with a hole in its roof was sealed");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty")
+    public static void anOpenDoorLetsTheWarmthOut(GameTestHelper helper) {
+        hut(helper);
+        BlockPos door = new BlockPos(3, 1, 1);
+        BlockState shut = Blocks.SPRUCE_DOOR.defaultBlockState();
+        helper.setBlock(door, shut.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        helper.setBlock(door.above(), shut.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        FireTests.burning(helper, new BlockPos(3, 1, 3));
+        helper.runAfterDelay(LIGHT_TICKS, () -> lettingOut(helper, "an open door", open -> {
+            helper.setBlock(door, shut.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER).setValue(DoorBlock.OPEN, open));
+            helper.setBlock(door.above(), shut.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER).setValue(DoorBlock.OPEN, open));
+        }));
+    }
+
+    @GameTest(template = "empty")
+    public static void aBrokenWallLetsTheWarmthOut(GameTestHelper helper) {
+        hut(helper);
+        FireTests.burning(helper, new BlockPos(3, 1, 3));
+        helper.runAfterDelay(LIGHT_TICKS, () -> lettingOut(helper, "a broken wall",
+                open -> helper.setBlock(new BlockPos(3, 2, 1), open ? Blocks.AIR : Blocks.SPRUCE_PLANKS)));
+    }
+
+    @GameTest(template = "empty")
+    public static void anUnroofedHutIsNoRoom(GameTestHelper helper) {
+        hut(helper);
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            ServerLevel level = helper.getLevel();
+            BlockPos inside = helper.absolutePos(new BlockPos(2, 1, 3));
+            Rooms.airC(level, Rooms.at(level, inside), OUTSIDE_C, level.getDayTime());
+            for (int x = 1; x <= SIDE; x++) {
+                for (int z = 1; z <= SIDE; z++) {
+                    helper.setBlock(new BlockPos(x, HEIGHT - 1, z), Blocks.AIR);
+                }
+            }
+            Rooms.forget(level, inside);
+            Rooms.Room left = Rooms.at(level, inside);
+            check(helper, left.kind() == Rooms.Kind.OPEN, "a hut without its roof was still a " + left.kind() + (left.open() ? ", open" : ""));
+            helper.succeed();
+        });
+    }
+
+    private static void lettingOut(GameTestHelper helper, String opening, Consumer<Boolean> open) {
+        ServerLevel level = helper.getLevel();
+        BlockPos inside = helper.absolutePos(new BlockPos(2, 1, 3));
+        long now = level.getDayTime();
+        Rooms.Room sealed = Rooms.at(level, inside);
+        check(helper, sealed.sealed(), "the hut was not sealed before " + opening);
+        double warm = Rooms.airC(level, sealed, OUTSIDE_C, now);
+        check(helper, warm > OUTSIDE_C + 1, "the fire left the hut at " + warm + " °C");
+        open.accept(true);
+        Rooms.forget(level, inside);
+        Rooms.Room opened = Rooms.at(level, inside);
+        check(helper, opened.open() && opened.kind() == Rooms.Kind.CABIN, opening + " left the hut " + opened.kind() + (opened.open() ? ", open" : ""));
+        check(helper, Math.abs(Rooms.airC(level, opened, OUTSIDE_C, now) - warm) < CLOSE_C, opening + " took the hut's warmth at once");
+        double draught = Balance.get().rooms().draughtHours();
+        long later = now + Math.round(draught * TICKS_AN_HOUR);
+        double cooled = Rooms.airC(level, opened, OUTSIDE_C, later);
+        double expected = OUTSIDE_C + (warm - OUTSIDE_C) * Math.exp(-1);
+        check(helper, Math.abs(cooled - expected) < CLOSE_C, opening + " cooled the hut to " + cooled + " °C in " + draught + " h, not " + expected);
+        open.accept(false);
+        Rooms.forget(level, inside);
+        Rooms.Room again = Rooms.at(level, inside);
+        check(helper, again.sealed(), "the hut was not sealed again");
+        double shutAgain = Rooms.airC(level, again, OUTSIDE_C, later);
+        check(helper, Math.abs(shutAgain - cooled) < CLOSE_C, "shutting " + opening + " brought the hut back to " + shutAgain + " °C, not the " + cooled + " it cooled to");
+        open.accept(true);
+        Rooms.forget(level, inside);
+        ServerPlayer survivor = BackcountryTests.survivor(helper);
+        survivor.moveTo(inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5, 0, 0);
+        Body body = Metabolism.body(survivor);
+        Warmth.sense(survivor, body, Calendar.day(level));
+        check(helper, body.room == Rooms.Kind.OPEN && body.openRoom == Rooms.Kind.CABIN, "in a hut with " + opening + " the survivor's room was " + body.room
+                + " and the open one " + body.openRoom);
+        helper.succeed();
     }
 
     @GameTest(template = "empty")

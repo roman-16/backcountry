@@ -30,10 +30,10 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
     public record Arrows(double bluntAnimals, double bluntBlocks, double bluntDamage, double boneAnimals, double boneBlocks, double boneDamage, double broadheadAnimals,
             double broadheadBlocks, double broadheadDamage) {}
 
-    public record Arulaaq(int answerSeconds, double baitCampBlocks, int barkHeight, int barkSearchBlocks, int blindBlocks, double castWaterL, double doorFarBlocks,
-            double doorNearBlocks, int doorSeconds, double duskHour, double farBlocks, double firstLightHour, double glimpseShare, double goneBlocks,
-            double hiddenVanishBlocks, double knockBlocks, double knockHeardBlocks, double lurePerNight, double nearBlocks, int prints, double printsFarBlocks,
-            double printsNearBlocks, double ringBlocks, int sightTries, double signPerDay, double stayHours, int tries, double vanishBlocks, double viewDegrees) {}
+    public record Arulaaq(double answerHours, int answerSeconds, double answerShare, double baitCampBlocks, int barkHeight, int barkSearchBlocks, int blindBlocks, double castWaterL,
+            double doorFarBlocks, double doorNearBlocks, int doorSeconds, double farBlocks, double glimpseShare, double goneBlocks, double hiddenVanishBlocks,
+            double knockBlocks, double knockHeardBlocks, double lurePerNight, double nearBlocks, int prints, double printsFarBlocks, double printsNearBlocks,
+            double ringBlocks, int sightTries, double signShare, double stayHours, double tearHeardBlocks, int tries, double vanishBlocks, double viewDegrees) {}
 
     public record Bait(double cricketChance, List<Double> cricketMonths, double dryWormChance, double rainWormChance, double wormHours) {}
 
@@ -120,7 +120,7 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
     public record MooseCharges(double bluffShare, double bluffStopBlocks, List<Double> calfMonths, double chargeBlocks, double chargeChance, double cowShare,
             double treeBlocks) {}
 
-    public record Mosquitoes(double calmKmh, double energyPerHour, int firstHour, int lastHour, List<Double> months, double sleepShare, int waterBlocks) {}
+    public record Mosquitoes(double calmKmh, double energyPerHour, List<Double> months, double sleepShare, int waterBlocks) {}
 
     public record PlantFibre(double chance) {}
 
@@ -131,8 +131,8 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
 
     public record Rations(int dawnHour, int duskHour, double feastKcal, double leanKcal, double normalKcal, int reachBlocks, double vitaminCLowShare) {}
 
-    public record Rooms(int acrossBlocks, double bodyGainC, double bodyVolume, double cellarShare, int chimneyBlocks, double fireGain, double fireVolume, double groundC,
-            int highBlocks, Map<String, Double> insulation, double radiantShare, int recheckTicks, int remembered, double smokySleep, double snowShare,
+    public record Rooms(int acrossBlocks, double bodyGainC, double bodyVolume, double cellarShare, int chimneyBlocks, double draughtHours, double fireGain,
+            double fireVolume, int gapBlocks, double groundC, int highBlocks, Map<String, Double> insulation, double radiantShare, int recheckTicks, int remembered, double smokySleep, double snowShare,
             double warmHours) {}
 
     public record Seasons(List<Double> feedingMonths, List<Double> rutMonths) {}

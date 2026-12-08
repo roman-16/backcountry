@@ -5,6 +5,8 @@ import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.DeepSnow;
 import io.github.roman16.backcountry.body.Metabolism;
+import io.github.roman16.backcountry.body.Mosquitoes;
+import io.github.roman16.backcountry.body.Rooms;
 import io.github.roman16.backcountry.gear.Water;
 import io.github.roman16.backcountry.guide.Chapter;
 import io.github.roman16.backcountry.guide.Deed;
@@ -14,6 +16,7 @@ import io.github.roman16.backcountry.guide.Step;
 import io.github.roman16.backcountry.guide.Task;
 import io.github.roman16.backcountry.hunt.Animal;
 import io.github.roman16.backcountry.hunt.Arulaaq;
+import io.github.roman16.backcountry.hunt.ArulaaqDays;
 import io.github.roman16.backcountry.hunt.Bears;
 import io.github.roman16.backcountry.hunt.CarcassBlock;
 import io.github.roman16.backcountry.hunt.CarcassEntity;
@@ -40,6 +43,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -77,6 +81,9 @@ public final class HuntTests {
     private static final int ANIMALS = 16;
     private static final float ARROW_DAMAGE = 2;
     private static final int SCAVENGE_STEP = 40;
+    private static final int LIGHT_TICKS = 8;
+    private static final int ROLLED_DAYS = 256;
+    private static final double SHARE_SLACK = 0.125;
 
     private static final float GRIZZLY_HEALTH = 55;
     private static final double GRIZZLY_SWIPE = 8;
@@ -213,6 +220,80 @@ public final class HuntTests {
         check(helper, Arulaaq.hidden(survivor), "a survivor sneaking beside a Brush Blind was not hidden");
         survivor.setPose(Pose.STANDING);
         check(helper, !Arulaaq.hidden(survivor), "a survivor standing beside a Brush Blind was hidden");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aDueSignWaitsForSomeoneToMeetIt(GameTestHelper helper) {
+        for (int x = 1; x <= 5; x++) {
+            for (int y = 0; y <= 3; y++) {
+                for (int z = 1; z <= 5; z++) {
+                    boolean shell = x == 1 || x == 5 || y == 0 || y == 3 || z == 1 || z == 5;
+                    helper.setBlock(new BlockPos(x, y, z), shell ? Blocks.SPRUCE_PLANKS : Blocks.AIR);
+                }
+            }
+        }
+        ServerPlayer survivor = BackcountryTests.survivor(helper);
+        Vec3 inside = helper.absoluteVec(new Vec3(3.5, 1, 3.5));
+        survivor.moveTo(inside.x, inside.y, inside.z, 0, 0);
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            ServerLevel level = helper.getLevel();
+            check(helper, !Arulaaq.meet(level, arulaaq(), List.of(survivor), false), "a sign by daylight came to a survivor shut in a cabin");
+            Vec3 outside = helper.absoluteVec(new Vec3(7.5, 1, 7.5));
+            survivor.moveTo(outside.x, outside.y, outside.z, 0, 0);
+            survivor.startSleeping(survivor.blockPosition());
+            check(helper, !Arulaaq.meet(level, arulaaq(), List.of(survivor), true), "a sign in the dark came to a survivor asleep");
+            survivor.stopSleeping();
+            check(helper, Arulaaq.meet(level, arulaaq(), List.of(survivor), true), "a sign in the dark found no one awake to hear it");
+            check(helper, Guide.get(level.getServer()).view(survivor).started(Chapter.ARULAAQ), "the sign in the dark was not heard");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void theDaysSignIsRolledOnceADay(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(1);
+        ArulaaqDays days = new ArulaaqDays();
+        Arulaaq.roll(days, 5, random);
+        double due = days.dueHours();
+        boolean waiting = days.waiting();
+        Arulaaq.roll(days, 5, random);
+        check(helper, days.day() == 5 && days.dueHours() == due && days.waiting() == waiting, "a second check on the same day rolled again");
+        int signs = 0;
+        for (int day = 6; day < 6 + ROLLED_DAYS; day++) {
+            Arulaaq.roll(days, day, random);
+            signs += days.waiting() ? 1 : 0;
+            days.met();
+        }
+        double share = signs / (double) ROLLED_DAYS;
+        check(helper, Math.abs(share - Balance.get().arulaaq().signShare()) < SHARE_SLACK, "a sign came on " + Math.round(share * 100) + "% of days");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aLuredOneLeavesAtSunrise(GameTestHelper helper) {
+        Arulaaq.Visit lured = new Arulaaq.Visit(Arulaaq.Reason.BAIT, Arulaaq.UNTIL_SUNRISE);
+        check(helper, Arulaaq.dawn(lured, true, 100) == lured, "a lured one left in the dark");
+        check(helper, Arulaaq.dawn(lured, false, 100).leaveAt() == 100, "a lured one stayed past sunrise");
+        Arulaaq.Visit glimpse = new Arulaaq.Visit(Arulaaq.Reason.SIGN, 50);
+        check(helper, Arulaaq.dawn(glimpse, false, 100) == glimpse, "sunrise moved a glimpse's own hours");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void mosquitoesKeepOutOfAClosedRoomAndAFire(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(3, 1, 3), Blocks.WATER);
+        helper.setBlock(new BlockPos(4, 1, 3), Blocks.WATER);
+        ServerPlayer survivor = BackcountryTests.survivor(helper);
+        Body body = Metabolism.body(survivor);
+        body.fire = false;
+        body.room = Rooms.Kind.OPEN;
+        check(helper, Mosquitoes.near(survivor, body), "mosquitoes missed a survivor beside water");
+        body.room = Rooms.Kind.CABIN;
+        check(helper, !Mosquitoes.near(survivor, body), "mosquitoes reached a survivor in a closed cabin");
+        body.room = Rooms.Kind.OPEN;
+        body.fire = true;
+        check(helper, !Mosquitoes.near(survivor, body), "mosquitoes stayed by a fire");
         helper.succeed();
     }
 

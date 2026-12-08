@@ -1,5 +1,6 @@
 package io.github.roman16.backcountry.body;
 
+import io.github.roman16.backcountry.Backcountry;
 import io.github.roman16.backcountry.Balance;
 import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.fire.ChimneyBlock;
@@ -20,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -30,13 +32,18 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
+@EventBusSubscriber(modid = Backcountry.MODID)
 public final class Rooms {
     private static final int SMOKE_REACH = 8;
     private static final double TICKS_AN_HOUR = 1000;
     private static final Map<Level, Map<BlockPos, Seen>> SEEN = new WeakHashMap<>();
-    private static final Map<Level, Map<BlockPos, Warmth>> AIR = new WeakHashMap<>();
-    private static final Room OPEN = new Room(Kind.OPEN, 0, 0, 0, 0, List.of(), false, BlockPos.ZERO, Set.of());
+    private static final Map<Level, Map<BlockPos, Held>> HELD = new WeakHashMap<>();
+    private static final Room OPEN = new Room(Kind.OPEN, 0, 0, 0, 0, List.of(), false, BlockPos.ZERO, Set.of(), false);
 
     private Rooms() {}
 
@@ -52,15 +59,19 @@ public final class Rooms {
     }
 
     public record Room(Kind kind, int volume, double insulation, double earthShare, double snowShare, List<BlockPos> fires, boolean smoky, BlockPos anchor,
-            Set<BlockPos> cells) {
+            Set<BlockPos> cells, boolean open) {
         public boolean sealed() {
-            return kind != Kind.OPEN;
+            return kind != Kind.OPEN && !open;
+        }
+
+        Room opened() {
+            return new Room(kind, volume, insulation, earthShare, snowShare, fires, false, anchor, cells, true);
         }
     }
 
     private record Seen(Room room, long tick) {}
 
-    private record Warmth(double airC, long tick) {}
+    private record Held(Room room, double airC, long tick, boolean open) {}
 
     public static Room at(Level level, BlockPos pos) {
         long now = level.getGameTime();
@@ -101,12 +112,70 @@ public final class Rooms {
         return wall(level, head, level.getBlockState(head)) ? null : head;
     }
 
-    private static Room measure(Level level, BlockPos pos) {
+    public static void forget(Level level, BlockPos changed) {
         Balance.Rooms rules = Balance.get().rooms();
+        Map<BlockPos, Seen> seen = SEEN.get(level);
+        if (seen != null) {
+            seen.keySet().removeIf(pos -> Math.abs(pos.getX() - changed.getX()) <= rules.acrossBlocks() && Math.abs(pos.getY() - changed.getY()) <= rules.highBlocks()
+                    && Math.abs(pos.getZ() - changed.getZ()) <= rules.acrossBlocks());
+        }
+    }
+
+    @SubscribeEvent
+    static void toggled(PlayerInteractEvent.RightClickBlock event) {
+        Block block = event.getLevel().getBlockState(event.getPos()).getBlock();
+        if (!event.getLevel().isClientSide() && (block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock)) {
+            forget(event.getLevel(), event.getPos());
+        }
+    }
+
+    @SubscribeEvent
+    static void broken(BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof Level level && !level.isClientSide()) {
+            forget(level, event.getPos());
+        }
+    }
+
+    @SubscribeEvent
+    static void placed(BlockEvent.EntityPlaceEvent event) {
+        if (event.getLevel() instanceof Level level && !level.isClientSide()) {
+            forget(level, event.getPos());
+        }
+    }
+
+    private static Room measure(Level level, BlockPos pos) {
         BlockPos first = start(level, pos);
         if (first == null) {
             return OPEN;
         }
+        Room room = fill(level, first);
+        return room.kind() == Kind.OPEN ? remembered(level, first) : room;
+    }
+
+    private static Room remembered(Level level, BlockPos cell) {
+        Map<BlockPos, Held> held = HELD.get(level);
+        if (held == null) {
+            return OPEN;
+        }
+        return held.values().stream().filter(each -> each.room().cells().contains(cell) && stands(level, each.room())).findFirst().map(each -> each.room().opened())
+                .orElse(OPEN);
+    }
+
+    private static boolean stands(Level level, Room room) {
+        int gaps = 0;
+        for (BlockPos cell : room.cells()) {
+            for (Direction direction : Direction.values()) {
+                BlockPos next = cell.relative(direction);
+                if (!room.cells().contains(next) && !wall(level, next, level.getBlockState(next)) && !smokeColumn(level, next) && ++gaps > Balance.get().rooms().gapBlocks()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static Room fill(Level level, BlockPos first) {
+        Balance.Rooms rules = Balance.get().rooms();
         Set<BlockPos> cells = new HashSet<>();
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
         open.add(first.immutable());
@@ -169,7 +238,7 @@ public final class Rooms {
         double snow = faces.getOrDefault("snow", 0) / (double) Math.max(1, faceCount);
         boolean smoky = fires.stream().anyMatch(fire -> lit(level, fire) && !vented(level, fire));
         Kind kind = earth >= rules.cellarShare() ? Kind.CELLAR : snow >= rules.snowShare() ? Kind.SNOW_SHELTER : Kind.CABIN;
-        return new Room(kind, cells.size(), insulation, earth, snow, List.copyOf(fires), smoky, anchor, Set.copyOf(cells));
+        return new Room(kind, cells.size(), insulation, earth, snow, List.copyOf(fires), smoky, anchor, Set.copyOf(cells), false);
     }
 
     private static boolean wall(Level level, BlockPos pos, BlockState state) {
@@ -290,26 +359,31 @@ public final class Rooms {
     public static double airC(Level level, BlockPos pos) {
         double outside = Climate.airC(level, pos, Calendar.day(level));
         Room room = at(level, pos);
-        if (!room.sealed()) {
+        if (room.kind() == Kind.OPEN) {
             return outside;
         }
         return airC(level, room, outside);
     }
 
     public static double airC(Level level, Room room, double outsideC) {
-        double target = targetC(level, room, outsideC);
-        long now = level.getDayTime();
-        Map<BlockPos, Warmth> air = AIR.computeIfAbsent(level, key -> new HashMap<>());
-        Warmth known = air.get(room.anchor());
-        double current = target;
+        return airC(level, room, outsideC, level.getDayTime());
+    }
+
+    public static double airC(Level level, Room room, double outsideC, long now) {
+        Balance.Rooms rules = Balance.get().rooms();
+        Map<BlockPos, Held> held = HELD.computeIfAbsent(level, key -> new HashMap<>());
+        Held known = held.get(room.anchor());
+        Room walls = room.open() && known != null ? known.room() : room;
+        double current = room.open() ? outsideC : targetC(level, walls, outsideC);
         if (known != null) {
             double hours = Math.max(0, now - known.tick()) / TICKS_AN_HOUR;
-            current = known.airC() + (target - known.airC()) * (1 - Math.exp(-hours / Balance.get().rooms().warmHours()));
+            double toward = known.open() ? outsideC : targetC(level, walls, outsideC);
+            current = known.airC() + (toward - known.airC()) * (1 - Math.exp(-hours / (known.open() ? rules.draughtHours() : rules.warmHours())));
         }
-        if (air.size() > Balance.get().rooms().remembered()) {
-            air.clear();
+        if (held.size() > rules.remembered()) {
+            held.clear();
         }
-        air.put(room.anchor(), new Warmth(current, now));
+        held.put(room.anchor(), new Held(walls, current, now, room.open()));
         return current;
     }
 }

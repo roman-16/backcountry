@@ -68,6 +68,6 @@ public final class DiscordStatus {
         }
         Component sky = weather.falling().filter(falling -> weather.now()).map(falling -> falling.title(weather.intensity()))
                 .orElseGet(() -> Kind.sky(weather.cloud()).title());
-        return Optional.of(Component.translatable("discord.backcountry.air", Words.degrees(weather.airC()), sky.getString().toLowerCase(Locale.ROOT)));
+        return Optional.of(Component.translatable("discord.backcountry.air", Words.degrees(ClientState.airC()), sky.getString().toLowerCase(Locale.ROOT)));
     }
 }

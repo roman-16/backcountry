@@ -819,9 +819,12 @@ public final class MessengerScreen extends Screen {
 
     private void weather(GuiGraphics graphics, int y, WeatherView weather) {
         Balance.Weather rules = Balance.get().weather();
-        y = row(graphics, y, TEMPERATURE, Component.translatable("messenger.backcountry.air"),
-                Component.translatable("messenger.backcountry.air_value", Words.degrees(weather.airC()), Words.degrees(weather.feelsC())), temperatureColour(weather.feelsC()));
-        y = gauge(graphics, y, AIR_LOW, AIR_HIGH, weather.airC(), new float[] {(float) Balance.get().conditions().bareSkinC(), FREEZING},
+        boolean indoors = ClientState.indoors();
+        float air = ClientState.airC();
+        Component airValue = indoors ? Component.translatable("messenger.backcountry.air_inside", Words.degrees(air))
+                : Component.translatable("messenger.backcountry.air_value", Words.degrees(air), Words.degrees(weather.feelsC()));
+        y = row(graphics, y, TEMPERATURE, Component.translatable("messenger.backcountry.air"), airValue, temperatureColour(indoors ? air : weather.feelsC()));
+        y = gauge(graphics, y, AIR_LOW, AIR_HIGH, air, new float[] {(float) Balance.get().conditions().bareSkinC(), FREEZING},
                 new int[] {Look.LCD_DANGER_DIM, Look.LCD_COLD_DIM, Look.LCD_TRACK}, AIR_LOW);
         Component falling = weather.falling().map(kind -> (Component) Component.translatable(weather.now() ? "messenger.backcountry.falling.until" : "messenger.backcountry.falling.from",
                 kind.title(weather.intensity()), Words.clock(weather.now() ? weather.toHour() : weather.fromHour()))).orElse(Component.translatable("messenger.backcountry.falling.none"));
@@ -987,9 +990,13 @@ public final class MessengerScreen extends Screen {
         y = row(graphics, y, FIRE, Component.translatable("messenger.backcountry.fire"),
                 Component.translatable(view.fire() ? "messenger.backcountry.fire.near" : "messenger.backcountry.fire.none"), view.fire() ? Look.LCD_TEXT : Look.LCD_DIM);
         Rooms.Kind room = Rooms.Kind.values()[Math.floorMod(view.room(), Rooms.Kind.values().length)];
+        Rooms.Kind open = Rooms.Kind.values()[Math.floorMod(view.openRoom(), Rooms.Kind.values().length)];
         Component shelter = room != Rooms.Kind.OPEN
                 ? Component.translatable("messenger.backcountry.shelter.room", Component.translatable("messenger.backcountry.room." + room.id()), Words.degrees(view.roomC()))
-                : Component.translatable(view.sheltered() ? "messenger.backcountry.shelter.roofed" : view.windy() ? "messenger.backcountry.shelter.windy"
+                : open != Rooms.Kind.OPEN
+                        ? Component.translatable("messenger.backcountry.shelter.room_open", Component.translatable("messenger.backcountry.room." + open.id()),
+                                Words.degrees(view.roomC()))
+                        : Component.translatable(view.sheltered() ? "messenger.backcountry.shelter.roofed" : view.windy() ? "messenger.backcountry.shelter.windy"
                         : "messenger.backcountry.shelter.open");
         y = row(graphics, y, SHELTER, Component.translatable("messenger.backcountry.shelter"), shelter,
                 view.smoky() ? Look.LCD_WARN : view.sheltered() ? Look.LCD_TEXT : view.windy() ? Look.LCD_COLD : Look.LCD_DIM);
