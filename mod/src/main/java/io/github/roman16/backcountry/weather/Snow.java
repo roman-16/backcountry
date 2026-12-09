@@ -249,7 +249,7 @@ public final class Snow {
         double then = seen ? depth(level.getSeed(), heightC, cover.hour) : 0;
         int column = key(localX, localZ);
         BlockPos surface = heightmapped.below();
-        Ice.settle(level, buries(level.getBlockState(surface)) ? surface.below() : surface, hour, seen ? cover.hour : SnowCover.UNSEEN);
+        Ice.settle(level, cover, column, buries(level.getBlockState(surface)) ? surface.below() : surface, hour, seen ? cover.hour : SnowCover.UNSEEN);
         if (topY > groundY) {
             settle(level, cover, column, new BlockPos(x, topY, z), onLeaves(now), seen ? onLeaves(then) : -1);
             settle(level, cover, column, ground, underTrees(now), seen ? underTrees(then) : -1);
@@ -336,10 +336,14 @@ public final class Snow {
     }
 
     public static boolean buries(BlockState state) {
+        return loose(state) && state.getFluidState().isEmpty();
+    }
+
+    public static boolean loose(BlockState state) {
         VoxelShape body = state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
         boolean flat = body.isEmpty() || body.max(Direction.Axis.Y) * LAYERS_A_BLOCK <= 1;
         return !state.isAir() && layers(state) == 0 && (flat || !Heightmap.Types.MOTION_BLOCKING.isOpaque().test(state)) && !state.hasBlockEntity()
-                && state.getFluidState().isEmpty() && !state.is(BlockTags.SNOW) && !state.is(Things.STAYS_BARE);
+                && !state.is(BlockTags.SNOW) && !state.is(Things.STAYS_BARE);
     }
 
     private static void lay(ServerLevel level, BlockPos pos, int current, int next) {

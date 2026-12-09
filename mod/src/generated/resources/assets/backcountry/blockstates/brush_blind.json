@@ -1,33 +1,18 @@
 {
   "variants": {
-    "facing=north,half=lower": {
-      "model": "backcountry:block/brush_blind_lower"
+    "facing=north": {
+      "model": "backcountry:block/brush_blind"
     },
-    "facing=north,half=upper": {
-      "model": "backcountry:block/brush_blind_upper"
-    },
-    "facing=east,half=lower": {
-      "model": "backcountry:block/brush_blind_lower",
+    "facing=east": {
+      "model": "backcountry:block/brush_blind",
       "y": 90
     },
-    "facing=east,half=upper": {
-      "model": "backcountry:block/brush_blind_upper",
-      "y": 90
-    },
-    "facing=south,half=lower": {
-      "model": "backcountry:block/brush_blind_lower",
+    "facing=south": {
+      "model": "backcountry:block/brush_blind",
       "y": 180
     },
-    "facing=south,half=upper": {
-      "model": "backcountry:block/brush_blind_upper",
-      "y": 180
-    },
-    "facing=west,half=lower": {
-      "model": "backcountry:block/brush_blind_lower",
-      "y": 270
-    },
-    "facing=west,half=upper": {
-      "model": "backcountry:block/brush_blind_upper",
+    "facing=west": {
+      "model": "backcountry:block/brush_blind",
       "y": 270
     }
   }

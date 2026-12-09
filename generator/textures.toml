@@ -3889,28 +3889,7 @@ rows = [
   "......K...L.....",
 ]
 
-[drawn."backcountry:block/brush_blind_lower"]
-palette = { a = "192819", b = "1e2f1e", c = "203320", d = "345334", e = "3a5b3a", f = "3b5c3b", t = "8c6d46" }
-rows = [
-  "dedcfdebdfedcdef",
-  "efbdedfcedbfedcd",
-  "dcfedbedfcedbfed",
-  "fedcdefbdecdfebd",
-  "bdefcedfbedfcdeb",
-  "edcfdbefedcbdfed",
-  "dfebedcdfbedecfd",
-  "tttttttttttttttt",
-  "cedfbdecfdebdfce",
-  "fdbedcfedbcfedbd",
-  "dcefdb.edfcdbe.f",
-  "efdbc.dfcedbfdce",
-  "bdec.dfedbc.fedb",
-  "edf.cedb.fdcebd.",
-  "c.bde.fd.c.edf.e",
-  "..d..e..c..d..b.",
-]
-
-[drawn."backcountry:block/brush_blind_upper"]
+[drawn."backcountry:block/brush_blind"]
 palette = { a = "192819", b = "1e2f1e", c = "203320", d = "345334", e = "3a5b3a", f = "3b5c3b", t = "8c6d46" }
 rows = [
   "..d....e...d....",
@@ -3921,14 +3900,14 @@ rows = [
   "fedcdefbdecdfebd",
   "bdefcedfbedfcdeb",
   "tttttttttttttttt",
-  "edcfdbefedcbdfed",
-  "dfebedcdfbedecfd",
   "cedfbdecfdebdfce",
   "fdbedcfedbcfedbd",
-  "dcefdbaedfcdbeaf",
-  "efdbcadfcedbfdce",
-  "bdecadfedbcafedb",
-  "edfacedbafdcebda",
+  "dcefdb.edfcdbe.f",
+  "efdbc.dfcedbfdce",
+  "bdec.dfedbc.fedb",
+  "edf.cedb.fdcebd.",
+  "c.bde.fd.c.edf.e",
+  "..d..e..c..d..b.",
 ]
 
 [drawn."backcountry:item/brush_blind"]

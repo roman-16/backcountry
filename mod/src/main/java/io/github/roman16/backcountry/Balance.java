@@ -77,7 +77,7 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
     public record Energy(double awakeHoursToEmpty, int blackoutSeconds, double digestKcalToFull, double sleepHoursToFull, double slowBelow, double slowSpeed, double sprintBelow,
             double stumbleBelow, int stumbleSeconds, double stumbleShare, double wakeEnergy, double workKcalPerKgToEmpty) {}
 
-    public record Fire(double bankedHours, double branchBlocks, double coalsC, double fireplaceBurn, double fungusHours, double hardwoodHeat, double hardwoodHours, double hotBurn, double hotC, double kindlingHeat, double kindlingHours, int kindlingSticks, double lowBurn, double lowC, double mostCoalsHours, double rainBurn, double smotherPerHour, double softwoodHours, int sparkBlocks, double sparkChance, double steadyC, double touchSeconds) {}
+    public record Fire(double bankedHours, double branchBlocks, double coalsC, double coalsKw, double fireplaceBurn, double fungusHours, double hardwoodHeat, double hardwoodHours, double hotBurn, double hotC, double hotKw, double kindlingHeat, double kindlingHours, int kindlingSticks, double lowBurn, double lowC, double lowKw, double mostCoalsHours, double rainBurn, double smotherPerHour, double softwoodHours, int sparkBlocks, double sparkChance, double steadyC, double steadyKw, double touchSeconds) {}
 
     public record Firewood(double catches, double dryPerDay, double freshHardwood, double freshSoftwood, double frozenDrying, int pilePieces) {}
 
@@ -100,7 +100,7 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
     public record Hunting(double bleedHours, double bloodChance, double bloodDays, double carryKg, double dressClicksPerKg, double fatalHours, int fleeBlocks, double fleeSpeed, double heavyChestHit, double heavyPower, double organKg, double quillDamage, double scavengedDays, double strongBmi, double strongEnergy, int wolfKeepOffBlocks, double woundShare) {}
 
     public record Ice(List<Double> breakupMonths, double crackChance, double freezeAtC, double overflowChance, double overflowWetness,
-            double thawAboveC, double thickSledKg, double thickenDays, double thinLoadKg) {}
+            double thawAboveC, double thickSledKg, double thickenDays, double thinLoadKg, int underBlocks) {}
 
     public record Kit(double bareGroundBagShare, double bowSawSpeed, int broadheads, int ferroRodStrikes, int hooks, int monoLines, int pemmican, int picks, int pilotBread, int rope, double sharpenShare,
             int sharpeningStoneUses, double sleepingBagClo, double sleepingPadClo, int snareWire, int tarps) {}
@@ -131,9 +131,8 @@ public record Balance(Alerts alerts, Arrows arrows, Arulaaq arulaaq, Bait bait, 
 
     public record Rations(int dawnHour, int duskHour, double feastKcal, double leanKcal, double normalKcal, int reachBlocks, double vitaminCLowShare) {}
 
-    public record Rooms(int acrossBlocks, double bodyGainC, double bodyVolume, double cellarShare, int chimneyBlocks, double draughtHours, double fireGain,
-            double fireVolume, int gapBlocks, double groundC, int highBlocks, Map<String, Double> insulation, double radiantShare, int recheckTicks, int remembered, double smokySleep, double snowShare,
-            double warmHours) {}
+    public record Rooms(int acrossBlocks, double bodyW, double cellarShare, int chimneyBlocks, double draughtHours, int gapBlocks, double groundC, Map<String, Double> heatKw,
+            int highBlocks, double radiantShare, int recheckTicks, int remembered, double smokySleep, double snowShare, int wallBlocks, Map<String, Double> wallWPerC, double warmHours) {}
 
     public record Seasons(List<Double> feedingMonths, List<Double> rutMonths) {}
 

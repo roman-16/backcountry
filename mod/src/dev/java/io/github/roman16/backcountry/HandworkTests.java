@@ -29,6 +29,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.RepairItemRecipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -38,6 +39,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(Backcountry.MODID)
 @PrefixGameTestTemplate(false)
 public final class HandworkTests {
+    private static final int LAMP_LIGHT = 13;
     private static final double CLOSE = 1e-6;
     private static final int HALF_AN_HOUR = 500;
 
@@ -164,6 +166,27 @@ public final class HandworkTests {
                     Handwork.step(player);
                     helper.assertFalse(Handwork.working(player), "the work went on in the dark");
                 })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void lightEightIsEnoughToWorkBy(GameTestHelper helper) {
+        ServerPlayer player = BackcountryTests.survivor(helper);
+        for (int x = 0; x <= 7; x++) {
+            for (int y = 0; y <= 3; y++) {
+                for (int z = 0; z <= 2; z++) {
+                    if (z != 1 || y == 0 || y == 3 || x == 0 || x == 7) {
+                        helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                    }
+                }
+            }
+        }
+        BlockPos lamp = new BlockPos(6, 2, 1);
+        helper.setBlock(lamp, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, LAMP_LIGHT));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(Handwork.lit(player), "light 8 was too dark to work by"))
+                .thenExecute(() -> helper.setBlock(lamp, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, LAMP_LIGHT - 1)))
+                .thenWaitUntil(() -> helper.assertFalse(Handwork.lit(player), "light 7 was light enough to work by"))
                 .thenSucceed();
     }
 

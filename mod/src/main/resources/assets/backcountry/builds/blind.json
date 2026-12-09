@@ -41,18 +41,10 @@
           "ground": true
         },
         {
-          "block": "backcountry:brush_blind[facing=west,half=lower]",
+          "block": "backcountry:brush_blind[facing=west]",
           "from": [
             2,
             1,
-            1
-          ]
-        },
-        {
-          "block": "backcountry:brush_blind[facing=west,half=upper]",
-          "from": [
-            2,
-            2,
             1
           ]
         }

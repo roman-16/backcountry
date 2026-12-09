@@ -5,23 +5,28 @@ import io.github.roman16.backcountry.Things;
 import io.github.roman16.backcountry.body.Afflictions;
 import io.github.roman16.backcountry.body.Body;
 import io.github.roman16.backcountry.body.Calendar;
+import io.github.roman16.backcountry.body.Climate;
 import io.github.roman16.backcountry.body.Condition;
 import io.github.roman16.backcountry.body.Load;
 import io.github.roman16.backcountry.body.Metabolism;
 import io.github.roman16.backcountry.body.Rooms;
 import io.github.roman16.backcountry.body.Spirits;
 import io.github.roman16.backcountry.body.Warmth;
+import io.github.roman16.backcountry.fire.Fire;
 import io.github.roman16.backcountry.fire.FireBlock;
 import io.github.roman16.backcountry.food.CacheEntity;
+import io.github.roman16.backcountry.food.SmokerBlock;
 import io.github.roman16.backcountry.food.Spoilage;
 import io.github.roman16.backcountry.gear.TreatmentItem;
 import io.github.roman16.backcountry.survivor.Team;
 import io.github.roman16.backcountry.weather.Ice;
 import io.github.roman16.backcountry.weather.ThinIceBlock;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -49,6 +54,14 @@ public final class ShelterTests {
     private static final double OUTSIDE_C = -25;
     private static final double CLOSE_C = 0.5;
     private static final double TICKS_AN_HOUR = 1000;
+    private static final double WATTS_A_KW = 1000;
+    private static final int SMALL = 4;
+    private static final int DUG = 8;
+    private static final int DUG_FROM = 3;
+    private static final BlockPos DUG_INSIDE = new BlockPos(DUG_FROM, DUG_FROM, DUG_FROM);
+    private static final double SNOW_SHELTER_OUTSIDE_C = -40;
+    private static final double SNOW_SHELTER_C = -2;
+    private static final double CELLAR_C = 14;
 
     private ShelterTests() {}
 
@@ -63,11 +76,26 @@ public final class ShelterTests {
     }
 
     private static void hut(GameTestHelper helper, BlockState wall) {
-        for (int x = 0; x < SIDE; x++) {
+        shell(helper, new BlockPos(1, 0, 1), SIDE, wall, wall);
+    }
+
+    private static void shell(GameTestHelper helper, BlockPos corner, int side, BlockState wall, BlockState floor) {
+        for (int x = 0; x < side; x++) {
             for (int y = 0; y < HEIGHT; y++) {
-                for (int z = 0; z < SIDE; z++) {
-                    boolean shell = x == 0 || z == 0 || x == SIDE - 1 || z == SIDE - 1 || y == 0 || y == HEIGHT - 1;
-                    helper.setBlock(new BlockPos(x + 1, y, z + 1), shell ? wall : Blocks.AIR.defaultBlockState());
+                for (int z = 0; z < side; z++) {
+                    boolean shell = x == 0 || z == 0 || x == side - 1 || z == side - 1 || y == 0 || y == HEIGHT - 1;
+                    helper.setBlock(corner.offset(x, y, z), shell ? y == 0 ? floor : wall : Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    private static void dug(GameTestHelper helper, BlockState ground) {
+        for (int x = 0; x < DUG; x++) {
+            for (int y = 0; y < DUG; y++) {
+                for (int z = 0; z < DUG; z++) {
+                    boolean inside = Math.min(Math.min(x, y), z) >= DUG_FROM && Math.max(Math.max(x, y), z) < DUG - DUG_FROM;
+                    helper.setBlock(new BlockPos(x, y, z), inside ? Blocks.AIR.defaultBlockState() : ground);
                 }
             }
         }
@@ -89,9 +117,9 @@ public final class ShelterTests {
 
     @GameTest(template = "empty")
     public static void aRoomInTheRockIsACellar(GameTestHelper helper) {
-        hut(helper, Blocks.STONE.defaultBlockState());
+        dug(helper, Blocks.STONE.defaultBlockState());
         helper.runAfterDelay(LIGHT_TICKS, () -> {
-            Rooms.Kind kind = room(helper, new BlockPos(3, 1, 3)).kind();
+            Rooms.Kind kind = room(helper, DUG_INSIDE).kind();
             check(helper, kind == Rooms.Kind.CELLAR, "a room in the rock was " + kind);
             helper.succeed();
         });
@@ -99,19 +127,183 @@ public final class ShelterTests {
 
     @GameTest(template = "empty")
     public static void aLiningWithTheGroundBehindItMakesACellar(GameTestHelper helper) {
-        hut(helper, Blocks.STONE.defaultBlockState());
-        for (int x = 2; x <= 4; x++) {
-            for (int y = 1; y < HEIGHT - 1; y++) {
-                for (int z = 2; z <= 4; z++) {
-                    if (x != 3 || z != 3) {
-                        helper.setBlock(new BlockPos(x, y, z), Blocks.COBBLESTONE.defaultBlockState());
+        dug(helper, Blocks.STONE.defaultBlockState());
+        for (int x = DUG_FROM - 1; x <= DUG - DUG_FROM; x++) {
+            for (int y = DUG_FROM - 1; y <= DUG - DUG_FROM; y++) {
+                for (int z = DUG_FROM - 1; z <= DUG - DUG_FROM; z++) {
+                    BlockPos at = new BlockPos(x, y, z);
+                    if (helper.getBlockState(at).is(Blocks.STONE)) {
+                        helper.setBlock(at, Blocks.COBBLESTONE.defaultBlockState());
                     }
                 }
             }
         }
         helper.runAfterDelay(LIGHT_TICKS, () -> {
-            Rooms.Kind kind = room(helper, new BlockPos(3, 1, 3)).kind();
+            Rooms.Kind kind = room(helper, DUG_INSIDE).kind();
             check(helper, kind == Rooms.Kind.CELLAR, "a cobblestone-lined room in the rock was " + kind);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void earthWithAirCloseBehindItIsAWallNotTheGround(GameTestHelper helper) {
+        hut(helper, Blocks.DIRT.defaultBlockState());
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            Rooms.Room room = room(helper, new BlockPos(3, 1, 3));
+            check(helper, room.kind() == Rooms.Kind.CABIN && room.outsideWPerC() > room.groundWPerC(), "a hut of one block of dirt was a " + room.kind() + " losing "
+                    + room.outsideWPerC() + " W per degree to the weather and " + room.groundWPerC() + " to the ground");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aSnowShelterHoldsAboutMinusTwoAtMinusFortyOnASurvivorsHeat(GameTestHelper helper) {
+        for (int x = 1; x <= SMALL; x++) {
+            for (int y = 0; y < DUG_FROM - 1; y++) {
+                for (int z = 1; z <= SMALL; z++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.DIRT.defaultBlockState());
+                }
+            }
+        }
+        shell(helper, new BlockPos(1, DUG_FROM - 1, 1), SMALL, Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.DIRT.defaultBlockState());
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            Rooms.Room room = room(helper, new BlockPos(2, DUG_FROM, 2));
+            double airC = Rooms.balanceC(helper.getLevel(), room, SNOW_SHELTER_OUTSIDE_C, Balance.get().rooms().bodyW());
+            check(helper, room.kind() == Rooms.Kind.SNOW_SHELTER && Math.abs(airC - SNOW_SHELTER_C) < 1,
+                    "a 2 by 2 snow shelter was a " + room.kind() + " holding " + airC + " °C at -40 on a survivor's heat, not about -2");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void twoSurvivorsWarmASmallCellarToAbout14(GameTestHelper helper) {
+        dug(helper, Blocks.DIRT.defaultBlockState());
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            Rooms.Room room = room(helper, DUG_INSIDE);
+            double airC = Rooms.balanceC(helper.getLevel(), room, OUTSIDE_C, 2 * Balance.get().rooms().bodyW());
+            check(helper, room.kind() == Rooms.Kind.CELLAR && Math.abs(airC - CELLAR_C) < 1,
+                    "two survivors in a 2 by 2 cellar dug in the ground brought its " + room.kind() + " to " + airC + " °C, not about 14");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aFireWarmsAHutByItsHeatAndItsWalls(GameTestHelper helper) {
+        BlockPos corner = new BlockPos(1, 2, 1);
+        shell(helper, corner, SIDE, Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.SPRUCE_PLANKS.defaultBlockState());
+        Fire fire = Fire.of(FireTests.burning(helper, corner.offset(2, 1, 2)));
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            ServerLevel level = helper.getLevel();
+            BlockPos inside = corner.offset(1, 1, 1);
+            double steady = fire.heatKw();
+            fire.setting = Fire.Setting.LOW;
+            double low = fire.heatKw();
+            fire.setting = Fire.Setting.HOT;
+            double hot = fire.heatKw();
+            fire.setting = Fire.Setting.STEADY;
+            Balance.Fire rules = Balance.get().fire();
+            check(helper, Math.abs(low / steady - rules.lowKw() / rules.steadyKw()) < 1e-9 && Math.abs(hot / steady - rules.hotKw() / rules.steadyKw()) < 1e-9,
+                    "the fire gave " + low + ", " + steady + " and " + hot + " kW at Low, Steady and Hot");
+            int faces = 4 * (SIDE - 2) * (HEIGHT - 2) + 2 * (SIDE - 2) * (SIDE - 2);
+            Map<String, Double> walls = Balance.get().rooms().wallWPerC();
+            double plankC = Rooms.targetC(level, room(helper, inside), OUTSIDE_C);
+            double plankExpected = OUTSIDE_C + steady * WATTS_A_KW / (faces * walls.get("planks"));
+            check(helper, Math.abs(plankC - plankExpected) < CLOSE_C, "a Steady fire held a plank hut at " + plankC + " °C, not " + plankExpected);
+            for (int x = 0; x < SIDE; x++) {
+                for (int y = 0; y < HEIGHT; y++) {
+                    for (int z = 0; z < SIDE; z++) {
+                        if (x == 0 || z == 0 || x == SIDE - 1 || z == SIDE - 1 || y == 0 || y == HEIGHT - 1) {
+                            helper.setBlock(corner.offset(x, y, z), Blocks.SPRUCE_LOG.defaultBlockState());
+                        }
+                    }
+                }
+            }
+            Rooms.forget(level, helper.absolutePos(inside));
+            double logC = Rooms.targetC(level, room(helper, inside), OUTSIDE_C);
+            double logExpected = OUTSIDE_C + steady * WATTS_A_KW / (faces * walls.get("log"));
+            check(helper, Math.abs(logC - logExpected) < CLOSE_C && logC > plankC, "a Steady fire held a log hut at " + logC + " °C, not " + logExpected);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aLitSmokerWarmsItsRoom(GameTestHelper helper) {
+        hut(helper);
+        BlockPos smoker = new BlockPos(3, 1, 3);
+        helper.setBlock(smoker, Things.SMOKER.get().defaultBlockState());
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            ServerLevel level = helper.getLevel();
+            Rooms.Room room = room(helper, new BlockPos(2, 1, 2));
+            double cold = Rooms.targetC(level, room, OUTSIDE_C);
+            helper.setBlock(smoker, Things.SMOKER.get().defaultBlockState().setValue(SmokerBlock.LIT, true));
+            double lit = Rooms.targetC(level, room, OUTSIDE_C);
+            double expected = Rooms.balanceC(level, room, OUTSIDE_C, Balance.get().rooms().heatKw().get("backcountry:smoker") * WATTS_A_KW);
+            check(helper, Math.abs(cold - Rooms.balanceC(level, room, OUTSIDE_C, 0)) < CLOSE_C && Math.abs(lit - expected) < CLOSE_C,
+                    "a lit Smoker held its hut at " + lit + " °C, not " + expected + ", and a cold one at " + cold);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aShutDoorPassesSomeOfTheNextRoomsWarmth(GameTestHelper helper) {
+        BlockPos warm = new BlockPos(0, 2, 1);
+        BlockPos next = new BlockPos(SMALL - 1, 2, 1);
+        shell(helper, warm, SMALL, Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.SPRUCE_PLANKS.defaultBlockState());
+        shell(helper, next, SMALL, Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.SPRUCE_PLANKS.defaultBlockState());
+        BlockPos door = next.offset(0, 1, 1);
+        BlockState shut = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST);
+        helper.setBlock(door, shut.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        helper.setBlock(door.above(), shut.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        FireTests.burning(helper, warm.offset(1, 1, 1));
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            ServerLevel level = helper.getLevel();
+            Rooms.Room cold = room(helper, next.offset(2, 1, 2));
+            double beforeC = Rooms.targetC(level, cold, OUTSIDE_C);
+            check(helper, cold.sealed() && !cold.links().isEmpty(), "the room behind the shut door was not joined to the warm one");
+            Rooms.Room fired = room(helper, warm.offset(2, 1, 2));
+            double warmC = Rooms.airC(level, fired, OUTSIDE_C, level.getDayTime());
+            double nextC = Rooms.targetC(level, cold, OUTSIDE_C);
+            check(helper, beforeC > OUTSIDE_C + 1 && nextC > OUTSIDE_C + 1 && nextC < warmC - 1,
+                    "the room behind the shut door held " + beforeC + " °C, then " + nextC + " beside a room at " + warmC);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aDoorSwungByAPlateOpensTheRoomAtOnce(GameTestHelper helper) {
+        hut(helper);
+        BlockPos door = new BlockPos(3, 1, 1);
+        BlockState shut = Blocks.SPRUCE_DOOR.defaultBlockState();
+        helper.setBlock(door, shut.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        helper.setBlock(door.above(), shut.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            ServerLevel level = helper.getLevel();
+            BlockPos inside = new BlockPos(3, 1, 3);
+            check(helper, room(helper, inside).sealed(), "the hut was not sealed before its door swung");
+            ((DoorBlock) Blocks.SPRUCE_DOOR).setOpen(null, level, helper.getBlockState(door), helper.absolutePos(door), true);
+            check(helper, !room(helper, inside).sealed(), "a door swung open by a plate left the hut sealed");
+            ((DoorBlock) Blocks.SPRUCE_DOOR).setOpen(null, level, helper.getBlockState(door), helper.absolutePos(door), false);
+            check(helper, room(helper, inside).sealed(), "a door swung shut by a plate left the hut open");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void aCacheReadsTheAirOfTheRoomItIsShutIn(GameTestHelper helper) {
+        hut(helper);
+        BlockPos at = new BlockPos(3, 1, 3);
+        helper.setBlock(at, Things.FOOD_CACHE.get().defaultBlockState());
+        helper.setBlock(at.above(), Blocks.SPRUCE_PLANKS.defaultBlockState());
+        FireTests.burning(helper, new BlockPos(2, 1, 2));
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            ServerLevel level = helper.getLevel();
+            BlockPos cache = helper.absolutePos(at);
+            double roomC = Rooms.airC(level, helper.absolutePos(new BlockPos(4, 1, 4)));
+            double cacheC = Spoilage.airC(level, cache);
+            double outsideC = Climate.airC(level, cache, Calendar.day(level));
+            check(helper, Math.abs(cacheC - roomC) < CLOSE_C && Math.abs(cacheC - outsideC) > 1,
+                    "a cache shut in a hut at " + roomC + " °C read " + cacheC + " °C with " + outsideC + " °C outside");
+            Team.get(level.getServer()).emptied(cache);
             helper.succeed();
         });
     }

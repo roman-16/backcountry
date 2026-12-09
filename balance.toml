@@ -363,17 +363,20 @@ work_kcal_per_kg_to_empty = 32
 banked_hours = 2
 branch_blocks = 4
 coals_c = 4
+coals_kw = 1
 fireplace_burn = 0.5
 fungus_hours = 2
 hardwood_heat = 1.25
 hardwood_hours = 4
 hot_burn = 2
 hot_c = 24
+hot_kw = 8
 kindling_heat = 0.5
 kindling_hours = 0.25
 kindling_sticks = 2
 low_burn = 0.5
 low_c = 8
+low_kw = 2
 most_coals_hours = 8
 rain_burn = 2
 smother_per_hour = 0.125
@@ -381,6 +384,7 @@ softwood_hours = 2
 spark_blocks = 2
 spark_chance = 0.5
 steady_c = 16
+steady_kw = 4
 touch_seconds = 1
 
 [firewood]
@@ -446,7 +450,7 @@ simulation_chunks = [6, 10, 12, 12]
 [headlamp]
 charge_hours = 8
 crank_hours_per_second = 0.5
-dark_below = 12
+dark_below = 8
 dim_from_c = -20
 dimmest_c = -40
 dimmest_share = 0.25
@@ -460,11 +464,10 @@ hours_per_heart = 2
 scurvy_factor = 0.5
 
 [heat]
-"minecraft:blast_furnace" = 4
+"backcountry:smoker" = 4
 "minecraft:fire" = 12
 "minecraft:furnace" = 4
 "minecraft:lava" = 16
-"minecraft:smoker" = 4
 
 [hunting]
 bleed_hours = 2
@@ -495,6 +498,7 @@ thaw_above_c = 1
 thick_sled_kg = 64
 thicken_days = 1
 thin_load_kg = 16
+under_blocks = 8
 
 [insulation]
 "backcountry:fur_hat" = 0.5
@@ -624,31 +628,36 @@ vitamin_c_low_share = 0.5
 
 [rooms]
 across_blocks = 16
-body_gain_c = 32
-body_volume = 8
+body_w = 100
 cellar_share = 0.5
 chimney_blocks = 16
 draught_hours = 0.5
-fire_gain = 2
-fire_volume = 128
 gap_blocks = 4
 ground_c = 4
 high_blocks = 8
 radiant_share = 0.5
 recheck_ticks = 100
-remembered = 1024
+remembered = 4096
 smoky_sleep = 0.5
 snow_share = 0.5
+wall_blocks = 3
 warm_hours = 1
 
-[rooms.insulation]
-glass = 0.5
-ground = 0
-log = 1
-other = 0.75
-planks = 0.75
-snow = 1.25
-stone = 0.75
+[rooms.heat_kw]
+"backcountry:smoker" = 1
+"minecraft:furnace" = 2
+
+[rooms.wall_w_per_c]
+cloth = 5.7
+door = 3.0
+earth = 0.85
+glass = 5.7
+ice = 1.6
+log = 0.6
+other = 1.4
+planks = 1.4
+snow = 0.16
+stone = 1.9
 
 [seasons]
 feeding_months = [8, 9]

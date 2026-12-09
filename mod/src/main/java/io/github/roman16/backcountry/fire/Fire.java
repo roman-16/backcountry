@@ -72,6 +72,15 @@ public final class Fire implements INBTSerializable<CompoundTag> {
                 case HOT -> fire.hotC();
             };
         }
+
+        public double heatKw() {
+            Balance.Fire fire = Balance.get().fire();
+            return switch (this) {
+                case LOW -> fire.lowKw();
+                case STEADY -> fire.steadyKw();
+                case HOT -> fire.hotKw();
+            };
+        }
     }
 
     public static Fire of(CampfireBlockEntity campfire) {
@@ -109,6 +118,13 @@ public final class Fire implements INBTSerializable<CompoundTag> {
             return setting.heatC() * pieceHeat;
         }
         return coals() ? Balance.get().fire().coalsC() : 0;
+    }
+
+    public double heatKw() {
+        if (lit()) {
+            return setting.heatKw() * pieceHeat;
+        }
+        return coals() ? Balance.get().fire().coalsKw() : 0;
     }
 
     public static double hottestC() {

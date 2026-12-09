@@ -4,6 +4,30 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.17.0] - 2026-12-09
+
+### Highlights
+
+- **Cabins warm like real ones** - a room's air comes from the kilowatts its fires give against what its walls let out: three hardwood fireplaces on Low keep a big plank cabin near 18 °C at -19 °C, and a small log hut gets hot on one campfire.
+- **Lakes freeze solid** - new ice thickens a step each freezing day however late it forms, and water plants and the water under a pier freeze with the rest.
+- **A blind you can look over** - the Brush Blind is waist high, and the Guide tells the bait's whole rule.
+
+### Changed
+
+- A room's air comes from the heat its fires, a lit Smoker or furnace and the people in it give against what its walls let out by what they are made of and what lies behind them: a fire gives the room 2, 4 or 8 kW at Low, Steady and Hot, so three hardwood fireplaces on Low keep a 9 by 8 plank cabin near 18 °C at -19 °C, a small log hut gets hot on one campfire, and a room behind a shut door gets some of its neighbour's warmth.
+- Handwork goes on at light 8 or more, up to 6 blocks from a torch or 7 from a fire.
+- The Headlamp switches on below light 8 instead of 12, so it stays off and keeps its charge in a torch-lit room.
+- The Brush Blind is a waist-high screen you look over while sneaking, and its recipe makes 2. A blind already standing two high is two blinds now: break the top one.
+- The Guide's blind build, the bait message and Lure the Arula'aq tell the whole rule: the bait about 32 blocks from the blind, held in the Binoculars for 2 seconds from more than 24 blocks sneaking at a blind, or more than 48 without one, on about one night in four.
+
+### Fixed
+
+- Lake ice formed late in a cold spell, a hole broken in it included, staying the thinnest ice all winter and giving way under every step.
+- Water plants and the water under a pier keeping holes open in lake ice all winter; the plants freeze in and come back at the thaw.
+- A Food Cache shut in a cellar reading the weather's air instead of the cellar's, so food in it keeps only as a cellar keeps it.
+- A door swung by a pressure plate leaving its room counted shut or open for up to 5 seconds.
+- Standing by a lit Smoker warming no one.
+
 ## [3.16.0] - 2026-12-08
 
 ### Highlights

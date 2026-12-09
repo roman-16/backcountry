@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "boughs": "backcountry:block/brush_blind_lower",
-    "particle": "backcountry:block/brush_blind_lower",
+    "boughs": "backcountry:block/brush_blind",
+    "particle": "backcountry:block/brush_blind",
     "post": "minecraft:block/spruce_log"
   },
   "elements": [

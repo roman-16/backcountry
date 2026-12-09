@@ -122,7 +122,6 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -480,8 +479,7 @@ public final class Things {
     public static final DeferredItem<Item> PELT = ITEMS.registerSimpleItem("pelt", new Item.Properties());
     public static final DeferredItem<Item> PRINT_CAST = ITEMS.registerSimpleItem("print_cast", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> LONG_DARK_HAIR = ITEMS.registerSimpleItem("long_dark_hair", new Item.Properties());
-    public static final DeferredItem<DoubleHighBlockItem> BRUSH_BLIND_ITEM = ITEMS.registerItem("brush_blind", properties -> new DoubleHighBlockItem(BRUSH_BLIND.get(), properties),
-            new Item.Properties());
+    public static final DeferredItem<BlockItem> BRUSH_BLIND_ITEM = ITEMS.registerSimpleBlockItem("brush_blind", BRUSH_BLIND);
     public static final DeferredItem<Item> PILOT_BREAD = ITEMS.registerSimpleItem("pilot_bread",
             new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1F).build()));
     public static final DeferredItem<Item> PLANT_FIBRE = ITEMS.registerItem("plant_fibre", PlantFibreItem::new, new Item.Properties());

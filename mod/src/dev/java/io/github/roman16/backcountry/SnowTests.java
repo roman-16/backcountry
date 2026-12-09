@@ -3,6 +3,7 @@ package io.github.roman16.backcountry;
 import com.teamtea.eclipticseasons.common.core.solar.SolarDataManager;
 import io.github.roman16.backcountry.body.Calendar;
 import io.github.roman16.backcountry.body.Climate;
+import io.github.roman16.backcountry.food.SmokerBlock;
 import io.github.roman16.backcountry.hunt.Arulaaq;
 import io.github.roman16.backcountry.hunt.Moose;
 import io.github.roman16.backcountry.hunt.Track;
@@ -12,6 +13,7 @@ import io.github.roman16.backcountry.weather.Ice;
 import io.github.roman16.backcountry.weather.Snow;
 import io.github.roman16.backcountry.weather.SnowCover;
 import io.github.roman16.backcountry.weather.SnowFilledBlock;
+import io.github.roman16.backcountry.weather.ThinIceBlock;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -36,6 +38,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -64,6 +67,7 @@ public final class SnowTests {
     private static final double LAYER = 1.0 / BLOCK;
     private static final double CLOSE = 1e-6;
     private static final int LIT = 10;
+    private static final int LIGHT_TICKS = 8;
     private static final long TICKS_A_DAY = 24000;
     private static final long TICKS_AN_HOUR = 1000;
     private static final double CLOCK_AT_TICK_ZERO = 6;
@@ -407,37 +411,146 @@ public final class SnowTests {
         helper.succeed();
     }
 
+    private static BlockPos pool(GameTestHelper helper, int x, int z, int deep) {
+        ServerLevel level = helper.getLevel();
+        BlockPos water = helper.absolutePos(new BlockPos(x, 1 + deep, z));
+        for (int down = 0; down < deep; down++) {
+            BlockPos at = water.below(down);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                level.setBlockAndUpdate(at.relative(side), Blocks.STONE.defaultBlockState());
+            }
+            level.setBlockAndUpdate(at, Blocks.WATER.defaultBlockState());
+        }
+        level.setBlockAndUpdate(water.below(deep), Blocks.SAND.defaultBlockState());
+        return water;
+    }
+
+    private static long hourWithFrost(ServerLevel level, BlockPos at, double atLeastDays, int steadyDays) {
+        double heightC = Climate.heightC(at);
+        for (long hour = 1; hour < (long) YEARS * Balance.get().year().days() * HOURS; hour++) {
+            double days = Snow.frostDays(level.getSeed(), heightC, hour);
+            if (days >= atLeastDays && Snow.frostDays(level.getSeed(), heightC, hour - 1) > 0
+                    && Math.abs(Snow.frostDays(level.getSeed(), heightC, hour + (long) steadyDays * HOURS) - days - steadyDays) < CLOSE) {
+                return hour;
+            }
+        }
+        return -1;
+    }
+
+    private static long thawAfter(ServerLevel level, BlockPos at, long hour) {
+        double heightC = Climate.heightC(at);
+        for (long later = hour; later < hour + (long) YEARS * Balance.get().year().days() * HOURS; later++) {
+            if (Snow.frostDays(level.getSeed(), heightC, later) <= 0) {
+                return later;
+            }
+        }
+        return -1;
+    }
+
     @GameTest(template = "empty", batch = "freeze")
     public static void inlandWaterFreezesWhereverItIsAndThaws(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos water = helper.absolutePos(new BlockPos(2, 2, 2));
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            level.setBlockAndUpdate(water.relative(side), Blocks.STONE.defaultBlockState());
-        }
-        level.setBlockAndUpdate(water.below(), Blocks.STONE.defaultBlockState());
-        level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        BlockPos water = pool(helper, 2, 2, 1);
         server(helper).getCommands().performPrefixedCommand(server(helper).createCommandSourceStack().withSuppressedOutput(),
                 String.format(Locale.ROOT, "fillbiome %d %d %d %d %d %d minecraft:cold_ocean", water.getX(), level.getMinBuildHeight(), water.getZ(), water.getX(), water.getY(), water.getZ()));
-        double heightC = Climate.heightC(water);
-        long frozen = -1;
-        long thawed = -1;
-        for (long hour = 0; hour < (long) Balance.get().year().days() * HOURS && (frozen < 0 || thawed < 0); hour++) {
-            double days = Snow.frostDays(level.getSeed(), heightC, hour);
-            if (frozen < 0 && days >= 3 * Balance.get().ice().thickenDays()) {
-                frozen = hour;
-            } else if (frozen >= 0 && days <= 0) {
-                thawed = hour;
-            }
-        }
-        check(helper, frozen >= 0 && thawed > frozen, "the year has no 3 frosty days followed by a thaw");
-        Ice.settle(level, water, frozen, SnowCover.UNSEEN);
+        long frozen = hourWithFrost(level, water, 3 * Balance.get().ice().thickenDays(), 0);
+        long thawed = thawAfter(level, water, frozen);
+        check(helper, frozen >= 0 && thawed > frozen, "the years have no 3 frosty days followed by a thaw");
+        SnowCover cover = new SnowCover();
+        Ice.settle(level, cover, 0, water, frozen, SnowCover.UNSEEN);
         check(helper, level.getBlockState(water).is(Blocks.ICE), "3 days of frost left an ocean biome's inland water as " + level.getBlockState(water));
-        Ice.settle(level, water, thawed, frozen);
+        Ice.settle(level, cover, 0, water, thawed, frozen);
         check(helper, level.getBlockState(water).is(Blocks.WATER), "a thaw left " + level.getBlockState(water) + " on the lake");
         level.setBlockAndUpdate(water.above(), Things.TIP_UP.get().defaultBlockState());
-        Ice.settle(level, water, frozen, SnowCover.UNSEEN);
+        Ice.settle(level, cover, 0, water, frozen, SnowCover.UNSEEN);
         check(helper, level.getBlockState(water).is(Blocks.WATER), "water under a Tip-Up froze");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "freeze")
+    public static void aHoleBrokenLateInTheFrostThickensAStepADay(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos water = pool(helper, 2, 2, 1);
+        int days = ThinIceBlock.THICKEST + 1;
+        long hour = hourWithFrost(level, water, 2 * days * Balance.get().ice().thickenDays(), days);
+        check(helper, hour >= 0, "the years have no long frost to break a hole in");
+        SnowCover cover = new SnowCover();
+        Ice.settle(level, cover, 0, water, hour, hour - 1);
+        check(helper, thickness(level, water) == 0, "a hole broken after days of frost froze over as " + level.getBlockState(water) + ", not the thinnest ice");
+        for (int day = 1; day < days; day++) {
+            Ice.settle(level, cover, 0, water, hour + (long) day * HOURS, hour + (long) (day - 1) * HOURS);
+            check(helper, thickness(level, water) == day, "day " + day + " of the new ice left it as " + level.getBlockState(water));
+        }
+        Ice.settle(level, cover, 0, water, hour + (long) days * HOURS, hour + (long) (days - 1) * HOURS);
+        check(helper, level.getBlockState(water).is(Blocks.ICE), days + " freezing days left the new ice as " + level.getBlockState(water));
+        helper.succeed();
+    }
+
+    private static int thickness(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof ThinIceBlock ? state.getValue(ThinIceBlock.THICKNESS) : -1;
+    }
+
+    @GameTest(template = "empty", batch = "freeze")
+    public static void waterPlantsFreezeInAndComeBackAtTheThaw(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos grass = pool(helper, 1, 1, 1);
+        level.setBlockAndUpdate(grass, Blocks.SEAGRASS.defaultBlockState());
+        BlockPos tall = pool(helper, 4, 1, 2);
+        DoublePlantBlock.placeAt(level, Blocks.TALL_SEAGRASS.defaultBlockState(), tall.below(), Block.UPDATE_ALL);
+        long frozen = hourWithFrost(level, grass, 3 * Balance.get().ice().thickenDays(), 0);
+        long thawed = thawAfter(level, grass, frozen);
+        check(helper, frozen >= 0 && thawed > frozen, "the years have no 3 frosty days followed by a thaw");
+        SnowCover cover = new SnowCover();
+        Ice.settle(level, cover, column(grass), grass, frozen, SnowCover.UNSEEN);
+        Ice.settle(level, cover, column(tall), tall, frozen, SnowCover.UNSEEN);
+        check(helper, level.getBlockState(grass).is(Blocks.ICE), "seagrass at the surface kept the water open as " + level.getBlockState(grass));
+        check(helper, level.getBlockState(tall).is(Blocks.ICE) && level.getBlockState(tall.below()).is(Blocks.WATER),
+                "tall seagrass left " + level.getBlockState(tall) + " over " + level.getBlockState(tall.below()));
+        Ice.settle(level, cover, column(grass), grass, thawed, frozen);
+        Ice.settle(level, cover, column(tall), tall, thawed, frozen);
+        check(helper, level.getBlockState(grass).is(Blocks.SEAGRASS), "the thaw gave the seagrass back as " + level.getBlockState(grass));
+        check(helper, level.getBlockState(tall.below()).is(Blocks.TALL_SEAGRASS) && level.getBlockState(tall).is(Blocks.TALL_SEAGRASS)
+                && level.getBlockState(tall).getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER, "the thaw did not give the tall seagrass back whole");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "freeze")
+    public static void waterUnderAPierFreezes(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos water = pool(helper, 2, 2, 1);
+        level.setBlockAndUpdate(water.above(), Blocks.SPRUCE_SLAB.defaultBlockState());
+        long frozen = hourWithFrost(level, water, 3 * Balance.get().ice().thickenDays(), 0);
+        check(helper, frozen >= 0, "the years have no 3 frosty days");
+        Ice.settle(level, new SnowCover(), 0, water.above(), frozen, SnowCover.UNSEEN);
+        check(helper, level.getBlockState(water).is(Blocks.ICE), "the water under a slab pier stayed " + level.getBlockState(water));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "freeze")
+    public static void waterInAWarmRoomStaysOpen(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (int x = 1; x <= 5; x++) {
+            for (int y = 1; y <= 4; y++) {
+                for (int z = 1; z <= 5; z++) {
+                    boolean shell = x == 1 || z == 1 || x == 5 || z == 5 || y == 1 || y == 4;
+                    helper.setBlock(new BlockPos(x, y, z), shell ? Blocks.SPRUCE_PLANKS : Blocks.AIR);
+                }
+            }
+        }
+        helper.setBlock(new BlockPos(3, 0, 3), Blocks.STONE);
+        BlockPos water = helper.absolutePos(new BlockPos(3, 1, 3));
+        level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        for (BlockPos smoker : List.of(new BlockPos(2, 2, 2), new BlockPos(4, 2, 2), new BlockPos(2, 2, 4))) {
+            helper.setBlock(smoker, Things.SMOKER.get().defaultBlockState().setValue(SmokerBlock.LIT, true));
+        }
+        long frozen = hourWithFrost(level, water, 3 * Balance.get().ice().thickenDays(), 0);
+        check(helper, frozen >= 0, "the years have no 3 frosty days");
+        helper.runAfterDelay(LIGHT_TICKS, () -> {
+            Ice.settle(level, new SnowCover(), 0, helper.absolutePos(new BlockPos(3, 4, 3)), frozen, SnowCover.UNSEEN);
+            check(helper, level.getBlockState(water).is(Blocks.WATER), "water in a room warmed by three smokers froze to " + level.getBlockState(water));
+            helper.succeed();
+        });
     }
 
     private static MinecraftServer server(GameTestHelper helper) {

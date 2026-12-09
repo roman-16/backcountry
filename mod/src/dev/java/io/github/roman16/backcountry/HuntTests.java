@@ -215,9 +215,12 @@ public final class HuntTests {
     @GameTest(template = "empty")
     public static void aBrushBlindHidesASneakingSurvivor(GameTestHelper helper) {
         ServerPlayer survivor = BackcountryTests.survivor(helper);
-        helper.setBlock(new BlockPos(2, 1, 1), Things.BRUSH_BLIND.get().defaultBlockState());
+        BlockPos blind = new BlockPos(2, 1, 1);
+        helper.setBlock(blind, Things.BRUSH_BLIND.get().defaultBlockState());
         survivor.setPose(Pose.CROUCHING);
         check(helper, Arulaaq.hidden(survivor), "a survivor sneaking beside a Brush Blind was not hidden");
+        double top = helper.getBlockState(blind).getShape(helper.getLevel(), helper.absolutePos(blind)).max(Direction.Axis.Y);
+        check(helper, survivor.getEyeHeight(Pose.CROUCHING) > top, "a sneaking survivor's eyes are below the Brush Blind's top, " + top + " blocks up");
         survivor.setPose(Pose.STANDING);
         check(helper, !Arulaaq.hidden(survivor), "a survivor standing beside a Brush Blind was hidden");
         helper.succeed();

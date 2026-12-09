@@ -587,7 +587,7 @@ public final class Arulaaq {
         event.getEntity().setData(Things.BAIT, true);
         event.getEntity().lifespan = Integer.MAX_VALUE;
         Guide.did(player, Deed.BAITED_ARULAAQ);
-        player.displayClientMessage(Component.translatable("message.backcountry.arulaaq.baited", (int) Balance.get().arulaaq().vanishBlocks()), true);
+        player.displayClientMessage(Component.translatable("message.backcountry.arulaaq.baited", (int) Balance.get().arulaaq().vanishBlocks(), (int) Balance.get().arulaaq().hiddenVanishBlocks()), true);
     }
 
     @SubscribeEvent

@@ -5,13 +5,6 @@
       "bonus_rolls": 0.0,
       "conditions": [
         {
-          "block": "backcountry:brush_blind",
-          "condition": "minecraft:block_state_property",
-          "properties": {
-            "half": "lower"
-          }
-        },
-        {
           "condition": "minecraft:survives_explosion"
         }
       ],

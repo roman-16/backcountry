@@ -429,31 +429,26 @@ def arulaaq():
             }
         },
     )
-    for half in ("lower", "upper"):
-        model(
-            f"brush_blind_{half}",
-            {
-                "boughs": f"backcountry:block/brush_blind_{half}",
-                "particle": "backcountry:block/brush_blind_lower",
-                "post": "minecraft:block/spruce_log",
-            },
-            [
-                box([0, 0, 7], [16, 16, 9], "#boughs"),
-                box([1, 0, 9], [3, 16, 11], "#post"),
-                box([13, 0, 9], [15, 16, 11], "#post"),
-            ],
-            render_type="minecraft:cutout",
-        )
+    model(
+        "brush_blind",
+        {
+            "boughs": "backcountry:block/brush_blind",
+            "particle": "backcountry:block/brush_blind",
+            "post": "minecraft:block/spruce_log",
+        },
+        [
+            box([0, 0, 7], [16, 16, 9], "#boughs"),
+            box([1, 0, 9], [3, 16, 11], "#post"),
+            box([13, 0, 9], [15, 16, 11], "#post"),
+        ],
+        render_type="minecraft:cutout",
+    )
     write_json(
         ASSETS / "blockstates/brush_blind.json",
         {
             "variants": {
-                f"facing={facing},half={half}": {
-                    "model": f"backcountry:block/brush_blind_{half}",
-                    **({"y": turn} if turn else {}),
-                }
+                f"facing={facing}": {"model": "backcountry:block/brush_blind", **({"y": turn} if turn else {})}
                 for facing, turn in FACINGS.items()
-                for half in ("lower", "upper")
             }
         },
     )

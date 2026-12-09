@@ -16,6 +16,7 @@ public final class SnowCover implements INBTSerializable<CompoundTag> {
 
     public long hour = UNSEEN;
     public final Int2ObjectMap<Buried> buried = new Int2ObjectOpenHashMap<>();
+    public final Int2ObjectMap<Buried> frozen = new Int2ObjectOpenHashMap<>();
 
     public record Buried(int y, BlockState block) {}
 
@@ -23,25 +24,35 @@ public final class SnowCover implements INBTSerializable<CompoundTag> {
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         tag.putLong("hour", hour);
+        tag.put("buried", write(buried));
+        tag.put("frozen", write(frozen));
+        return tag;
+    }
+
+    private static ListTag write(Int2ObjectMap<Buried> held) {
         ListTag blocks = new ListTag();
-        buried.int2ObjectEntrySet().forEach(entry -> {
+        held.int2ObjectEntrySet().forEach(entry -> {
             CompoundTag block = new CompoundTag();
             block.putInt("column", entry.getIntKey());
             block.putInt("y", entry.getValue().y());
             block.put("plant", NbtUtils.writeBlockState(entry.getValue().block()));
             blocks.add(block);
         });
-        tag.put("buried", blocks);
-        return tag;
+        return blocks;
     }
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
         hour = tag.contains("hour") ? tag.getLong("hour") : UNSEEN;
-        buried.clear();
-        for (Tag entry : tag.getList("buried", Tag.TAG_COMPOUND)) {
+        read(provider, tag.getList("buried", Tag.TAG_COMPOUND), buried);
+        read(provider, tag.getList("frozen", Tag.TAG_COMPOUND), frozen);
+    }
+
+    private static void read(HolderLookup.Provider provider, ListTag blocks, Int2ObjectMap<Buried> held) {
+        held.clear();
+        for (Tag entry : blocks) {
             CompoundTag block = (CompoundTag) entry;
-            buried.put(block.getInt("column"), new Buried(block.getInt("y"), NbtUtils.readBlockState(provider.lookupOrThrow(Registries.BLOCK), block.getCompound("plant"))));
+            held.put(block.getInt("column"), new Buried(block.getInt("y"), NbtUtils.readBlockState(provider.lookupOrThrow(Registries.BLOCK), block.getCompound("plant"))));
         }
     }
 }
